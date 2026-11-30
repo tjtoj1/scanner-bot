@@ -14,14 +14,15 @@
   },
   "_sigCounts": {
     "day": "2026-11-30",
-    "no_signal": 680
+    "no_signal": 690
   },
   "_sigSeen": {
     "day": "2026-11-30",
     "keys": [
       "SPY|14:30|S|equity_drawdown_halt",
       "IWM|14:45|S|equity_drawdown_halt",
-      "IWM|15:00|S|equity_drawdown_halt"
+      "IWM|15:00|S|equity_drawdown_halt",
+      "IWM|15:15|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
