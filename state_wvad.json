@@ -43,13 +43,16 @@
     "entryPremium": 2.6550000000000002,
     "qty": 1,
     "entryTime": 1796050865770,
-    "stopOrderId": "c954cb95-5ea8-481f-b776-3ca0e6b1bb06",
+    "stopOrderId": "9c9908f9-5dda-4087-84a9-508dafa92ba3",
     "hardStopPrice": 1.73,
     "entryStockPrice": 655.69,
     "wvadSumAtEntry": 4175743.12,
     "signalLineAtEntry": 4029803.93,
     "atrAtEntry": 2.2155,
     "slStock": 652.37,
-    "dte": 0
+    "dte": 0,
+    "ladder1": true,
+    "stopPct": 5,
+    "peakPct": 13.182674199623337
   }
 }
