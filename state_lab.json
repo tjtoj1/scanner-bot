@@ -12,13 +12,16 @@
   },
   "_sigCounts": {
     "day": "2026-12-01",
-    "no_signal": 406
+    "no_signal": 412
   },
   "_sigSeen": {
     "day": "2026-12-01",
     "keys": [
       "IWM|14:00|S|equity_drawdown_halt",
-      "TSLA|14:30|S|equity_drawdown_halt"
+      "TSLA|14:30|S|equity_drawdown_halt",
+      "SPY|14:45|S|equity_drawdown_halt",
+      "QQQ|14:45|S|equity_drawdown_halt",
+      "NVDA|14:45|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
