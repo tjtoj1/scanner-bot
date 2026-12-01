@@ -403,12 +403,36 @@ ${grab(RE.gate, "gate")}
 
 // ── 7) scope ──────────────────────────────────────────────────────────
 console.log("\n── 7) scope: no other production file moved ──");
-for (const f of ["scan_v21.js", "scan_wvad.js", "runner.js", "daily_report.js"]) {
+for (const f of ["scan_v21.js", "scan_wvad.js", "daily_report.js"]) {
   check(`${f} byte-identical to the snapshot`,
     lf(fs.readFileSync(f, "utf8")) === showAt(SNAPSHOT, f), "changed", "identical");
 }
-check("STATE_FILES is untouched in runner.js",
-  lf(fs.readFileSync("runner.js", "utf8")) === showAt(SNAPSHOT, "runner.js"), "changed", "identical");
+// ── runner.js: PIN NARROWED ──
+// This asserted runner.js byte-identical. The owner has approved a
+// Strategy B shadow module that runner.js spawns as a child, which needs
+// two additions there: three files in STATE_FILES (without them
+// syncStateFromGitHub's `git reset --hard` destroys the shadow log on
+// every restart) and one `runNode("shadow_b.js")` line. Byte-identity is
+// therefore the wrong assertion; it is replaced by the invariant it was
+// protecting — runner.js is unchanged APART from those two additions, and
+// the shadow is spawned as an isolated child that cannot reach a trading
+// decision. test_shadow_b.mjs owns the shadow's own behaviour.
+function runnerUnchangedApartFromShadowB(now, base) {
+  const strip = t => t
+    .replace(/const STATE_FILES = \[[\s\S]*?\n\];/, "<STATE_FILES>")
+    .replace(/\n *\/\/ \u2500\u2500 STRATEGY B SHADOW[\s\S]*?await runNode\("shadow_b\.js", \{\}\);/, "");
+  return strip(now) === strip(base);
+}
+check("runner.js unchanged apart from the approved shadow_b additions",
+  runnerUnchangedApartFromShadowB(lf(fs.readFileSync("runner.js", "utf8")), showAt(SNAPSHOT, "runner.js")),
+  "changed elsewhere", "identical");
+check("STATE_FILES still carries every file it carried at the snapshot",
+  (() => {
+    const g = t => (t.match(/const STATE_FILES = \[[\s\S]*?\n\];/) || [""])[0];
+    const was = [...g(showAt(SNAPSHOT, "runner.js")).matchAll(/"([^"]+)"/g)].map(m => m[1]);
+    const now = [...g(lf(fs.readFileSync("runner.js", "utf8"))).matchAll(/"([^"]+)"/g)].map(m => m[1]);
+    return was.every(f => now.includes(f));
+  })(), "a file was dropped", "all still listed");
 check("combo_approvals.json is still not written by the container",
   !/writeFileSync\(\s*COMBO_APPROVALS_FILE/.test(SRC) && !/writeFileSync\(\s*"combo_approvals/.test(SRC),
   "written", "read-only");

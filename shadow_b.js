@@ -1,0 +1,823 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// shadow_b.js — STRATEGY B, SHADOW ONLY. PLACES NO ORDERS, EVER.
+// ════════════════════════════════════════════════════════════════════════
+//
+// ── ISOLATION CONTRACT (the whole point of this file) ──
+// This runs as its OWN child process, spawned by runner.js after the LAB
+// cycle. It is not imported by scan_lab.js and it imports nothing from it,
+// so:
+//   * alpaca() is not in scope here and never will be. This file cannot
+//     place, cancel or amend an order even by mistake, because the one
+//     function that does so does not exist in its address space. The only
+//     writes it performs are three local files, listed below.
+//   * A crash, a hang, an unhandled rejection or an OOM kills this process
+//     alone. runner.js's 90s watchdog (runner.js:487) already handles a
+//     hung child, and LAB's state was written and committed by a process
+//     that exited before this one started.
+//   * It ALWAYS exits 0, even on a fatal error, so it can never be
+//     mistaken for a halted bot.
+//
+// Files it may write, and nothing else:
+//     shadow_b.jsonl        append-only log of levels / signals / exits
+//     state_shadow_b.json   its own day state. NEVER state_lab.json.
+//     market_context.jsonl  one line per day, SPY/QQQ direction
+//
+// ── DISABLED BY DEFAULT ──
+// Without SHADOW_B_ENABLED="true" this process exits immediately, having
+// made no network call and touched no file. Merging it changes nothing.
+//
+// ── WHY THE OPTION-SELECTION LOGIC IS COPIED, NOT IMPORTED ──
+// scan_lab.js is a top-level script: importing it would run LAB's whole
+// trading cycle. So getNearExpiry/findOption are reproduced here verbatim
+// in behaviour, read-only, with the premium lookup swapped for one that
+// returns both legs. test_shadow_b.mjs pins the delta sweep, the URL shape
+// and MAX_DTE against scan_lab.js so the two cannot drift in silence.
+//
+// ── SPEC ──
+// Frozen owner specification dated SPEC_VERSION. Every record carries that
+// string, so a record can always be attributed to the rule text that
+// produced it. No rule in here may be changed after seeing results.
+// VWAP is deliberately NOT implemented (owner: deferred).
+// ════════════════════════════════════════════════════════════════════════
+
+import fs from "fs";
+
+// ─── KILL SWITCH — first thing, before anything else happens ─────────
+const ENABLED = process.env.SHADOW_B_ENABLED === "true";
+
+// ─── SPEC CONSTANTS (frozen — do not tune) ───────────────────────────
+const SPEC_VERSION   = "2026-11-30";
+const SCHEMA_VERSION = 1;
+
+const SYMBOLS = ["SPY", "QQQ", "IWM", "NVDA", "TSLA", "AMZN"];
+
+// Signal: a 5-minute close above ANY high level is a CALL, below ANY low
+// level is a PUT. These are the six levels, by side.
+const HIGH_LEVELS = ["pdh", "pmh", "or15h"];
+const LOW_LEVELS  = ["pdl", "pml", "or15l"];
+
+// Entry: "near" the level ⇒ next bar's open. "far" ⇒ wait for a retest.
+// Far means the close is more than half the average 5-minute bar range
+// for that stock away from the level.
+const FAR_MULTIPLE = 0.5;
+
+// Profit ladder, on the OPTION price, in percent of the entry premium.
+// Read as: once the peak reaches `reach`, the stop sits at `stop`.
+const LADDER = [
+  { reach: 10, stop: 5 },
+  { reach: 20, stop: 10 },
+  { reach: 30, stop: 15 },
+  { reach: 40, stop: 20 },
+  { reach: 50, stop: 40 },
+];
+// Past +50% the stop trails the peak by this many percentage points.
+const TRAIL_POINTS = 10;
+// Emergency exit before any ladder step is reached.
+const EMERGENCY_LOSS_PCT = -40;
+
+// Session gates, America/Chicago wall clock.
+const LAST_ENTRY_CHI  = { h: 14, m: 30 };
+const FORCE_EXIT_CHI  = { h: 14, m: 55 };
+// Half day: the force exit moves to 35 minutes before that day's close,
+// and the last entry keeps its 25-minute lead on the force exit.
+const HALF_DAY_EXIT_BEFORE_CLOSE_MIN = 35;
+const ENTRY_LEAD_MIN = 25;
+// Half-day closes, America/Chicago wall clock (13:00 New York).
+const HALF_DAYS = { "2026-11-27": { h: 12, m: 0 }, "2026-12-24": { h: 12, m: 0 } };
+
+// ─── OWNER-FLAGGED SUGGESTIONS (not part of the frozen rules) ────────
+// The owner marked the entry limits as a SUGGESTION. They are grouped
+// here, named as suggestions, so changing one is visibly not a rule
+// change. Every record logs SUGGESTION_VERSION alongside specVersion.
+const SUGGESTION_VERSION = 1;
+const SUGGEST_MAX_SHADOW_TRADES_PER_SYMBOL_PER_DAY = 1;
+const SUGGEST_BLOCK_WHILE_OPEN = true;
+
+// ─── OPERATIONALISATIONS ─────────────────────────────────────────────
+// Points where the spec fixes the rule but not the arithmetic window.
+// Each is named, defaulted conservatively, and reported to the owner.
+// They are NOT free parameters and must not be tuned against results.
+const OPS = {
+  // "average 5-minute bar range for that stock": mean of (high - low)
+  // over the trailing completed RTH 5-minute bars of the SAME day.
+  avgRangeLookbackBars: 12,
+  avgRangeMinBars: 3,
+  // With fewer than avgRangeMinBars we cannot judge near vs far, so the
+  // signal is treated as FAR, which demands a retest. The conservative
+  // direction: it withholds an entry rather than inventing one.
+  insufficientRangeMeansFar: true,
+  // "a bar closes holding on the breakout side" after price returns to
+  // the level — one such bar is enough.
+  retestConfirmBars: 1,
+  // A retest arm expires at the end of the session; it does not survive
+  // the day.
+  retestExpiresAtSessionEnd: true,
+};
+
+// ─── FILES ───────────────────────────────────────────────────────────
+const LOG_FILE     = "shadow_b.jsonl";
+const STATE_FILE   = "state_shadow_b.json";
+const CONTEXT_FILE = "market_context.jsonl";
+
+// ─── CREDENTIALS ─────────────────────────────────────────────────────
+// Same read-only market data account LAB reads. Never logged, never
+// printed, never written to any file.
+const ALPACA_KEY    = process.env.ALPACA_KEY_3;
+const ALPACA_SECRET = process.env.ALPACA_SECRET_3;
+const HEADERS = {
+  "APCA-API-KEY-ID": ALPACA_KEY,
+  "APCA-API-SECRET-KEY": ALPACA_SECRET,
+  "Content-Type": "application/json",
+};
+const DATA_BASE    = "https://data.alpaca.markets/v2";
+const TRADING_BASE = "https://paper-api.alpaca.markets/v2";
+// The data feed to ask for. Omitted by default, exactly as LAB does, so
+// the shadow sees the same data LAB sees; "default" resolves to whatever
+// the account is entitled to (IEX on the free tier, SIP on a paid one).
+// Recorded in every levels record because a pre-market high on IEX is a
+// materially different number from the same high on SIP.
+const FEED = process.env.SHADOW_B_FEED || "";
+
+// ─── REQUEST BUDGET ──────────────────────────────────────────────────
+// Hard ceilings. The shadow shares one Alpaca account with LAB's REAL
+// orders, so an unbudgeted shadow could rate-limit a live trade. That is
+// the one way this file could hurt LAB, and these are the guards.
+const MAX_REQUESTS_PER_RUN = 30;
+const RUN_BUDGET_MS        = 25000;
+const FETCH_TIMEOUT_MS     = 6000;
+
+const budget = { requests: 0, started: Date.now(), exhausted: null };
+function budgetLeft() {
+  if (budget.requests >= MAX_REQUESTS_PER_RUN) { budget.exhausted = "requests"; return false; }
+  if (Date.now() - budget.started >= RUN_BUDGET_MS) { budget.exhausted = "time"; return false; }
+  return true;
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// Every network call in this file goes through here, so the budget cannot
+// be bypassed and a failure can never throw out of it.
+async function getJSON(url) {
+  if (!budgetLeft()) return null;
+  budget.requests++;
+  try {
+    const res = await fetchWithTimeout(url, { headers: HEADERS });
+    const text = await res.text();
+    try { return JSON.parse(text); } catch { return null; }
+  } catch { return null; }
+}
+
+// ─── TIME ────────────────────────────────────────────────────────────
+const CHI_HM = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hour12: false,
+});
+const NY_PARTS = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York",
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hour12: false,
+});
+
+function offsetMin(fmt, d) {
+  try {
+    const p = fmt.formatToParts(d);
+    const h = +p.find(x => x.type === "hour")?.value;
+    const m = +p.find(x => x.type === "minute")?.value;
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return NaN;
+    let off = (d.getUTCHours() * 60 + d.getUTCMinutes()) - (h * 60 + m);
+    if (off < 0) off += 1440;
+    return off;
+  } catch { return NaN; }
+}
+const chicagoOffsetMin = (d = new Date()) => offsetMin(CHI_HM, d);
+function chicagoToUtcMinutes(h, m, d = new Date()) {
+  return (h * 60 + m + chicagoOffsetMin(d)) % 1440;
+}
+function utcMin() { const n = new Date(); return n.getUTCHours() * 60 + n.getUTCMinutes(); }
+function getToday() { return new Date().toISOString().split("T")[0]; }
+
+// New York wall-clock date and minute-of-day for an instant. Used for
+// every level window, because the spec states them in New York time.
+function nyParts(d) {
+  const p = NY_PARTS.formatToParts(d);
+  const get = t => p.find(x => x.type === t)?.value;
+  return {
+    date: `${get("year")}-${get("month")}-${get("day")}`,
+    min: (+get("hour")) * 60 + (+get("minute")),
+  };
+}
+const NY_PREMARKET_START = 4 * 60;      // 04:00 New York
+const NY_RTH_OPEN        = 9 * 60 + 30; // 09:30
+const NY_OR15_END        = 9 * 60 + 45; // 09:45  (= 08:45 Chicago)
+const NY_RTH_CLOSE       = 16 * 60;     // 16:00
+
+function sessionGates(day) {
+  const half = HALF_DAYS[day];
+  if (!half) {
+    return {
+      halfDay: false,
+      lastEntryUtc: chicagoToUtcMinutes(LAST_ENTRY_CHI.h, LAST_ENTRY_CHI.m),
+      forceExitUtc: chicagoToUtcMinutes(FORCE_EXIT_CHI.h, FORCE_EXIT_CHI.m),
+    };
+  }
+  // Half day: force exit 35 minutes before that day's close; last entry
+  // keeps its 25-minute lead.
+  const closeMin = half.h * 60 + half.m;
+  const fe = closeMin - HALF_DAY_EXIT_BEFORE_CLOSE_MIN;
+  return {
+    halfDay: true,
+    lastEntryUtc: chicagoToUtcMinutes(Math.floor((fe - ENTRY_LEAD_MIN) / 60), (fe - ENTRY_LEAD_MIN) % 60),
+    forceExitUtc: chicagoToUtcMinutes(Math.floor(fe / 60), fe % 60),
+  };
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────
+const SEEN_CAP = 400;
+
+function freshState(day) {
+  return {
+    day, rev: 0,
+    levels: {}, lastBarSeen: {}, open: {}, pending: {},
+    tradesToday: {}, contextLoggedFor: null, seen: [],
+  };
+}
+function loadState() {
+  try {
+    const s = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
+    if (!s || typeof s !== "object") return freshState(getToday());
+    const today = getToday();
+    if (s.day !== today) {
+      // A new day starts clean. rev carries over so a stale writer can be
+      // detected, exactly as the equity guard does.
+      const n = freshState(today);
+      n.rev = (s.rev || 0) + 1;
+      return n;
+    }
+    return { ...freshState(today), ...s };
+  } catch { return freshState(getToday()); }
+}
+function saveState(s) {
+  try {
+    s.rev = (s.rev || 0) + 1;
+    fs.writeFileSync(STATE_FILE, JSON.stringify(s, null, 2));
+  } catch (e) { warn(`saveState failed: ${e.message}`); }
+}
+
+function warn(msg) { try { console.error(`[shadow_b] ${msg}`); } catch {} }
+
+// ─── LOGGING ─────────────────────────────────────────────────────────
+// Append-only JSONL, the same shape family as signals_lab.jsonl so
+// runner.js's existing `checkout --ours` conflict handling applies to it
+// unchanged. Never throws: a full disk costs a log line, nothing else.
+function logRecord(state, type, body) {
+  try {
+    const key = `${type}|${body.day}|${body.symbol ?? "-"}|${body.barTime ?? "-"}|${body.seq ?? "-"}`;
+    if (!Array.isArray(state.seen)) state.seen = [];
+    if (state.seen.includes(key)) return false;
+    state.seen.push(key);
+    if (state.seen.length > SEEN_CAP) state.seen.splice(0, state.seen.length - SEEN_CAP);
+    fs.appendFileSync(LOG_FILE, JSON.stringify({
+      type,
+      schemaVersion: SCHEMA_VERSION,
+      specVersion: SPEC_VERSION,
+      suggestionVersion: SUGGESTION_VERSION,
+      ...body,
+      loggedAt: new Date().toISOString(),
+    }) + "\n");
+    return true;
+  } catch (e) { warn(`logRecord(${type}) failed: ${e.message}`); return false; }
+}
+
+// ─── BARS ────────────────────────────────────────────────────────────
+// One request per symbol covers the previous session, the pre-market and
+// the opening range, so the whole day's levels cost six requests.
+async function getBars(symbol, startISO, endISO) {
+  const out = [];
+  let pageToken = null;
+  for (let page = 0; page < 4; page++) {
+    const q = [
+      `timeframe=5Min`, `start=${encodeURIComponent(startISO)}`,
+      `adjustment=raw`, `limit=10000`,
+    ];
+    if (endISO) q.push(`end=${encodeURIComponent(endISO)}`);
+    if (FEED) q.push(`feed=${FEED}`);
+    if (pageToken) q.push(`page_token=${encodeURIComponent(pageToken)}`);
+    const d = await getJSON(`${DATA_BASE}/stocks/${symbol}/bars?${q.join("&")}`);
+    if (!d) break;
+    for (const b of (d.bars || [])) out.push(b);
+    pageToken = d.next_page_token || null;
+    if (!pageToken) break;
+  }
+  return out;
+}
+
+const barHigh = b => b.h, barLow = b => b.l;
+function hiLo(bars) {
+  if (!bars.length) return { high: null, low: null, n: 0 };
+  return {
+    high: Math.max(...bars.map(barHigh)),
+    low: Math.min(...bars.map(barLow)),
+    n: bars.length,
+  };
+}
+
+// ─── LEVELS ──────────────────────────────────────────────────────────
+// Previous day: REGULAR SESSION ONLY, 09:30-16:00 New York (owner).
+// Pre-market: from 04:00 New York (owner).
+// Opening range: 09:30-09:45 New York, complete at 09:45 NY = 08:45 CT.
+function computeLevels(bars, today) {
+  const tagged = bars
+    .map(b => ({ b, ny: nyParts(new Date(b.t)) }))
+    .filter(x => Number.isFinite(x.ny.min));
+
+  const priorDates = [...new Set(tagged.map(x => x.ny.date))].filter(d => d < today).sort();
+  const prevDate = priorDates[priorDates.length - 1] || null;
+
+  const prevRth = prevDate
+    ? tagged.filter(x => x.ny.date === prevDate && x.ny.min >= NY_RTH_OPEN && x.ny.min < NY_RTH_CLOSE)
+    : [];
+  const pre = tagged.filter(x => x.ny.date === today
+    && x.ny.min >= NY_PREMARKET_START && x.ny.min < NY_RTH_OPEN);
+  const or15 = tagged.filter(x => x.ny.date === today
+    && x.ny.min >= NY_RTH_OPEN && x.ny.min < NY_OR15_END);
+
+  const p = hiLo(prevRth.map(x => x.b));
+  const m = hiLo(pre.map(x => x.b));
+  const o = hiLo(or15.map(x => x.b));
+
+  return {
+    pdh: p.high, pdl: p.low,
+    pmh: m.high, pml: m.low,
+    or15h: o.high, or15l: o.low,
+    prevDate,
+    barsUsed: { prevRth: p.n, premarket: m.n, or15: o.n },
+    feedRequested: FEED || "default",
+    computedAt: new Date().toISOString(),
+  };
+}
+
+function levelsComplete(L) {
+  return !!L && HIGH_LEVELS.concat(LOW_LEVELS).every(k => Number.isFinite(L[k]));
+}
+
+// Average 5-minute bar RANGE (high - low) over the trailing completed RTH
+// bars of the same day. See OPS.avgRangeLookbackBars.
+function avgRange5(bars, today, uptoISO) {
+  const rth = bars
+    .map(b => ({ b, ny: nyParts(new Date(b.t)) }))
+    .filter(x => x.ny.date === today && x.ny.min >= NY_RTH_OPEN && new Date(x.b.t).toISOString() <= uptoISO)
+    .map(x => x.b);
+  const tail = rth.slice(-OPS.avgRangeLookbackBars);
+  if (tail.length < OPS.avgRangeMinBars) return null;
+  return tail.reduce((a, b) => a + (b.h - b.l), 0) / tail.length;
+}
+
+// ─── OPTION SELECTION — copied from scan_lab.js, READ-ONLY ───────────
+// Same expiry rule, same strike sweep, same minimum premium. The only
+// difference is that this returns both quote legs instead of the mid,
+// because the ladder and the all-or-nothing pricing need bid and ask.
+// NOTHING here places an order; these are GET requests only.
+const MAX_DTE = 2;
+const STRIKE_DELTAS = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5];
+const MIN_PREMIUM = 0.05;
+
+async function getQuoteLegs(optSym) {
+  const d = await getJSON(`https://data.alpaca.markets/v1beta1/options/quotes/latest?symbols=${optSym}`);
+  const q = d?.quotes?.[optSym];
+  if (!q || !Number.isFinite(q.ap) || !Number.isFinite(q.bp) || q.ap <= 0) return null;
+  return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2 };
+}
+
+async function getNearExpiry(symbol) {
+  const today = getToday();
+  const maxDate = new Date(Date.now() + MAX_DTE * 86400000).toISOString().split("T")[0];
+  const url = `${TRADING_BASE}/options/contracts?underlying_symbols=${symbol}`
+    + `&expiration_date_gte=${today}&expiration_date_lte=${maxDate}`
+    + `&status=active&limit=50&type=call`;
+  const d = await getJSON(url);
+  const dates = [...new Set((d?.option_contracts || []).map(c => c.expiration_date))].sort();
+  return dates[0] || null;
+}
+
+async function findOption(symbol, signal, spotPrice) {
+  const expiry = await getNearExpiry(symbol);
+  if (!expiry) return null;
+  const type = signal === "CALL" ? "call" : "put";
+  for (const delta of STRIKE_DELTAS) {
+    if (!budgetLeft()) return null;
+    const strike = Math.round(spotPrice) + delta;
+    const url = `${TRADING_BASE}/options/contracts?underlying_symbols=${symbol}`
+      + `&expiration_date=${expiry}&type=${type}`
+      + `&strike_price_gte=${strike - 0.5}&strike_price_lte=${strike + 0.5}`
+      + `&status=active&limit=5`;
+    const d = await getJSON(url);
+    const contracts = d?.option_contracts || [];
+    if (!contracts.length) continue;
+    const contract = contracts
+      .sort((a, b) => Math.abs(a.strike_price - spotPrice) - Math.abs(b.strike_price - spotPrice))[0];
+    const legs = await getQuoteLegs(contract.symbol);
+    if (legs && legs.mid > MIN_PREMIUM) {
+      return { symbol: contract.symbol, strike: contract.strike_price, expiry, legs };
+    }
+  }
+  return null;
+}
+
+// ─── THE LADDER ──────────────────────────────────────────────────────
+// Returns the stop level in percent, or null while no ladder step has
+// been reached. Pure arithmetic — unit tested directly.
+function ladderStopPct(peakPct) {
+  if (!Number.isFinite(peakPct)) return null;
+  if (peakPct >= 50) return Math.max(LADDER[LADDER.length - 1].stop, peakPct - TRAIL_POINTS);
+  for (let i = LADDER.length - 1; i >= 0; i--) {
+    if (peakPct >= LADDER[i].reach) return LADDER[i].stop;
+  }
+  return null;
+}
+
+// Which exit fires, if any. The bar-close stop stays live beside the
+// ladder and the first to trigger wins (owner spec).
+//   pos      the open shadow position
+//   barClose the just-closed 5-minute bar's close, or null if this is an
+//            option-only check between bars
+//   optPct   current option percent change from entry, or null
+function decideExit(pos, barClose, optPct, nowUtcMin, gates) {
+  if (nowUtcMin >= gates.forceExitUtc) return { reason: "force_exit" };
+
+  if (Number.isFinite(optPct)) {
+    const stopPct = ladderStopPct(pos.peakPct);
+    if (stopPct !== null && optPct <= stopPct) {
+      return { reason: "ladder_stop", stopPct, peakPct: pos.peakPct };
+    }
+    // Emergency only applies BEFORE any ladder step has been reached.
+    if (stopPct === null && optPct <= EMERGENCY_LOSS_PCT) {
+      return { reason: "emergency_40", optPct };
+    }
+  }
+
+  if (Number.isFinite(barClose)) {
+    // Bar closes back on the far side of the level that was broken.
+    const back = pos.direction === "CALL" ? barClose < pos.level : barClose > pos.level;
+    if (back) return { reason: "bar_close_against_level", barClose, level: pos.level };
+  }
+  return null;
+}
+
+// ─── SIGNAL ──────────────────────────────────────────────────────────
+// A 5-minute close above ANY high level is a CALL, below ANY low level is
+// a PUT. When several are crossed the nearest to the close is taken as
+// "the broken level", since that is the one the stop references; all of
+// them are logged.
+function detectSignal(close, L) {
+  if (!Number.isFinite(close) || !levelsComplete(L)) return null;
+  const up = HIGH_LEVELS.filter(k => close > L[k]);
+  const dn = LOW_LEVELS.filter(k => close < L[k]);
+  if (up.length && dn.length) {
+    // Cannot be above every high and below every low at once unless the
+    // levels are degenerate (e.g. a zero-width pre-market). Refuse rather
+    // than pick a side.
+    return { direction: null, reason: "degenerate_levels", crossed: up.concat(dn) };
+  }
+  if (up.length) {
+    const nearestKey = up.reduce((a, k) => Math.abs(close - L[k]) < Math.abs(close - L[a]) ? k : a, up[0]);
+    return { direction: "CALL", levelKey: nearestKey, level: L[nearestKey], crossed: up };
+  }
+  if (dn.length) {
+    const nearestKey = dn.reduce((a, k) => Math.abs(close - L[k]) < Math.abs(close - L[a]) ? k : a, dn[0]);
+    return { direction: "PUT", levelKey: nearestKey, level: L[nearestKey], crossed: dn };
+  }
+  return null;
+}
+
+// Near ⇒ enter at the next bar's open. Far ⇒ arm a retest.
+function classifyDistance(close, level, avgRng) {
+  if (!Number.isFinite(avgRng)) {
+    return { far: OPS.insufficientRangeMeansFar, distance: Math.abs(close - level), avgRange: null, threshold: null };
+  }
+  const threshold = FAR_MULTIPLE * avgRng;
+  const distance = Math.abs(close - level);
+  return { far: distance > threshold, distance, avgRange: avgRng, threshold };
+}
+
+// A retest is complete when price has returned to the level and then a
+// bar closes holding the breakout side.
+function retestProgress(pending, bar) {
+  const touched = pending.direction === "CALL"
+    ? bar.l <= pending.level
+    : bar.h >= pending.level;
+  if (!pending.returned && touched) return { returned: true, confirmed: false };
+  if (pending.returned) {
+    const holds = pending.direction === "CALL" ? bar.c > pending.level : bar.c < pending.level;
+    if (holds) return { returned: true, confirmed: true };
+  }
+  return { returned: !!pending.returned, confirmed: false };
+}
+
+// ─── MARKET CONTEXT ──────────────────────────────────────────────────
+// Independent of every decision above. One line per day, SPY and QQQ,
+// from real bars: the RTH open, close, high and low, and the open-to-close
+// return. Exists so a weak shadow result can later be separated from a
+// weak market, instead of the two being confounded.
+async function logMarketContext(state, today) {
+  if (state.contextLoggedFor === today) return;
+  const startISO = new Date(Date.now() - 2 * 86400000).toISOString();
+  const out = {};
+  for (const sym of ["SPY", "QQQ"]) {
+    if (!budgetLeft()) return;
+    const bars = await getBars(sym, startISO, null);
+    const rth = bars
+      .map(b => ({ b, ny: nyParts(new Date(b.t)) }))
+      .filter(x => x.ny.date === today && x.ny.min >= NY_RTH_OPEN && x.ny.min < NY_RTH_CLOSE)
+      .map(x => x.b);
+    if (!rth.length) { out[sym] = null; continue; }
+    const open = rth[0].o, close = rth[rth.length - 1].c;
+    const hl = hiLo(rth);
+    out[sym] = {
+      open, close, high: hl.high, low: hl.low, bars: rth.length,
+      retPct: +(((close - open) / open) * 100).toFixed(3),
+    };
+  }
+  try {
+    fs.appendFileSync(CONTEXT_FILE, JSON.stringify({
+      type: "market_context",
+      schemaVersion: SCHEMA_VERSION,
+      specVersion: SPEC_VERSION,
+      day: today,
+      feedRequested: FEED || "default",
+      spy: out.SPY ?? null,
+      qqq: out.QQQ ?? null,
+      loggedAt: new Date().toISOString(),
+    }) + "\n");
+    state.contextLoggedFor = today;
+  } catch (e) { warn(`market context append failed: ${e.message}`); }
+}
+
+// ─── PER-SYMBOL WORK ─────────────────────────────────────────────────
+async function processSymbol(state, symbol, today, gates) {
+  const L = state.levels[symbol];
+  if (!levelsComplete(L)) return;
+
+  const pos = state.open[symbol] || null;
+
+  // 1) An open position gets its option sampled every run, so the
+  //    emergency stop and the ladder peak are as fresh as the 60s cycle
+  //    allows. This is the only per-cycle option request.
+  if (pos) {
+    const legs = await getQuoteLegs(pos.optionSymbol);
+    if (legs) {
+      const pct = ((legs.mid - pos.entryMid) / pos.entryMid) * 100;
+      pos.lastPct = +pct.toFixed(2);
+      pos.samples = (pos.samples || 0) + 1;
+      if (!Number.isFinite(pos.peakPct) || pct > pos.peakPct) pos.peakPct = +pct.toFixed(2);
+      const ex = decideExit(pos, null, pct, utcMin(), gates);
+      if (ex) { await closeShadow(state, symbol, pos, ex, legs, null, today); return; }
+    }
+  }
+
+  // 2) New completed 5-minute bars since the last one seen.
+  const sinceISO = state.lastBarSeen[symbol]
+    || new Date(Date.now() - 3 * 3600 * 1000).toISOString();
+  const bars = await getBars(symbol, sinceISO, null);
+  // Only bars that are strictly newer AND fully closed (a bar stamped at
+  // T covers [T, T+5m), so it is complete once now >= T+5m).
+  const nowMs = Date.now();
+  const fresh = bars.filter(b => {
+    const t = new Date(b.t).getTime();
+    return String(b.t) > String(state.lastBarSeen[symbol] || "") && nowMs >= t + 5 * 60 * 1000;
+  }).sort((a, b) => String(a.t).localeCompare(String(b.t)));
+  if (!fresh.length) return;
+
+  for (const bar of fresh) {
+    state.lastBarSeen[symbol] = bar.t;
+    const nyb = nyParts(new Date(bar.t));
+    if (nyb.date !== today) continue;
+    if (nyb.min < NY_OR15_END) continue;  // levels are not complete before 09:45 NY
+
+    const open = state.open[symbol] || null;
+
+    // 2a) Exits first, on the bar close.
+    if (open) {
+      const ex = decideExit(open, bar.c, open.lastPct, utcMin(), gates);
+      if (ex) { await closeShadow(state, symbol, open, ex, null, bar, today); continue; }
+      continue; // SUGGESTION: no new entry while a shadow trade is open
+    }
+
+    // 2b) A pending entry armed on the previous bar fills at this bar's
+    //     open. Never peeks: the fill price is this bar's own open.
+    const pend = state.pending[symbol];
+    if (pend && pend.kind === "enter_next_open") {
+      delete state.pending[symbol];
+      await openShadow(state, symbol, pend, bar, today, gates, "next_bar_open");
+      continue;
+    }
+
+    // 2c) A retest arm progresses.
+    if (pend && pend.kind === "retest") {
+      const prog = retestProgress(pend, bar);
+      pend.returned = prog.returned;
+      if (prog.confirmed) {
+        // Confirmed: fill at the NEXT bar's open, like the near case. A
+        // close that has already happened cannot be bought.
+        state.pending[symbol] = { ...pend, kind: "enter_next_open", via: "retest", confirmBar: bar.t };
+        logRecord(state, "signal", {
+          day: today, symbol, barTime: bar.t, seq: "retest_confirmed",
+          direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
+          close: bar.c, decision: "armed_entry", reason: "retest_confirmed",
+        });
+      }
+      continue;
+    }
+
+    // 2d) Fresh signal.
+    if (!canEnter(state, symbol, today)) continue;
+    const sig = detectSignal(bar.c, L);
+    if (!sig) continue;
+    if (!sig.direction) {
+      logRecord(state, "signal", {
+        day: today, symbol, barTime: bar.t, seq: "degenerate",
+        close: bar.c, levels: L, decision: "skipped", reason: sig.reason, crossed: sig.crossed,
+      });
+      continue;
+    }
+    if (utcMin() >= gates.lastEntryUtc) {
+      logRecord(state, "signal", {
+        day: today, symbol, barTime: bar.t, seq: "late",
+        direction: sig.direction, levelKey: sig.levelKey, level: sig.level, close: bar.c,
+        decision: "skipped", reason: "past_last_entry",
+      });
+      continue;
+    }
+
+    const rng = avgRange5(bars, today, bar.t);
+    const dist = classifyDistance(bar.c, sig.level, rng);
+    const common = {
+      day: today, symbol, barTime: bar.t,
+      direction: sig.direction, levelKey: sig.levelKey, level: sig.level,
+      crossed: sig.crossed, close: bar.c, bar: { o: bar.o, h: bar.h, l: bar.l, c: bar.c, v: bar.v },
+      levels: L, distance: +dist.distance.toFixed(4),
+      avgRange5: dist.avgRange == null ? null : +dist.avgRange.toFixed(4),
+      farThreshold: dist.threshold == null ? null : +dist.threshold.toFixed(4),
+      farMultiple: FAR_MULTIPLE,
+    };
+    if (dist.far) {
+      state.pending[symbol] = {
+        kind: "retest", direction: sig.direction, levelKey: sig.levelKey,
+        level: sig.level, armedAt: bar.t, returned: false,
+      };
+      logRecord(state, "signal", { ...common, seq: "far", decision: "armed_retest", reason: "far_from_level" });
+    } else {
+      state.pending[symbol] = {
+        kind: "enter_next_open", direction: sig.direction, levelKey: sig.levelKey,
+        level: sig.level, signalBar: bar.t, via: "near",
+      };
+      logRecord(state, "signal", { ...common, seq: "near", decision: "armed_entry", reason: "near_level" });
+    }
+  }
+}
+
+// SUGGESTION (owner-flagged, not a frozen rule): one shadow trade per
+// symbol per day, and none while one is open.
+function canEnter(state, symbol, today) {
+  if (SUGGEST_BLOCK_WHILE_OPEN && state.open[symbol]) return false;
+  const n = state.tradesToday[symbol] || 0;
+  return n < SUGGEST_MAX_SHADOW_TRADES_PER_SYMBOL_PER_DAY;
+}
+
+async function openShadow(state, symbol, pend, bar, today, gates, fillBasis) {
+  if (!canEnter(state, symbol, today)) return;
+  if (utcMin() >= gates.lastEntryUtc) {
+    logRecord(state, "signal", {
+      day: today, symbol, barTime: bar.t, seq: "fill_too_late",
+      direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
+      decision: "skipped", reason: "past_last_entry_at_fill",
+    });
+    return;
+  }
+  const spot = bar.o;
+  const opt = await findOption(symbol, pend.direction, spot);
+  if (!opt) {
+    logRecord(state, "signal", {
+      day: today, symbol, barTime: bar.t, seq: "no_option",
+      direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
+      decision: "skipped", reason: budget.exhausted ? `budget_${budget.exhausted}` : "no_option",
+    });
+    return;
+  }
+  const pos = {
+    symbol, direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
+    via: pend.via || "near", fillBasis,
+    entryBarTime: bar.t, entrySpot: spot,
+    optionSymbol: opt.symbol, strike: opt.strike, expiry: opt.expiry,
+    entryBid: opt.legs.bid, entryAsk: opt.legs.ask, entryMid: opt.legs.mid,
+    qty: 1, peakPct: 0, lastPct: 0, samples: 0,
+    openedAt: new Date().toISOString(),
+  };
+  state.open[symbol] = pos;
+  state.tradesToday[symbol] = (state.tradesToday[symbol] || 0) + 1;
+  logRecord(state, "entry", {
+    day: today, symbol, barTime: bar.t, seq: "entry",
+    direction: pos.direction, levelKey: pos.levelKey, level: pos.level, via: pos.via,
+    fillBasis, entrySpot: spot,
+    optionSymbol: pos.optionSymbol, strike: pos.strike, expiry: pos.expiry,
+    entryBid: pos.entryBid, entryAsk: pos.entryAsk, entryMid: pos.entryMid,
+    qty: 1, levels: state.levels[symbol], requestCount: budget.requests,
+  });
+}
+
+async function closeShadow(state, symbol, pos, ex, legsIn, bar, today) {
+  // All-or-nothing pricing (owner): the exit price is recorded only when
+  // BOTH legs are real at exit, exactly as the entry required. Otherwise
+  // every price field is null and the record says why.
+  let legs = legsIn;
+  if (!legs && budgetLeft()) legs = await getQuoteLegs(pos.optionSymbol);
+  const bothReal = !!legs && Number.isFinite(pos.entryMid) && pos.entryMid > 0;
+  const pctAtMid = bothReal ? +(((legs.mid - pos.entryMid) / pos.entryMid) * 100).toFixed(2) : null;
+  const pnlAtMid = bothReal ? +(((legs.mid - pos.entryMid) * pos.qty * 100).toFixed(2)) : null;
+
+  delete state.open[symbol];
+  delete state.pending[symbol];
+
+  logRecord(state, "exit", {
+    day: today, symbol, barTime: bar ? bar.t : null, seq: `exit_${ex.reason}`,
+    direction: pos.direction, levelKey: pos.levelKey, level: pos.level, via: pos.via,
+    entryBarTime: pos.entryBarTime, entrySpot: pos.entrySpot,
+    optionSymbol: pos.optionSymbol, strike: pos.strike, expiry: pos.expiry,
+    entryBid: pos.entryBid, entryAsk: pos.entryAsk, entryMid: pos.entryMid,
+    exitBid: legs?.bid ?? null, exitAsk: legs?.ask ?? null, exitMid: legs?.mid ?? null,
+    priced: bothReal,
+    pricedReason: bothReal ? null : (legs ? "no_entry_mid" : "no_exit_quote"),
+    exitReason: ex.reason,
+    stopPctAtExit: ex.stopPct ?? null,
+    peakPct: Number.isFinite(pos.peakPct) ? pos.peakPct : null,
+    lastPct: Number.isFinite(pos.lastPct) ? pos.lastPct : null,
+    pctAtMid, pnlAtMid,
+    barCloseAtExit: ex.barClose ?? (bar ? bar.c : null),
+    optionSamples: pos.samples || 0,
+    qty: pos.qty, requestCount: budget.requests,
+  });
+}
+
+// ─── MAIN ────────────────────────────────────────────────────────────
+// Always exits 0. A non-zero exit from this process would be read by a
+// human as a halted bot, and this process halting means nothing at all.
+(async () => {
+  if (!ENABLED) process.exit(0);
+  try {
+    if (!ALPACA_KEY || !ALPACA_SECRET) { warn("no market-data credentials in env — nothing to do"); process.exit(0); }
+    const off = chicagoOffsetMin();
+    if (off !== 300 && off !== 360) {
+      warn(`America/Chicago offset resolved to ${off} — refusing to evaluate levels`);
+      process.exit(0);
+    }
+
+    const today = getToday();
+    const state = loadState();
+    const gates = sessionGates(today);
+    const nowNy = nyParts(new Date());
+
+    // Levels, once per day, as soon as the opening range is complete.
+    if (nowNy.min >= NY_OR15_END) {
+      for (const sym of SYMBOLS) {
+        if (levelsComplete(state.levels[sym])) continue;
+        if (!budgetLeft()) break;
+        const startISO = new Date(Date.now() - 5 * 86400000).toISOString();
+        const bars = await getBars(sym, startISO, null);
+        const L = computeLevels(bars, today);
+        state.levels[sym] = L;
+        logRecord(state, "levels", {
+          day: today, symbol: sym, ...L,
+          complete: levelsComplete(L),
+          halfDay: gates.halfDay,
+          lastEntryUtcMin: gates.lastEntryUtc, forceExitUtcMin: gates.forceExitUtc,
+          requestCount: budget.requests,
+        });
+      }
+    }
+
+    for (const sym of SYMBOLS) {
+      if (!budgetLeft()) break;
+      try { await processSymbol(state, sym, today, gates); }
+      catch (e) { warn(`${sym} failed (non-fatal): ${e.message}`); }
+    }
+
+    // After the New York close, record the day's direction.
+    if (nowNy.min >= NY_RTH_CLOSE + 5) {
+      try { await logMarketContext(state, today); }
+      catch (e) { warn(`market context failed (non-fatal): ${e.message}`); }
+    }
+
+    if (budget.exhausted) warn(`budget exhausted (${budget.exhausted}) after ${budget.requests} requests`);
+    saveState(state);
+  } catch (e) {
+    warn(`fatal (swallowed): ${e && e.message}`);
+  }
+  process.exit(0);
+})();
