@@ -12,7 +12,8 @@
   },
   "_sigCounts": {
     "day": "2026-12-01",
-    "no_signal": 3266
+    "no_signal": 3266,
+    "past_last_entry": 6
   },
   "_sigSeen": {
     "day": "2026-12-01",
