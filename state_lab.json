@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-02",
-    "no_signal": 656
+    "no_signal": 662
   },
   "_sigSeen": {
     "day": "2026-12-02",
@@ -20,7 +20,10 @@
       "NVDA|14:15|S|equity_drawdown_halt",
       "NVDA|14:30|S|equity_drawdown_halt",
       "TSLA|14:30|S|equity_drawdown_halt",
-      "IWM|14:45|S|equity_drawdown_halt"
+      "IWM|14:45|S|equity_drawdown_halt",
+      "QQQ|15:15|S|equity_drawdown_halt",
+      "NVDA|15:15|S|equity_drawdown_halt",
+      "TSLA|15:15|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
