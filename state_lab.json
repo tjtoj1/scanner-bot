@@ -1,7 +1,7 @@
 {
   "_lastDay": "2026-12-02",
   "_lastLearnedDay": "2026-09-02",
-  "_lastComboLearnedDay": "2026-12-01",
+  "_lastComboLearnedDay": "2026-12-02",
   "_cooldowns": {},
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -13,7 +13,7 @@
   "_sigCounts": {
     "day": "2026-12-02",
     "no_signal": 3480,
-    "past_last_entry": 162
+    "past_last_entry": 168
   },
   "_sigSeen": {
     "day": "2026-12-02",
