@@ -3,7 +3,6 @@
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-02",
   "_cooldowns": {
-    "QQQ_CALL": 1796312073049,
     "IWM_PUT": 1796312563588
   },
   "_lastComboLearnedFinal": true,
@@ -15,7 +14,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-03",
-    "no_signal": 655
+    "no_signal": 665
   },
   "_sigSeen": {
     "day": "2026-12-03",
@@ -28,7 +27,9 @@
       "IWM|14:30|S|cooldown",
       "QQQ|14:45|S|cooldown",
       "TSLA|14:45|G|",
-      "TSLA|14:45|T|"
+      "TSLA|14:45|T|",
+      "QQQ|15:15|G|",
+      "QQQ|15:15|T|"
     ]
   },
   "_sigPending": {
@@ -37,9 +38,54 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7237,
+    "rev": 7239,
     "peak": 7590.14,
     "peakAt": "2026-12-03T14:31:40.039Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
+  },
+  "QQQ": {
+    "active": true,
+    "signal": "CALL",
+    "optionSymbol": "QQQ261203C00669000",
+    "strike": "669",
+    "entryPremium": 2.33,
+    "qty": 1,
+    "entryTime": 1796312726741,
+    "msgId": 8514,
+    "stopOrderId": "3f4a978b-2565-4e56-bd85-743ebcd542f3",
+    "hardStopPrice": 1.63,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 669.375,
+      "regime": "bullish",
+      "emaFast": 665.3771,
+      "emaSlow": 663.6845,
+      "breakoutHigh": 669,
+      "breakoutLow": 656.56,
+      "volRatio": 3.4,
+      "lastClose": 669.14,
+      "lastVolume": 1392314,
+      "barTime": "2026-12-03T15:15:00Z",
+      "entryTimeUTC": "2026-12-03T15:45:26.742Z",
+      "vwapAtEntry": 665.6344,
+      "rsiAtEntry": 67.31,
+      "signalType": "breakout",
+      "positionBucket": "near_high",
+      "comboKey": "CALL|position:near_high",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 2.33,
+    "entryAsk": 2.35,
+    "entrySpreadPct": 0.855,
+    "entryFillPrice": 2.37,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-03T15:45:26.497Z"
   }
 }
