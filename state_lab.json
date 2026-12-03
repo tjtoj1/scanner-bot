@@ -15,7 +15,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-03",
-    "no_signal": 408
+    "no_signal": 416
   },
   "_sigSeen": {
     "day": "2026-12-03",
@@ -25,7 +25,10 @@
       "IWM|14:30|G|",
       "IWM|14:30|T|",
       "QQQ|14:30|S|cooldown",
-      "IWM|14:30|S|cooldown"
+      "IWM|14:30|S|cooldown",
+      "QQQ|14:45|S|cooldown",
+      "TSLA|14:45|G|",
+      "TSLA|14:45|T|"
     ]
   },
   "_sigPending": {
@@ -34,9 +37,54 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7185,
+    "rev": 7187,
     "peak": 7590.14,
     "peakAt": "2026-12-03T14:31:40.039Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
+  },
+  "TSLA": {
+    "active": true,
+    "signal": "CALL",
+    "optionSymbol": "TSLA261204C00425000",
+    "strike": "425",
+    "entryPremium": 5.93,
+    "qty": 1,
+    "entryTime": 1796310906210,
+    "msgId": 8509,
+    "stopOrderId": "ddf4c01a-c993-497d-a84a-21a1abe3ceab",
+    "hardStopPrice": 4.15,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 423.735,
+      "regime": "bullish",
+      "emaFast": 420.8523,
+      "emaSlow": 420.228,
+      "breakoutHigh": 422.92,
+      "breakoutLow": 415.68,
+      "volRatio": 11.64,
+      "lastClose": 425.8,
+      "lastVolume": 1817992,
+      "barTime": "2026-12-03T14:45:00Z",
+      "entryTimeUTC": "2026-12-03T15:15:06.210Z",
+      "vwapAtEntry": 421.5818,
+      "rsiAtEntry": 69.19,
+      "signalType": "breakout",
+      "positionBucket": "near_high",
+      "comboKey": "CALL|position:near_high",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 5.89,
+    "entryAsk": 5.97,
+    "entrySpreadPct": 1.349,
+    "entryFillPrice": 5.95,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-03T15:15:06.034Z"
   }
 }
