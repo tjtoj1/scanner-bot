@@ -3,7 +3,8 @@
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-02",
   "_cooldowns": {
-    "IWM_PUT": 1796312563588
+    "IWM_PUT": 1796312563588,
+    "SPY_CALL": 1796317409636
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -14,7 +15,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-03",
-    "no_signal": 1073
+    "no_signal": 1081
   },
   "_sigSeen": {
     "day": "2026-12-03",
@@ -35,7 +36,8 @@
       "SPY|16:00|G|",
       "SPY|16:00|T|",
       "QQQ|16:00|G|",
-      "QQQ|16:00|T|"
+      "QQQ|16:00|T|",
+      "SPY|16:00|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -44,56 +46,10 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7319,
+    "rev": 7321,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
-  },
-  "SPY": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "SPY261203C00739000",
-    "strike": "739",
-    "entryPremium": 1.49,
-    "qty": 2,
-    "entryTime": 1796315466064,
-    "msgId": 8531,
-    "stopOrderId": "adf3e5b0-9671-48f7-93e6-de1631893c79",
-    "hardStopPrice": 1.04,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 739.23,
-      "regime": "bullish",
-      "emaFast": 735.6057,
-      "emaSlow": 734.6692,
-      "breakoutHigh": 737.2305,
-      "breakoutLow": 731.62,
-      "volRatio": 3.52,
-      "lastClose": 737.825,
-      "lastVolume": 1772066,
-      "barTime": "2026-12-03T16:00:00Z",
-      "entryTimeUTC": "2026-12-03T16:31:06.064Z",
-      "vwapAtEntry": 735.2952,
-      "rsiAtEntry": 64.28,
-      "signalType": "breakout",
-      "positionBucket": "near_high",
-      "comboKey": "CALL|position:near_high",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 1.48,
-    "entryAsk": 1.5,
-    "entrySpreadPct": 1.342,
-    "entryFillPrice": 1.49,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-03T16:31:05.893Z",
-    "lastReportedThreshold": -10
   },
   "QQQ": {
     "active": true,
@@ -138,6 +94,7 @@
     "entryFillPrice": 2,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-03T16:32:18.318Z"
+    "entryFilledAt": "2026-12-03T16:32:18.318Z",
+    "lastReportedThreshold": -10
   }
 }
