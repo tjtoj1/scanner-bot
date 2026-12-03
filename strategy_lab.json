@@ -37,7 +37,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-02T21:00:24.251Z"
+      "lastUpdated": "2026-12-03T21:00:53.438Z"
     },
     "CALL|position:mid": {
       "factors": {
@@ -59,7 +59,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-02T21:00:24.251Z"
+      "lastUpdated": "2026-12-03T21:00:53.439Z"
     },
     "CALL|position:near_high": {
       "factors": {
@@ -68,20 +68,20 @@
       },
       "depth": 1.5,
       "parentKey": null,
-      "n": 88,
-      "wins": 41,
-      "pnl": -2033,
-      "avgPnlPct": -11,
-      "se": 3.89,
-      "days": 17,
-      "maxDayShare": 0.148,
+      "n": 97,
+      "wins": 46,
+      "pnl": -2098,
+      "avgPnlPct": -10.14,
+      "se": 3.77,
+      "days": 18,
+      "maxDayShare": 0.134,
       "maxDayShareDay": "2026-10-27",
-      "tCrit": 1.337,
+      "tCrit": 1.333,
       "blockedBy": null,
       "tier": "average",
       "previousTier": "average",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-02T21:00:24.252Z"
+      "lastUpdated": "2026-12-03T21:00:53.439Z"
     },
     "PUT|position:near_low": {
       "factors": {
@@ -103,7 +103,7 @@
       "tier": "average",
       "previousTier": "average",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-02T21:00:24.253Z"
+      "lastUpdated": "2026-12-03T21:00:53.440Z"
     },
     "PUT|position:mid": {
       "factors": {
@@ -112,20 +112,20 @@
       },
       "depth": 1.5,
       "parentKey": null,
-      "n": 5,
+      "n": 6,
       "wins": 3,
-      "pnl": 34,
-      "avgPnlPct": 3.95,
-      "se": 19.6,
-      "days": 4,
-      "maxDayShare": 0.4,
+      "pnl": -50,
+      "avgPnlPct": -3.58,
+      "se": 16.95,
+      "days": 5,
+      "maxDayShare": 0.333,
       "maxDayShareDay": "2026-11-20",
-      "tCrit": 1.638,
-      "blockedBy": "sample gate (D=4, N=5)",
+      "tCrit": 1.533,
+      "blockedBy": "sample gate (D=5, N=6)",
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-02T21:00:24.253Z"
+      "lastUpdated": "2026-12-03T21:00:53.440Z"
     },
     "PUT|position:near_high": {
       "factors": {
@@ -147,7 +147,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-02T21:00:24.253Z"
+      "lastUpdated": "2026-12-03T21:00:53.440Z"
     }
   },
   "changelog": [
@@ -285,15 +285,15 @@
       "currentMultiplier": 1,
       "proposedTier": "below_avg",
       "proposedMultiplier": 0.5,
-      "n": 88,
-      "wins": 41,
-      "avgPnlPct": -11,
-      "se": 3.89,
-      "netPnl": -2033,
-      "days": 17,
-      "maxDayShare": 0.148,
+      "n": 97,
+      "wins": 46,
+      "avgPnlPct": -10.14,
+      "se": 3.77,
+      "netPnl": -2098,
+      "days": 18,
+      "maxDayShare": 0.134,
       "maxDayShareDay": "2026-10-27",
-      "tCrit": 1.337,
+      "tCrit": 1.333,
       "firstProposedAt": "2026-11-24T21:00:26.041Z",
       "lastNotifiedAt": "2026-12-02T21:00:24.349Z",
       "status": "awaiting_approval"
