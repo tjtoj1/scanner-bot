@@ -14,7 +14,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-03",
-    "no_signal": 1007
+    "no_signal": 1017
   },
   "_sigSeen": {
     "day": "2026-12-03",
@@ -40,7 +40,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7305,
+    "rev": 7307,
     "peak": 7821.86,
     "peakAt": "2026-12-03T16:06:26.182Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
@@ -48,14 +48,14 @@
   "QQQ": {
     "active": true,
     "signal": "CALL",
-    "optionSymbol": "QQQ261203C00672000",
-    "strike": "672",
-    "entryPremium": 2.4050000000000002,
+    "optionSymbol": "QQQ261203C00673000",
+    "strike": "673",
+    "entryPremium": 2.0045,
     "qty": 1,
-    "entryTime": 1796314552593,
-    "msgId": 8525,
-    "stopOrderId": "b2e93280-2cf0-4c0b-9f55-a7137b5f91bb",
-    "hardStopPrice": 1.68,
+    "entryTime": 1796315114785,
+    "msgId": 8530,
+    "stopOrderId": "46cc5669-c7c0-4cde-8723-8fddb6f1e4fa",
+    "hardStopPrice": 1.4,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
     "takeProfit1LockPct": 5,
@@ -64,7 +64,7 @@
     "trailingPct": 8,
     "strategyVersion": 1,
     "entryConditions": {
-      "spot": 672.475,
+      "spot": 672.9300000000001,
       "regime": "bullish",
       "emaFast": 667.1598,
       "emaSlow": 664.8283,
@@ -74,7 +74,7 @@
       "lastClose": 671.08,
       "lastVolume": 1414831,
       "barTime": "2026-12-03T15:45:00Z",
-      "entryTimeUTC": "2026-12-03T16:15:52.593Z",
+      "entryTimeUTC": "2026-12-03T16:25:14.785Z",
       "vwapAtEntry": 666.5759,
       "rsiAtEntry": 71.02,
       "signalType": "breakout",
@@ -82,16 +82,12 @@
       "comboKey": "CALL|position:near_high",
       "sizeMultiplier": 1
     },
-    "entryBid": 2.35,
-    "entryAsk": 2.4,
-    "entrySpreadPct": 2.105,
-    "entryFillPrice": 2.38,
+    "entryBid": 1.93,
+    "entryAsk": 1.98,
+    "entrySpreadPct": 2.558,
+    "entryFillPrice": 1.96,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-03T16:15:52.327Z",
-    "lastReportedThreshold": 10,
-    "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 17.46361746361746
+    "entryFilledAt": "2026-12-03T16:25:14.479Z"
   }
 }
