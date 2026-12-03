@@ -4,7 +4,8 @@
   "_lastComboLearnedDay": "2026-12-02",
   "_cooldowns": {
     "IWM_PUT": 1796312563588,
-    "SPY_CALL": 1796317409636
+    "SPY_CALL": 1796317409636,
+    "IWM_CALL": 1796320232853
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -15,7 +16,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-03",
-    "no_signal": 1459
+    "no_signal": 1469
   },
   "_sigSeen": {
     "day": "2026-12-03",
@@ -50,56 +51,10 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7399,
+    "rev": 7401,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
-  },
-  "IWM": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "IWM261203C00277000",
-    "strike": "277",
-    "entryPremium": 0.345,
-    "qty": 8,
-    "entryTime": 1796317228092,
-    "msgId": null,
-    "stopOrderId": "aba5d4cb-5fc8-4196-a9b6-c9bf17f1e385",
-    "hardStopPrice": 0.24,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 276.645,
-      "regime": "bullish",
-      "emaFast": 275.7311,
-      "emaSlow": 275.5398,
-      "breakoutHigh": 276.515,
-      "breakoutLow": 273.63,
-      "volRatio": 1.52,
-      "lastClose": 276.54,
-      "lastVolume": 659903,
-      "barTime": "2026-12-03T16:30:00Z",
-      "entryTimeUTC": "2026-12-03T17:00:28.092Z",
-      "vwapAtEntry": 275.2042,
-      "rsiAtEntry": 59.34,
-      "signalType": "breakout",
-      "positionBucket": "near_high",
-      "comboKey": "CALL|position:near_high",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.34,
-    "entryAsk": 0.35,
-    "entrySpreadPct": 2.899,
-    "entryFillPrice": 0.34,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-03T17:00:25.712Z",
-    "lastReportedThreshold": -20
   },
   "TSLA": {
     "active": true,
@@ -144,6 +99,7 @@
     "entryFillPrice": 6.6,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-03T17:15:50.538Z"
+    "entryFilledAt": "2026-12-03T17:15:50.538Z",
+    "lastReportedThreshold": -10
   }
 }
