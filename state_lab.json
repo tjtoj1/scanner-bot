@@ -15,7 +15,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-03",
-    "no_signal": 1427
+    "no_signal": 1435
   },
   "_sigSeen": {
     "day": "2026-12-03",
@@ -39,7 +39,9 @@
       "QQQ|16:00|T|",
       "SPY|16:00|S|cooldown",
       "IWM|16:30|G|",
-      "IWM|16:30|T|"
+      "IWM|16:30|T|",
+      "TSLA|16:45|G|",
+      "TSLA|16:45|T|"
     ]
   },
   "_sigPending": {
@@ -48,7 +50,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7391,
+    "rev": 7393,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
@@ -98,5 +100,50 @@
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-03T17:00:25.712Z",
     "lastReportedThreshold": 10
+  },
+  "TSLA": {
+    "active": true,
+    "signal": "CALL",
+    "optionSymbol": "TSLA261204C00427500",
+    "strike": "427.5",
+    "entryPremium": 6.5649999999999995,
+    "qty": 1,
+    "entryTime": 1796318150682,
+    "msgId": 8546,
+    "stopOrderId": "8afe8d36-694b-476d-af55-22ebf7544412",
+    "hardStopPrice": 4.6,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 427.065,
+      "regime": "bullish",
+      "emaFast": 425.3546,
+      "emaSlow": 423.2738,
+      "breakoutHigh": 427.11,
+      "breakoutLow": 418.08,
+      "volRatio": 3.57,
+      "lastClose": 428.6892,
+      "lastVolume": 1860427,
+      "barTime": "2026-12-03T16:45:00Z",
+      "entryTimeUTC": "2026-12-03T17:15:50.682Z",
+      "vwapAtEntry": 424.1526,
+      "rsiAtEntry": 71.07,
+      "signalType": "breakout",
+      "positionBucket": "near_high",
+      "comboKey": "CALL|position:near_high",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 6.55,
+    "entryAsk": 6.58,
+    "entrySpreadPct": 0.457,
+    "entryFillPrice": 6.6,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-03T17:15:50.538Z"
   }
 }
