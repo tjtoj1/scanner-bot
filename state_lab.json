@@ -20,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-04",
-    "no_signal": 555
+    "no_signal": 563
   },
   "_sigSeen": {
     "day": "2026-12-04",
@@ -56,7 +56,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7960,
+    "rev": 7962,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
@@ -106,5 +106,50 @@
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-04T15:31:04.222Z",
     "lastReportedThreshold": 10
+  },
+  "AMZN": {
+    "active": true,
+    "signal": "PUT",
+    "optionSymbol": "AMZN261204P00252500",
+    "strike": "252.5",
+    "entryPremium": 1.24,
+    "qty": 2,
+    "entryTime": 1796399394805,
+    "msgId": 8604,
+    "stopOrderId": "1d43358f-894d-4b0f-be4e-5a6ab65986df",
+    "hardStopPrice": 0.87,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 252.64499999999998,
+      "regime": "bearish",
+      "emaFast": 255.4612,
+      "emaSlow": 256.1397,
+      "breakoutHigh": 259.43,
+      "breakoutLow": 253.21,
+      "volRatio": 5.46,
+      "lastClose": 252.985,
+      "lastVolume": 2413531,
+      "barTime": "2026-12-04T15:15:00Z",
+      "entryTimeUTC": "2026-12-04T15:49:54.806Z",
+      "vwapAtEntry": 255.5194,
+      "rsiAtEntry": 35.86,
+      "signalType": "breakout",
+      "positionBucket": "near_low",
+      "comboKey": "PUT|position:near_low",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 1.23,
+    "entryAsk": 1.25,
+    "entrySpreadPct": 1.613,
+    "entryFillPrice": 1.27,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-04T15:49:54.642Z"
   }
 }
