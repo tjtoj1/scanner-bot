@@ -7,7 +7,8 @@
     "SPY_CALL": 1796317409636,
     "TSLA_CALL": 1796327968937,
     "NVDA_PUT": 1796396599140,
-    "IWM_CALL": 1796397600106
+    "IWM_CALL": 1796397600106,
+    "AMZN_PUT": 1796397739395
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -18,7 +19,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-04",
-    "no_signal": 147
+    "no_signal": 157
   },
   "_sigSeen": {
     "day": "2026-12-04",
@@ -29,7 +30,8 @@
       "NVDA|14:00|T|",
       "NVDA|14:00|S|cooldown",
       "AMZN|14:15|G|",
-      "AMZN|14:15|T|"
+      "AMZN|14:15|T|",
+      "AMZN|14:15|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -38,60 +40,9 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7862,
+    "rev": 7864,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
-  },
-  "AMZN": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "AMZN261204P00255000",
-    "strike": "255",
-    "entryPremium": 1.6,
-    "qty": 1,
-    "entryTime": 1796395797971,
-    "msgId": 8580,
-    "stopOrderId": "10e99b86-81ea-4eb5-b1a2-64a066ed0f06",
-    "hardStopPrice": 1.12,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 255.26999999999998,
-      "regime": "bearish",
-      "emaFast": 256.5873,
-      "emaSlow": 256.7155,
-      "breakoutHigh": 259.03,
-      "breakoutLow": 256.07,
-      "volRatio": 4.57,
-      "lastClose": 255.5,
-      "lastVolume": 232376,
-      "barTime": "2026-12-04T14:15:00Z",
-      "entryTimeUTC": "2026-12-04T14:49:57.971Z",
-      "vwapAtEntry": 256.6107,
-      "rsiAtEntry": 42.14,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 1.57,
-    "entryAsk": 1.63,
-    "entrySpreadPct": 3.75,
-    "entryFillPrice": 1.7,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-04T14:49:57.648Z",
-    "ladder2": true,
-    "ladder1": true,
-    "stopPct": 12,
-    "trailPct": 8,
-    "peakPct": 25.624999999999982,
-    "lastReportedThreshold": 20
   }
 }
