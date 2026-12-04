@@ -8,7 +8,8 @@
     "TSLA_CALL": 1796327968937,
     "NVDA_PUT": 1796396599140,
     "IWM_CALL": 1796397600106,
-    "AMZN_PUT": 1796397739395
+    "AMZN_PUT": 1796397739395,
+    "SPY_PUT": 1796399220109
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -19,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-04",
-    "no_signal": 355
+    "no_signal": 363
   },
   "_sigSeen": {
     "day": "2026-12-04",
@@ -36,7 +37,8 @@
       "SPY|14:45|G|",
       "SPY|14:45|T|",
       "TSLA|14:45|G|",
-      "TSLA|14:45|T|"
+      "TSLA|14:45|T|",
+      "SPY|14:45|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -45,55 +47,10 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7904,
+    "rev": 7906,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
-  },
-  "SPY": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "SPY261204P00730000",
-    "strike": "730",
-    "entryPremium": 2.45,
-    "qty": 1,
-    "entryTime": 1796397346167,
-    "msgId": 8584,
-    "stopOrderId": "b7e3363f-2f02-46c8-a218-d7f0fd36a99f",
-    "hardStopPrice": 1.72,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 729.88,
-      "regime": "bearish",
-      "emaFast": 734.3498,
-      "emaSlow": 734.919,
-      "breakoutHigh": 737.44,
-      "breakoutLow": 733.15,
-      "volRatio": 10.82,
-      "lastClose": 732.3699,
-      "lastVolume": 2600153,
-      "barTime": "2026-12-04T14:45:00Z",
-      "entryTimeUTC": "2026-12-04T15:15:46.167Z",
-      "vwapAtEntry": 733.9371,
-      "rsiAtEntry": 38.16,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 2.44,
-    "entryAsk": 2.46,
-    "entrySpreadPct": 0.816,
-    "entryFillPrice": 2.48,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-04T15:15:45.979Z"
   },
   "TSLA": {
     "active": true,
@@ -138,6 +95,7 @@
     "entryFillPrice": 4.65,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-04T15:15:47.287Z"
+    "entryFilledAt": "2026-12-04T15:15:47.287Z",
+    "lastReportedThreshold": -10
   }
 }
