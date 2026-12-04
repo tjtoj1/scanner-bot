@@ -20,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-04",
-    "no_signal": 539
+    "no_signal": 547
   },
   "_sigSeen": {
     "day": "2026-12-04",
@@ -56,7 +56,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7956,
+    "rev": 7958,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
@@ -105,7 +105,7 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-04T15:31:04.222Z",
-    "lastReportedThreshold": -20
+    "lastReportedThreshold": 10
   },
   "AMZN": {
     "active": true,
@@ -116,7 +116,7 @@
     "qty": 3,
     "entryTime": 1796399110804,
     "msgId": 8599,
-    "stopOrderId": "5b1bcaa3-3c7d-49fa-9305-a7cc6b62403d",
+    "stopOrderId": "fc02e7e7-8e70-41cb-b04b-8b34e3ecd952",
     "hardStopPrice": 0.63,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -152,8 +152,10 @@
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-04T15:45:08.469Z",
     "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 24.022346368715066,
-    "lastReportedThreshold": 20
+    "stopPct": 12,
+    "peakPct": 43.575418994413425,
+    "lastReportedThreshold": 40,
+    "ladder2": true,
+    "trailPct": 8
   }
 }
