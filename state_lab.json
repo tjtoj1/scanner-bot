@@ -19,7 +19,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-04",
-    "no_signal": 217
+    "no_signal": 227
   },
   "_sigSeen": {
     "day": "2026-12-04",
@@ -31,7 +31,8 @@
       "NVDA|14:00|S|cooldown",
       "AMZN|14:15|G|",
       "AMZN|14:15|T|",
-      "AMZN|14:15|S|cooldown"
+      "AMZN|14:15|S|cooldown",
+      "IWM|14:30|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -40,7 +41,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 7876,
+    "rev": 7878,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
