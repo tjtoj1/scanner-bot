@@ -43,6 +43,7 @@ const check = (name, ok, got, want) => {
 // Code lines only — the header comment names alpaca() and orders when it
 // explains why they are absent, and a substring search reads that prose
 // as a violation.
+const RE_T0 = "2026-12-04T15:30:00Z";   // a 5-minute bar's open, used by 13b
 const CODE = SRC.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
 
 const RE = {
@@ -67,6 +68,9 @@ const RE = {
   distance: /function classifyDistance\(close, level, avgRng\) \{[\s\S]*?\n\}/,
   retest: /function retestProgress\(pending, bar\) \{[\s\S]*?\n\}/,
   canEnter: /function canEnter\(state, symbol, today\) \{[\s\S]*?\n\}/,
+  tryPending: /async function tryPendingEntry\(state, symbol, today, gates, bars\) \{[\s\S]*?\n\}/,
+  processSymbol: /async function processSymbol\(state, symbol, today, gates\) \{[\s\S]*?\n\}/,
+  entryTiming: /const BAR_MS = [\s\S]*?const ENTRY_MAX_BARS_LATE = \d+;/,
   findOption: /async function findOption\(symbol, signal, spotPrice\) \{[\s\S]*?\n\}/,
   nearExpiry: /async function getNearExpiry\(symbol\) \{[\s\S]*?\n\}/,
   budget: /const MAX_REQUESTS_PER_RUN = \d+;[\s\S]*?const FETCH_TIMEOUT_MS\s+= \d+;/,
@@ -181,7 +185,8 @@ console.log("\n── 1d) the request budget exists and gates every call ──"
   check("levels are computed once per day, not per cycle",
     /if \(levelsComplete\(state\.levels\[sym\]\)\) continue;/.test(SRC), "recomputed", "cached");
   check("bar evaluation is gated on a CLOSED bar, not on the cycle",
-    /nowMs >= t \+ 5 \* 60 \* 1000/.test(SRC), "per-cycle", "per closed bar");
+    /nowMs >= t \+ BAR_MS/.test(SRC) && /const BAR_MS = 5 \* 60 \* 1000;/.test(SRC),
+    "per-cycle", "per closed bar");
   check("every levels record carries a request counter",
     /requestCount: budget\.requests/.test(SRC), "absent", "present");
 }
@@ -562,6 +567,166 @@ console.log("\n── 13) the entry limits (owner-flagged suggestions) ──");
 }
 
 // ── 14) all-or-nothing pricing, and the market context ────────────────
+// ── 13b) THE PENDING ENTRY FIRES IN THE FIRST CYCLE ──────────────────
+// The defect this section exists for: the entry used to be filled only
+// when the NEXT bar was processed after closing, which is a full bar late
+// and stamps entrySpot (that bar's open) five minutes before the option
+// quote recorded beside it. The entry is owed the moment that bar OPENS.
+console.log("\n── 13b) pending entry timing ──");
+{
+  const T = new Date(RE_T0).getTime();            // the signal bar's OPEN
+  const CLOSE = T + 5 * 60 * 1000;                // == the next bar's open
+  // A driveable copy of tryPendingEntry with the clock, the quotes and the
+  // logger under the test's control. Everything it needs is lifted from
+  // the real source; only Date.now, the two network helpers and fs are
+  // stubbed, so the decision logic under test is the shipped text.
+  const makeEntry = ({ now, spotFromBar = null, latestPx = 123.5, option = true }) => {
+    const logs = [];
+    // A Date frozen at `now`: new Date() and Date.now() both report it,
+    // while new Date(x) still parses normally. Passed in as a PARAMETER
+    // named Date, because declaring a local const Date inside the body
+    // that reads the global Date is a temporal-dead-zone error.
+    const FrozenDate = class extends Date {
+      constructor(...a) { super(...(a.length ? a : [now])); }
+      static now() { return now; }
+    };
+    const fn = new Function("NOW", "LATEST_PX", "OPTION", "LOGS", "Date", `
+      ${grab(RE.entryTiming, "entryTiming")}
+      ${grab(RE.suggest, "suggest")}
+      const budget = { requests: 3, exhausted: null };
+      const utcMin = () => 600;                      // well before any gate
+      const logRecord = (st, type, body) => { LOGS.push({ type, ...body }); return true; };
+      const getLatestStockPrice = async () => LATEST_PX;
+      const findOption = async () => OPTION
+        ? { symbol: "SPY261204C00500000", strike: 500, expiry: "2026-12-04",
+            legs: { bid: 1.0, ask: 1.2, mid: 1.1 } }
+        : null;
+      ${grab(RE.canEnter, "canEnter")}
+      ${grab(RE.tryPending, "tryPending")}
+      return tryPendingEntry;
+    `)(now, latestPx, option, logs, FrozenDate);
+    const pend = {
+      kind: "enter_next_open", direction: "CALL", levelKey: "or15h", level: 500,
+      via: "near", signalBar: RE_T0,
+      nextBarOpenMs: CLOSE, nextBarOpenAt: new Date(CLOSE).toISOString(), attempts: 0,
+    };
+    const state = { pending: { SPY: pend }, open: {}, tradesToday: {}, levels: { SPY: {} }, seen: [] };
+    const bars = spotFromBar === null ? [] : [{ t: new Date(CLOSE).toISOString(), o: spotFromBar, h: 0, l: 0, c: 0, v: 1 }];
+    return { fn, state, logs, bars, CLOSE };
+  };
+
+  // (a) not due before the bar opens
+  {
+    const h = makeEntry({ now: CLOSE - 1000 });
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("before the next bar opens the entry is not due", r === "not_due", r, "not_due");
+    check("…and nothing is logged", h.logs.length === 0, h.logs.length, 0);
+    check("…and the pending stays armed", !!h.state.pending.SPY);
+  }
+  // (b) THE FIX: due the instant the bar opens — not a bar later
+  {
+    const h = makeEntry({ now: CLOSE + 2000 });   // 2 seconds after the open
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("2 seconds after the bar opens the entry FILLS", r === "entered", r, "entered");
+    const pos = h.state.open.SPY;
+    check("…the position is open", !!pos);
+    check("…entryLagSec is 2, not ~300", pos.entryLagSec === 2, pos.entryLagSec, 2);
+    check("…entryQuoteAt is stamped", /^\d{4}-\d{2}-\d{2}T/.test(pos.entryQuoteAt), pos.entryQuoteAt, "an ISO instant");
+    check("…entryBarTime is the NEXT bar's open", pos.entryBarTime === new Date(CLOSE).toISOString());
+    check("…and the signal bar is recorded separately", pos.signalBarTime === RE_T0, pos.signalBarTime, RE_T0);
+    check("…the pending is cleared", !h.state.pending.SPY);
+    const rec = h.logs.find(l => l.type === "entry");
+    check("an entry record carries entryLagSec", rec && rec.entryLagSec === 2, rec && rec.entryLagSec, 2);
+    check("…entryQuoteAt", !!(rec && rec.entryQuoteAt));
+    check("…entrySpotSource", !!(rec && rec.entrySpotSource));
+    check("…and nextBarOpenAt", rec && rec.nextBarOpenAt === new Date(CLOSE).toISOString());
+  }
+  // (c) the spot comes from the new bar's open when it is already visible
+  {
+    const h = makeEntry({ now: CLOSE + 3000, spotFromBar: 501.25, latestPx: 999 });
+    await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("the new bar's open is preferred for entrySpot",
+      h.state.open.SPY.entrySpot === 501.25, h.state.open.SPY.entrySpot, 501.25);
+    check("…and the source says so",
+      h.state.open.SPY.entrySpotSource === "new_bar_open", h.state.open.SPY.entrySpotSource, "new_bar_open");
+  }
+  // (d) otherwise the latest quote, never a wait for the bar to close
+  {
+    const h = makeEntry({ now: CLOSE + 3000, spotFromBar: null, latestPx: 498.75 });
+    await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("with no visible bar the latest quote supplies entrySpot",
+      h.state.open.SPY.entrySpot === 498.75, h.state.open.SPY.entrySpot, 498.75);
+    check("…and the source says so",
+      h.state.open.SPY.entrySpotSource === "latest_quote", h.state.open.SPY.entrySpotSource, "latest_quote");
+  }
+  // (e) a failed option quote retries next cycle instead of being lost
+  {
+    const h = makeEntry({ now: CLOSE + 3000, option: false });
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("no option this cycle ⇒ retry, not a silent drop", r === "retry", r, "retry");
+    check("…the pending stays armed", !!h.state.pending.SPY);
+    // Guarded: if the pending were dropped, every assertion below must
+    // report a clean failure rather than aborting the suite here.
+    check("…the attempt is counted",
+      (h.state.pending.SPY ?? {}).attempts === 1, (h.state.pending.SPY ?? {}).attempts, 1);
+    const d = h.logs.find(l => l.decision === "deferred");
+    check("…and a deferral is logged with its reason",
+      !!d && /retry_next_cycle/.test(d.reason), d && d.reason, "…retry_next_cycle");
+    check("…no position was opened", !h.state.open.SPY);
+  }
+  // (f) more than one bar late ⇒ refused and recorded
+  {
+    const h = makeEntry({ now: CLOSE + 5 * 60 * 1000 });   // exactly one bar late
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("a full bar late ⇒ the entry is refused", r === "expired", r, "expired");
+    check("…no position", !h.state.open.SPY);
+    check("…the pending is cleared", !h.state.pending.SPY);
+    const rec = h.logs.find(l => l.reason === "entry_window_expired");
+    check("…and the refusal is logged with its reason", !!rec, h.logs.map(l => l.reason), "entry_window_expired");
+    check("…carrying the lag that caused it", rec && rec.entryLagSec === 300, rec && rec.entryLagSec, 300);
+    check("…and the limit it broke", rec && rec.maxBarsLate === 1, rec && rec.maxBarsLate, 1);
+  }
+  // (g) just inside the window still fills
+  {
+    const h = makeEntry({ now: CLOSE + 5 * 60 * 1000 - 1000 });
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("one second inside the window still fills", r === "entered", r, "entered");
+    check("…with the lag recorded as 299s", h.state.open.SPY.entryLagSec === 299, h.state.open.SPY.entryLagSec, 299);
+  }
+}
+
+// ── 13c) the wiring: the fill cannot be a bar late by construction ────
+console.log("\n── 13c) the fill is not bound to the next bar closing ──");
+{
+  const ps = grab(RE.processSymbol, "processSymbol");
+  check("tryPendingEntry is called twice in processSymbol, outside the bar loop",
+    (ps.match(/await tryPendingEntry\(/g) || []).length === 2,
+    (ps.match(/await tryPendingEntry\(/g) || []).length, 2);
+  check("the first call precedes the `if (!fresh.length) return;` early exit",
+    ps.indexOf("await tryPendingEntry(") < ps.indexOf("if (!fresh.length) return;"),
+    "after the early exit", "before it");
+  check("the bar loop no longer fills a pending entry",
+    /if \(pend && pend\.kind === "enter_next_open"\) continue;/.test(ps), "still fills in the loop", "skips");
+  check("openShadow is gone — nothing can fill from a closed bar any more",
+    !/openShadow/.test(SRC), "still present", "removed");
+  check("both arming sites stamp nextBarOpenMs",
+    (SRC.match(/nextBarOpenMs: openMs/g) || []).length === 2,
+    (SRC.match(/nextBarOpenMs: openMs/g) || []).length, 2);
+  check("…computed as the signal bar plus exactly one bar",
+    (SRC.match(/new Date\(bar\.t\)\.getTime\(\) \+ BAR_MS/g) || []).length === 2,
+    (SRC.match(/new Date\(bar\.t\)\.getTime\(\) \+ BAR_MS/g) || []).length, 2);
+  check("the retest path and the near path share the same entry mechanism",
+    /via: "retest"/.test(SRC) && /via: "near"/.test(SRC)
+    && (SRC.match(/kind: "enter_next_open"/g) || []).length === 2);
+  check("one bar is the stated lateness limit", /const ENTRY_MAX_BARS_LATE = 1;/.test(SRC));
+  check("BAR_MS is five minutes", /const BAR_MS = 5 \* 60 \* 1000;/.test(SRC));
+  check("the bar-completion filter uses BAR_MS, not a second literal",
+    /nowMs >= t \+ BAR_MS/.test(ps), "duplicated literal", "shared constant");
+  check("the latest-price helper is a GET on the quotes endpoint",
+    /async function getLatestStockPrice\(symbol\) \{/.test(SRC)
+    && /DATA_BASE\}\/stocks\/\$\{symbol\}\/quotes\/latest/.test(SRC));
+}
+
 console.log("\n── 14) pricing discipline and market context ──");
 check("the exit records a price only when both sides are real",
   /const bothReal = !!legs && Number\.isFinite\(pos\.entryMid\) && pos\.entryMid > 0;/.test(SRC),

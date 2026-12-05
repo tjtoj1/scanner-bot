@@ -91,6 +91,17 @@ const LAST_ENTRY_CHI   = { h: 14, m: 30 }; // spec, absolute; == close - 30
 const FORCE_EXIT_CHI   = { h: 14, m: 55 }; // spec, absolute; == close - 5
 const LAST_ENTRY_BEFORE_CLOSE_MIN = 30;
 const FORCE_EXIT_BEFORE_CLOSE_MIN = 5;
+// The bar length the whole strategy is stated in.
+const BAR_MS = 5 * 60 * 1000;
+// Entry timing. The spec puts the entry at the NEXT bar's open, so the
+// shadow must act as soon as that bar has opened — it must NOT wait for
+// that bar to close, which is a full bar late and prices the option five
+// minutes after the spot it records. A pending entry therefore lives in
+// the window [nextBarOpen, nextBarOpen + ENTRY_MAX_BARS_LATE bars): if
+// the option cannot be priced in the first cycle it is retried on the
+// next one, and once more than one bar has passed the entry is refused
+// and the reason logged rather than filled at a stale price.
+const ENTRY_MAX_BARS_LATE = 1;
 // Half-day closes, America/Chicago wall clock (13:00 New York).
 const HALF_DAYS = { "2026-11-27": { h: 12, m: 0 }, "2026-12-24": { h: 12, m: 0 } };
 
@@ -400,6 +411,17 @@ async function getQuoteLegs(optSym) {
   return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2 };
 }
 
+// The underlying's price RIGHT NOW, for an entry that must fill at the
+// next bar's open without waiting for that bar to close. Same endpoint
+// and same mid convention LAB's getLatestPrice uses, so the shadow's spot
+// is the same quantity LAB would have recorded. GET only.
+async function getLatestStockPrice(symbol) {
+  const d = await getJSON(`${DATA_BASE}/stocks/${symbol}/quotes/latest`);
+  const q = d?.quote;
+  if (!q || !Number.isFinite(q.ap) || !Number.isFinite(q.bp) || q.ap <= 0) return null;
+  return (q.ap + q.bp) / 2;
+}
+
 async function getNearExpiry(symbol) {
   const today = getToday();
   const maxDate = new Date(Date.now() + MAX_DTE * 86400000).toISOString().split("T")[0];
@@ -595,8 +617,16 @@ async function processSymbol(state, symbol, today, gates) {
   const nowMs = Date.now();
   const fresh = bars.filter(b => {
     const t = new Date(b.t).getTime();
-    return String(b.t) > String(state.lastBarSeen[symbol] || "") && nowMs >= t + 5 * 60 * 1000;
+    return String(b.t) > String(state.lastBarSeen[symbol] || "") && nowMs >= t + BAR_MS;
   }).sort((a, b) => String(a.t).localeCompare(String(b.t)));
+
+  // 2.5) A pending entry armed on an EARLIER cycle, due now. This runs
+  //      before the loop and regardless of whether any new bar closed,
+  //      because the entry is owed at the next bar's open and must not
+  //      wait for that bar to close. It is the retry path for a quote
+  //      that failed, and the expiry path once the window is gone.
+  await tryPendingEntry(state, symbol, today, gates, bars);
+
   if (!fresh.length) return;
 
   for (const bar of fresh) {
@@ -614,14 +644,12 @@ async function processSymbol(state, symbol, today, gates) {
       continue; // SUGGESTION: no new entry while a shadow trade is open
     }
 
-    // 2b) A pending entry armed on the previous bar fills at this bar's
-    //     open. Never peeks: the fill price is this bar's own open.
+    // 2b) A pending entry is NOT filled here. It is handled by
+    //     tryPendingEntry(), before this loop and again after it, so the
+    //     fill lands in the first cycle after the signal bar ended rather
+    //     than a whole bar later when the next bar finally closes.
     const pend = state.pending[symbol];
-    if (pend && pend.kind === "enter_next_open") {
-      delete state.pending[symbol];
-      await openShadow(state, symbol, pend, bar, today, gates, "next_bar_open");
-      continue;
-    }
+    if (pend && pend.kind === "enter_next_open") continue;
 
     // 2c) A retest arm progresses.
     if (pend && pend.kind === "retest") {
@@ -629,12 +657,18 @@ async function processSymbol(state, symbol, today, gates) {
       pend.returned = prog.returned;
       if (prog.confirmed) {
         // Confirmed: fill at the NEXT bar's open, like the near case. A
-        // close that has already happened cannot be bought.
-        state.pending[symbol] = { ...pend, kind: "enter_next_open", via: "retest", confirmBar: bar.t };
+        // close that has already happened cannot be bought, and the fill
+        // is owed the moment that next bar opens — not when it closes.
+        const openMs = new Date(bar.t).getTime() + BAR_MS;
+        state.pending[symbol] = {
+          ...pend, kind: "enter_next_open", via: "retest", confirmBar: bar.t,
+          nextBarOpenMs: openMs, nextBarOpenAt: new Date(openMs).toISOString(), attempts: 0,
+        };
         logRecord(state, "signal", {
           day: today, symbol, barTime: bar.t, seq: "retest_confirmed",
           direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
-          close: bar.c, decision: "armed_entry", reason: "retest_confirmed",
+          close: bar.c, nextBarOpenAt: new Date(openMs).toISOString(),
+          decision: "armed_entry", reason: "retest_confirmed",
         });
       }
       continue;
@@ -678,13 +712,24 @@ async function processSymbol(state, symbol, today, gates) {
       };
       logRecord(state, "signal", { ...common, seq: "far", decision: "armed_retest", reason: "far_from_level" });
     } else {
+      const openMs = new Date(bar.t).getTime() + BAR_MS;
       state.pending[symbol] = {
         kind: "enter_next_open", direction: sig.direction, levelKey: sig.levelKey,
         level: sig.level, signalBar: bar.t, via: "near",
+        nextBarOpenMs: openMs, nextBarOpenAt: new Date(openMs).toISOString(), attempts: 0,
       };
-      logRecord(state, "signal", { ...common, seq: "near", decision: "armed_entry", reason: "near_level" });
+      logRecord(state, "signal", {
+        ...common, seq: "near", decision: "armed_entry", reason: "near_level",
+        nextBarOpenAt: new Date(openMs).toISOString(),
+      });
     }
   }
+
+  // 2.6) A pending entry armed by THIS cycle's loop, already due. The
+  //      signal bar closed at exactly the next bar's open, so by the time
+  //      we got here that bar has opened and the fill is owed now — in
+  //      this same cycle, seconds after the close, not 5 minutes later.
+  await tryPendingEntry(state, symbol, today, gates, bars);
 }
 
 // SUGGESTION (owner-flagged, not a frozen rule): one shadow trade per
@@ -695,45 +740,118 @@ function canEnter(state, symbol, today) {
   return n < SUGGEST_MAX_SHADOW_TRADES_PER_SYMBOL_PER_DAY;
 }
 
-async function openShadow(state, symbol, pend, bar, today, gates, fillBasis) {
-  if (!canEnter(state, symbol, today)) return;
-  if (utcMin() >= gates.lastEntryUtc) {
+// ─── THE PENDING ENTRY ───────────────────────────────────────────────
+// Called EVERY cycle, and deliberately not from inside the closed-bar
+// loop. The spec fills at the next bar's OPEN, so the moment that bar has
+// opened the entry is due — waiting for it to close would be a full bar
+// late and would price the option five minutes after the spot recorded
+// beside it, which is two different instants in one record.
+//
+// Returns one of: "not_due" | "entered" | "retry" | "expired" | "skipped".
+// Only "entered", "expired" and "skipped" clear the pending; "retry"
+// leaves it armed so the next cycle tries again inside the window.
+async function tryPendingEntry(state, symbol, today, gates, bars) {
+  const pend = state.pending[symbol];
+  if (!pend || pend.kind !== "enter_next_open") return "not_due";
+  if (state.open[symbol]) return "not_due";   // SUGGESTION: one at a time
+
+  const openMs = pend.nextBarOpenMs;
+  if (!Number.isFinite(openMs)) { delete state.pending[symbol]; return "skipped"; }
+
+  const nowMs = Date.now();
+  if (nowMs < openMs) return "not_due";       // the bar has not opened yet
+
+  const lagSec = Math.round((nowMs - openMs) / 1000);
+  const base = {
+    day: today, symbol, barTime: pend.nextBarOpenAt,
+    direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
+    via: pend.via || "near", signalBarTime: pend.signalBar ?? pend.confirmBar ?? null,
+    nextBarOpenAt: pend.nextBarOpenAt, entryLagSec: lagSec,
+    attempts: (pend.attempts || 0) + 1,
+  };
+
+  // Too late: more than one bar has gone by. Refuse rather than fill at a
+  // price the spec never pointed at, and say so in the log.
+  if (nowMs >= openMs + ENTRY_MAX_BARS_LATE * BAR_MS) {
+    delete state.pending[symbol];
     logRecord(state, "signal", {
-      day: today, symbol, barTime: bar.t, seq: "fill_too_late",
-      direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
-      decision: "skipped", reason: "past_last_entry_at_fill",
+      ...base, seq: "entry_window_expired",
+      decision: "skipped", reason: "entry_window_expired",
+      maxBarsLate: ENTRY_MAX_BARS_LATE,
     });
-    return;
+    return "expired";
   }
-  const spot = bar.o;
+
+  if (!canEnter(state, symbol, today)) { delete state.pending[symbol]; return "skipped"; }
+  if (utcMin() >= gates.lastEntryUtc) {
+    delete state.pending[symbol];
+    logRecord(state, "signal", {
+      ...base, seq: "fill_too_late", decision: "skipped", reason: "past_last_entry_at_fill",
+    });
+    return "skipped";
+  }
+
+  // The spot at THIS moment: the new bar's own open when it is already
+  // visible (no waiting for it to close), otherwise the latest quote.
+  let spot = null, spotSource = null;
+  const formed = (bars || []).find(b => new Date(b.t).getTime() === openMs);
+  if (formed && Number.isFinite(formed.o)) { spot = formed.o; spotSource = "new_bar_open"; }
+  if (spot === null) {
+    const px = await getLatestStockPrice(symbol);
+    if (Number.isFinite(px)) { spot = px; spotSource = "latest_quote"; }
+  }
+  if (spot === null) {
+    pend.attempts = base.attempts;            // keep armed, retry next cycle
+    logRecord(state, "signal", {
+      ...base, seq: `no_spot_a${base.attempts}`, decision: "deferred",
+      reason: budget.exhausted ? `budget_${budget.exhausted}` : "no_spot_retry_next_cycle",
+    });
+    return "retry";
+  }
+
   const opt = await findOption(symbol, pend.direction, spot);
   if (!opt) {
+    pend.attempts = base.attempts;            // keep armed, retry next cycle
     logRecord(state, "signal", {
-      day: today, symbol, barTime: bar.t, seq: "no_option",
-      direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
-      decision: "skipped", reason: budget.exhausted ? `budget_${budget.exhausted}` : "no_option",
+      ...base, seq: `no_option_a${base.attempts}`, decision: "deferred",
+      entrySpot: +spot.toFixed(4), entrySpotSource: spotSource,
+      reason: budget.exhausted ? `budget_${budget.exhausted}` : "no_option_retry_next_cycle",
     });
-    return;
+    return "retry";
   }
+
+  // The quote is in hand: stamp the instant it was taken, and the lag from
+  // the bar open, so a late fill is visible in the data instead of hidden.
+  const quoteAt = new Date();
+  const quoteLagSec = Math.round((quoteAt.getTime() - openMs) / 1000);
+  delete state.pending[symbol];
+
   const pos = {
     symbol, direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
-    via: pend.via || "near", fillBasis,
-    entryBarTime: bar.t, entrySpot: spot,
+    via: pend.via || "near", fillBasis: "next_bar_open",
+    signalBarTime: base.signalBarTime,
+    entryBarTime: pend.nextBarOpenAt, nextBarOpenAt: pend.nextBarOpenAt,
+    entrySpot: +spot.toFixed(4), entrySpotSource: spotSource,
+    entryQuoteAt: quoteAt.toISOString(), entryLagSec: quoteLagSec,
+    entryAttempts: base.attempts,
     optionSymbol: opt.symbol, strike: opt.strike, expiry: opt.expiry,
     entryBid: opt.legs.bid, entryAsk: opt.legs.ask, entryMid: opt.legs.mid,
     qty: 1, peakPct: 0, lastPct: 0, samples: 0,
-    openedAt: new Date().toISOString(),
+    openedAt: quoteAt.toISOString(),
   };
   state.open[symbol] = pos;
   state.tradesToday[symbol] = (state.tradesToday[symbol] || 0) + 1;
   logRecord(state, "entry", {
-    day: today, symbol, barTime: bar.t, seq: "entry",
-    direction: pos.direction, levelKey: pos.levelKey, level: pos.level, via: pos.via,
-    fillBasis, entrySpot: spot,
+    ...base, seq: "entry",
+    fillBasis: "next_bar_open",
+    entrySpot: pos.entrySpot, entrySpotSource: spotSource,
+    entryQuoteAt: pos.entryQuoteAt, entryLagSec: quoteLagSec,
+    entryAttempts: base.attempts, maxBarsLate: ENTRY_MAX_BARS_LATE,
     optionSymbol: pos.optionSymbol, strike: pos.strike, expiry: pos.expiry,
     entryBid: pos.entryBid, entryAsk: pos.entryAsk, entryMid: pos.entryMid,
     qty: 1, levels: state.levels[symbol], requestCount: budget.requests,
   });
+  return "entered";
 }
 
 async function closeShadow(state, symbol, pos, ex, legsIn, bar, today) {
