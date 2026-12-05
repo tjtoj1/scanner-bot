@@ -101,8 +101,9 @@ return { computeLevels, levelsComplete, avgRange5, ladderStopPct, decideExit,
          nyParts, hiLo, chicagoToUtcMinutes,
          C: { SPEC_VERSION, SCHEMA_VERSION, SYMBOLS, HIGH_LEVELS, LOW_LEVELS,
               FAR_MULTIPLE, LADDER, TRAIL_POINTS, EMERGENCY_LOSS_PCT,
-              LAST_ENTRY_CHI, FORCE_EXIT_CHI, HALF_DAY_EXIT_BEFORE_CLOSE_MIN,
-              ENTRY_LEAD_MIN, HALF_DAYS, OPS,
+              LAST_ENTRY_CHI, FORCE_EXIT_CHI, NORMAL_CLOSE_CHI,
+              LAST_ENTRY_BEFORE_CLOSE_MIN, FORCE_EXIT_BEFORE_CLOSE_MIN,
+              HALF_DAYS, OPS,
               SUGGEST_MAX_SHADOW_TRADES_PER_SYMBOL_PER_DAY, SUGGEST_BLOCK_WHILE_OPEN } };
 `)();
 const C = api.C;
@@ -273,8 +274,28 @@ check("the trail past +50% is 10 points", C.TRAIL_POINTS === 10, C.TRAIL_POINTS,
 check("the emergency loss is -40%", C.EMERGENCY_LOSS_PCT === -40, C.EMERGENCY_LOSS_PCT, -40);
 check("last entry 14:30 Chicago", C.LAST_ENTRY_CHI.h === 14 && C.LAST_ENTRY_CHI.m === 30, C.LAST_ENTRY_CHI);
 check("force exit 14:55 Chicago", C.FORCE_EXIT_CHI.h === 14 && C.FORCE_EXIT_CHI.m === 55, C.FORCE_EXIT_CHI);
-check("half day exits 35 minutes before the close", C.HALF_DAY_EXIT_BEFORE_CLOSE_MIN === 35,
-  C.HALF_DAY_EXIT_BEFORE_CLOSE_MIN, 35);
+// Owner correction 2026-12-05: both gates are offsets from THAT DAY's
+// close, 5 and 30 minutes. The spec's absolute 14:55 / 14:30 must equal
+// those offsets against the 15:00 regular close, or the two statements of
+// the same rule have drifted apart.
+check("the regular close is 15:00 Chicago",
+  C.NORMAL_CLOSE_CHI.h === 15 && C.NORMAL_CLOSE_CHI.m === 0, C.NORMAL_CLOSE_CHI);
+check("the force exit is 5 minutes before the close",
+  C.FORCE_EXIT_BEFORE_CLOSE_MIN === 5, C.FORCE_EXIT_BEFORE_CLOSE_MIN, 5);
+check("the last entry is 30 minutes before the close",
+  C.LAST_ENTRY_BEFORE_CLOSE_MIN === 30, C.LAST_ENTRY_BEFORE_CLOSE_MIN, 30);
+check("…and the absolute spec times agree with those offsets",
+  (C.NORMAL_CLOSE_CHI.h * 60 + C.NORMAL_CLOSE_CHI.m) - C.FORCE_EXIT_BEFORE_CLOSE_MIN
+    === (C.FORCE_EXIT_CHI.h * 60 + C.FORCE_EXIT_CHI.m)
+  && (C.NORMAL_CLOSE_CHI.h * 60 + C.NORMAL_CLOSE_CHI.m) - C.LAST_ENTRY_BEFORE_CLOSE_MIN
+    === (C.LAST_ENTRY_CHI.h * 60 + C.LAST_ENTRY_CHI.m),
+  "the two statements disagree", "14:55 = close-5 and 14:30 = close-30");
+check("the gate span is 25 minutes, as arithmetic not as a constant",
+  C.LAST_ENTRY_BEFORE_CLOSE_MIN - C.FORCE_EXIT_BEFORE_CLOSE_MIN === 25,
+  C.LAST_ENTRY_BEFORE_CLOSE_MIN - C.FORCE_EXIT_BEFORE_CLOSE_MIN, 25);
+check("no 35-minute half-day constant survives anywhere",
+  !/35/.test(grab(RE.spec, "spec")) && !/HALF_DAY_EXIT_BEFORE_CLOSE_MIN|ENTRY_LEAD_MIN/.test(SRC),
+  "the corrected rule left a residue", "clean");
 check("VWAP is not implemented (owner: deferred)",
   !/vwap/i.test(CODE), "VWAP present", "absent");
 check("the entry limits are labelled SUGGESTION, not rule",
@@ -489,20 +510,40 @@ console.log("\n── 12) session gates ──");
     normal.forceExitUtc === api.chicagoToUtcMinutes(14, 55), normal.forceExitUtc, api.chicagoToUtcMinutes(14, 55));
   check("normal last entry is 14:30 Chicago",
     normal.lastEntryUtc === api.chicagoToUtcMinutes(14, 30), normal.lastEntryUtc, api.chicagoToUtcMinutes(14, 30));
-  check("the 25-minute lead holds on a normal day",
+  check("the 25-minute span holds on a normal day",
     ((normal.forceExitUtc - normal.lastEntryUtc) + 1440) % 1440 === 25);
-  // 2026-11-27 closes 12:00 Chicago (13:00 New York).
+  check("a normal day is measured from the 15:00 close",
+    normal.closeChiMin === 15 * 60, normal.closeChiMin, 900);
+  // ── OWNER CORRECTION, 2026-12-05 ──
+  // 2026-11-27 closes 12:00 Chicago (13:00 New York). Both gates keep the
+  // SAME offsets a normal day uses, so this is 11:55 / 11:30. The earlier
+  // 35-minute reading gave 11:25 / 11:00 and was wrong.
   const half = api.sessionGates("2026-11-27");
   check("2026-11-27 is a half day", half.halfDay === true);
-  check("half-day force exit is 11:25 Chicago (close 12:00 minus 35)",
-    half.forceExitUtc === api.chicagoToUtcMinutes(11, 25), half.forceExitUtc, api.chicagoToUtcMinutes(11, 25));
-  check("half-day last entry is 11:00 Chicago (force exit minus 25)",
-    half.lastEntryUtc === api.chicagoToUtcMinutes(11, 0), half.lastEntryUtc, api.chicagoToUtcMinutes(11, 0));
-  check("the 25-minute lead holds on the half day too",
+  check("the half day is measured from its own 12:00 close",
+    half.closeChiMin === 12 * 60, half.closeChiMin, 720);
+  check("half-day force exit is 11:55 Chicago (close 12:00 minus 5)",
+    half.forceExitUtc === api.chicagoToUtcMinutes(11, 55), half.forceExitUtc, api.chicagoToUtcMinutes(11, 55));
+  check("half-day last entry is 11:30 Chicago (close 12:00 minus 30)",
+    half.lastEntryUtc === api.chicagoToUtcMinutes(11, 30), half.lastEntryUtc, api.chicagoToUtcMinutes(11, 30));
+  check("NOT the superseded 11:25 force exit",
+    half.forceExitUtc !== api.chicagoToUtcMinutes(11, 25), "11:25", "11:55");
+  check("NOT the superseded 11:00 last entry",
+    half.lastEntryUtc !== api.chicagoToUtcMinutes(11, 0), "11:00", "11:30");
+  check("the 25-minute span holds on the half day too",
     ((half.forceExitUtc - half.lastEntryUtc) + 1440) % 1440 === 25);
   check("the half day is strictly earlier than a normal day",
     half.forceExitUtc < normal.forceExitUtc);
+  check("both days sit exactly 3 hours apart, the gap between their closes",
+    ((normal.forceExitUtc - half.forceExitUtc) + 1440) % 1440 === 180
+    && ((normal.lastEntryUtc - half.lastEntryUtc) + 1440) % 1440 === 180,
+    "the offsets differ between the two days", "identical offsets");
   check("2026-12-24 is also listed as a half day", api.sessionGates("2026-12-24").halfDay === true);
+  check("…and gates identically to the other half day",
+    api.sessionGates("2026-12-24").forceExitUtc === half.forceExitUtc
+    && api.sessionGates("2026-12-24").lastEntryUtc === half.lastEntryUtc);
+  check("sessionGates has no half-day branch that could drift",
+    !/if \(!half\)/.test(grab(RE.gates, "gates")), "branched", "one formula");
 }
 
 // ── 13) the entry suggestions ─────────────────────────────────────────

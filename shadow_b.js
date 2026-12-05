@@ -77,12 +77,20 @@ const TRAIL_POINTS = 10;
 const EMERGENCY_LOSS_PCT = -40;
 
 // Session gates, America/Chicago wall clock.
-const LAST_ENTRY_CHI  = { h: 14, m: 30 };
-const FORCE_EXIT_CHI  = { h: 14, m: 55 };
-// Half day: the force exit moves to 35 minutes before that day's close,
-// and the last entry keeps its 25-minute lead on the force exit.
-const HALF_DAY_EXIT_BEFORE_CLOSE_MIN = 35;
-const ENTRY_LEAD_MIN = 25;
+//
+// Owner correction, 2026-12-05: BOTH gates keep their own offset from
+// THAT DAY's close. They are not absolute clock times with a half-day
+// exception. The regular close is 15:00 Chicago, which puts the spec's
+// stated 14:55 force exit 5 minutes before it and the stated 14:30 last
+// entry 30 minutes before it. So a half day closing at 12:00 gates at
+// 11:55 and 11:30 — not the 11:25 / 11:00 an earlier reading produced.
+// One formula and no special case; the 25-minute span between the two
+// gates now falls out of the arithmetic instead of being a constant.
+const NORMAL_CLOSE_CHI = { h: 15, m: 0 };
+const LAST_ENTRY_CHI   = { h: 14, m: 30 }; // spec, absolute; == close - 30
+const FORCE_EXIT_CHI   = { h: 14, m: 55 }; // spec, absolute; == close - 5
+const LAST_ENTRY_BEFORE_CLOSE_MIN = 30;
+const FORCE_EXIT_BEFORE_CLOSE_MIN = 5;
 // Half-day closes, America/Chicago wall clock (13:00 New York).
 const HALF_DAYS = { "2026-11-27": { h: 12, m: 0 }, "2026-12-24": { h: 12, m: 0 } };
 
@@ -219,23 +227,19 @@ const NY_RTH_OPEN        = 9 * 60 + 30; // 09:30
 const NY_OR15_END        = 9 * 60 + 45; // 09:45  (= 08:45 Chicago)
 const NY_RTH_CLOSE       = 16 * 60;     // 16:00
 
+// Both gates, derived from that day's close by one formula. A normal day
+// and a half day differ only in the close they are measured from, so
+// there is no branch here that could drift between the two.
 function sessionGates(day) {
-  const half = HALF_DAYS[day];
-  if (!half) {
-    return {
-      halfDay: false,
-      lastEntryUtc: chicagoToUtcMinutes(LAST_ENTRY_CHI.h, LAST_ENTRY_CHI.m),
-      forceExitUtc: chicagoToUtcMinutes(FORCE_EXIT_CHI.h, FORCE_EXIT_CHI.m),
-    };
-  }
-  // Half day: force exit 35 minutes before that day's close; last entry
-  // keeps its 25-minute lead.
-  const closeMin = half.h * 60 + half.m;
-  const fe = closeMin - HALF_DAY_EXIT_BEFORE_CLOSE_MIN;
+  const half = HALF_DAYS[day] || null;
+  const close = half || NORMAL_CLOSE_CHI;
+  const closeMin = close.h * 60 + close.m;
+  const chiMin = m => chicagoToUtcMinutes(Math.floor(m / 60), m % 60);
   return {
-    halfDay: true,
-    lastEntryUtc: chicagoToUtcMinutes(Math.floor((fe - ENTRY_LEAD_MIN) / 60), (fe - ENTRY_LEAD_MIN) % 60),
-    forceExitUtc: chicagoToUtcMinutes(Math.floor(fe / 60), fe % 60),
+    halfDay: !!half,
+    closeChiMin: closeMin,
+    lastEntryUtc: chiMin(closeMin - LAST_ENTRY_BEFORE_CLOSE_MIN),
+    forceExitUtc: chiMin(closeMin - FORCE_EXIT_BEFORE_CLOSE_MIN),
   };
 }
 
