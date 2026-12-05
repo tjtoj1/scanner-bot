@@ -403,7 +403,26 @@ ${grab(RE.gate, "gate")}
 
 // ── 7) scope ──────────────────────────────────────────────────────────
 console.log("\n── 7) scope: no other production file moved ──");
-for (const f of ["scan_v21.js", "scan_wvad.js", "daily_report.js"]) {
+// ── daily_report.js: PIN NARROWED ──
+// This asserted daily_report.js byte-identical. The owner has approved a
+// Strategy B shadow section in the daily report, so byte-identity is the
+// wrong assertion. It is replaced by what it was protecting: the report
+// still writes exactly one file and reads the bots' logs without ever
+// writing them, so nothing it does can reach a trading decision.
+// test_report_shadow_b.mjs owns the shadow section's own behaviour.
+function reportStillReadOnly(src) {
+  const code = src.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+  return (code.match(/writeFileSync\(/g) || []).length === 1
+    && /writeFileSync\("report_state\.json"/.test(code)
+    && !/appendFileSync/.test(code)
+    && !/alpaca\(|\/orders/.test(code);
+}
+check("daily_report.js still writes only report_state.json and writes no bot log",
+  reportStillReadOnly(lf(fs.readFileSync("daily_report.js", "utf8"))), "writes something else", "read-only");
+check("…and carries no combo machinery",
+  !/computeCombos|lookupComboMultiplier|COMBO_SIZE_MULTIPLIER|pendingComboProposals/
+    .test(lf(fs.readFileSync("daily_report.js", "utf8"))), "combo machinery", "none");
+for (const f of ["scan_v21.js", "scan_wvad.js"]) {
   check(`${f} byte-identical to the snapshot`,
     lf(fs.readFileSync(f, "utf8")) === showAt(SNAPSHOT, f), "changed", "identical");
 }

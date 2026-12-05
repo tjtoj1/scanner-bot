@@ -23,6 +23,26 @@ const PERSONAL_CHAT = "810642442";
 // instead of by coincidence.
 const CUMULATIVE_FROM = "2026-10-23";
 
+// ─── STRATEGY B SHADOW — REPORTING ONLY ──────────────────────────────
+// Reads shadow_b.jsonl, which shadow_b.js appends. Nothing here is read
+// by any trading decision, and this file writes neither of these logs.
+const SHADOW_B_LOG   = "shadow_b.jsonl";
+const SHADOW_CTX_LOG = "market_context.jsonl";
+// Telegram rejects a message over 4096 characters outright, which would
+// lose the WHOLE report — so the shadow section is the part that gives
+// way, never the bots' own numbers. The margin covers the HTML entity
+// expansion Telegram counts and a little drift.
+const TG_LIMIT  = 4096;
+const TG_MARGIN = 160;
+// Days of shadow data below which the numbers are not to be read as a
+// verdict. Fixed by the owner, not tuned.
+const SHADOW_MIN_DAYS = 15;
+// A 5-minute close that crossed a level IS a signal, whether it was acted
+// on or skipped. The other `signal`-type records shadow_b.js writes are
+// lifecycle bookkeeping (deferrals, expiries, a confirmed retest) and
+// must not be counted again as fresh signals.
+const SHADOW_SIGNAL_SEQS = new Set(["near", "far", "late", "degenerate"]);
+
 function readJSONL(path) {
   try {
     return fs.readFileSync(path, "utf8").split("\n").filter(l => l.trim())
@@ -253,6 +273,150 @@ function equityGuardLine(stateFile) {
   }
 }
 
+// ─── STRATEGY B SHADOW SECTION ───────────────────────────────────────
+//
+// The report day, as an America/Chicago calendar date. shadow_b.js stamps
+// its `day` field from the UTC date, and the report window is 15:35-16:00
+// Chicago = 21:35-22:00 UTC, so inside that window the two are the same
+// calendar date. Matching on the Chicago date is still the right choice:
+// it stays correct if the report ever runs after 18:00 Chicago, when the
+// UTC date has already rolled over but the trading day has not.
+function chicagoDay(d = new Date()) {
+  try {
+    const p = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(d);
+    const get = t => p.find(x => x.type === t)?.value;
+    const iso = `${get("year")}-${get("month")}-${get("day")}`;
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
+  } catch { return null; }
+}
+
+// Tolerant JSONL read: a corrupt line is skipped and counted, never
+// allowed to lose the lines around it. A missing file is simply no data.
+function readShadowLog(path) {
+  let text;
+  try { text = fs.readFileSync(path, "utf8"); }
+  catch { return { rows: [], bad: 0, missing: true }; }
+  let bad = 0;
+  const rows = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const o = JSON.parse(line);
+      if (o && typeof o === "object" && !Array.isArray(o)) rows.push(o); else bad++;
+    } catch { bad++; }
+  }
+  return { rows, bad, missing: false };
+}
+
+// Pure arithmetic over the shadow log. `pctAtMid` is the only measure:
+// shadow_b.js writes it ONLY when both the entry and the exit were really
+// priced (`priced: true`), and null otherwise, so a trade missing either
+// side is excluded from every figure here and counted as ignored instead
+// of being silently treated as a zero.
+function shadowBStats(rows, today) {
+  const exits = rows.filter(r => r && r.type === "exit");
+  const usable = r => r.priced === true && Number.isFinite(r.pctAtMid);
+
+  const todayExits = exits.filter(r => r.day === today);
+  const todayUsable = todayExits.filter(usable);
+  const signalsToday = new Set(
+    rows.filter(r => r && r.type === "signal" && r.day === today
+      && SHADOW_SIGNAL_SEQS.has(r.seq))
+      .map(r => `${r.symbol}|${r.barTime}`)
+  ).size;
+
+  const allUsable = exits.filter(usable);
+  const mean = a => a.length ? a.reduce((x, r) => x + r.pctAtMid, 0) / a.length : null;
+  const wr = a => a.length ? Math.round(a.filter(r => r.pctAtMid > 0).length / a.length * 100) : null;
+
+  return {
+    hasAny: exits.length > 0 || signalsToday > 0,
+    signalsToday,
+    todayClosed: todayExits.length,
+    todayIgnored: todayExits.length - todayUsable.length,
+    todayWr: wr(todayUsable),
+    todayAvgPct: mean(todayUsable),
+    // A day counts once it has at least one closed trade we could price.
+    days: new Set(allUsable.map(r => r.day)).size,
+    trades: allUsable.length,
+    ignoredAll: exits.length - allUsable.length,
+    wr: wr(allUsable),
+    avgPct: mean(allUsable),
+    firstDay: allUsable.length ? allUsable.map(r => r.day).sort()[0] : null,
+  };
+}
+
+// Option percentages move in tens of points, so one decimal is plenty.
+const pctStr = v => (v === null ? "—" : `${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(1)}%`);
+// Index returns move in tenths, where one decimal would round +0.42% to
+// +0.4% and -0.15% to -0.1%. The market line gets two.
+const pctStr2 = v => (v === null ? "—" : `${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(2)}%`);
+
+// Today's market direction, if shadow_b.js has written it. Skipped
+// entirely when absent — never a placeholder line.
+function shadowMarketLine(today) {
+  try {
+    const { rows } = readShadowLog(SHADOW_CTX_LOG);
+    const r = rows.filter(x => x && x.type === "market_context" && x.day === today).pop();
+    if (!r) return "";
+    const leg = (name, o) => (o && Number.isFinite(o.retPct)) ? `${name} ${pctStr2(o.retPct)}` : null;
+    const parts = [leg("SPY", r.spy), leg("QQQ", r.qqq)].filter(Boolean);
+    return parts.length ? `🧭 السوق اليوم: ${parts.join(" | ")}\n` : "";
+  } catch { return ""; }
+}
+
+// Builds the section, at most 7 lines, and gives way rather than push the
+// message past Telegram's limit. `msgSoFar` is everything already built.
+// NEVER throws: the whole body is wrapped, because a shadow experiment
+// must not be able to cost the owner the day's real report.
+function buildShadowBSection(msgSoFar, today) {
+  try {
+    const { rows, bad, missing } = readShadowLog(SHADOW_B_LOG);
+    const s = shadowBStats(rows, today);
+    const none = `🌓 الاستراتيجية ب (ظل): لا بيانات بعد\n`;
+    if (missing || !rows.length || !s.hasAny) return fitShadow(msgSoFar, none, none, none);
+
+    const head = `\n🌓 <b>الاستراتيجية ب (ظل) — رصد فقط، لا أوامر</b>\n`;
+    const ign = s.todayIgnored ? ` (تجاهل ${s.todayIgnored} بلا سعر)` : "";
+    const todayLine = s.todayClosed || s.signalsToday
+      ? `📡 اليوم: ${s.signalsToday} إشارة | ${s.todayClosed} صفقة مغلقة`
+        + (s.todayWr === null ? "" : ` | WR ${s.todayWr}% | متوسط ${pctStr(s.todayAvgPct)}`)
+        + `${ign}\n`
+      : `📡 اليوم: لا إشارات ولا صفقات مغلقة\n`;
+    const cumLine = s.trades
+      ? `📈 تراكمي منذ ${s.firstDay}: ${s.days} يوم | ${s.trades} صفقة | WR ${s.wr}% | متوسط ${pctStr(s.avgPct)}\n`
+      : `📈 تراكمي: لا صفقة مُسعَّرة بعد\n`;
+    const warn = `⚠️ أسعار منتصف بلا انزلاق — لا يُحكم عليها قبل ١٥ يوماً على الأقل\n`;
+    const small = s.days < SHADOW_MIN_DAYS
+      ? `🔬 العينة صغيرة (${s.days} من ١٥ يوماً)\n` : "";
+    const badLine = bad ? `🧾 ${bad} سطر تالف تُجوهل\n` : "";
+
+    // 7 lines at the very most: header, today, cumulative, market,
+    // warning, small-sample, corrupt-lines.
+    const full = head + todayLine + cumLine + shadowMarketLine(today) + warn + small + badLine;
+    const compact = head + todayLine + cumLine + warn + small;
+    const minimal = `\n🌓 ظل ب: ${s.days}ي/${s.trades}ص | WR ${s.wr ?? "—"}% | متوسط ${pctStr(s.avgPct)} — أسعار منتصف، عينة ${s.days}/١٥\n`;
+    return fitShadow(msgSoFar, full, compact, minimal);
+  } catch (e) {
+    console.error("[daily_report] shadow B section failed:", e.message);
+    return "";
+  }
+}
+
+// Picks the longest variant that still leaves the whole message inside
+// Telegram's limit. If even the shortest will not fit, the section is
+// dropped and a one-line note says so — the bots' numbers always win.
+function fitShadow(msgSoFar, full, compact, minimal) {
+  const room = TG_LIMIT - TG_MARGIN - (msgSoFar ? msgSoFar.length : 0);
+  if (full.length <= room) return full;
+  if (compact.length <= room) return compact;
+  if (minimal.length <= room) return minimal;
+  const note = `\n🌓 ظل ب: حُجب لضيق الرسالة\n`;
+  return note.length <= room ? note : "";
+}
+
 function buildBotSection(title, todayRows, activeSymbols, portfolioValue = 0, cum = null) {
   let msg = `\n<b>━━ ${title} ━━</b>\n`;
   if (!todayRows.length) {
@@ -392,6 +556,11 @@ async function wvadPortfolioValue() {
   // reported-pnl only and are labelled as such.
   msg += buildBotSection("WVAD (SPY/QQQ)", wvadToday, wvadActive, await wvadPortfolioValue(),
     { allRows: wvadOutcomes, stateFile: "state_wvad.json", reported: true });
+
+  // Strategy B shadow, last so that it is the part that gives way if the
+  // message is near Telegram's limit. Its own try/catch means a broken or
+  // missing shadow log costs this section and nothing else.
+  msg += buildShadowBSection(msg, chicagoDay() || today);
 
   const result = await tg(msg);
   if (result && result.ok) {

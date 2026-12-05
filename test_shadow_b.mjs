@@ -222,7 +222,26 @@ console.log(`\n── 3) no bot file changed vs ${BASE_SHA.slice(0, 8)} ──`)
 // never been committed, because it is owner-edited only and the container
 // must never write it. Asserting byte-identity on a file that does not
 // exist would fail for the wrong reason.
-for (const f of ["scan_lab.js", "scan_v21.js", "scan_wvad.js", "daily_report.js",
+// ── daily_report.js: PIN NARROWED ──
+// This asserted daily_report.js byte-identical. The owner has approved a
+// Strategy B shadow section in the daily report, so byte-identity is the
+// wrong assertion. It is replaced by what it was protecting: the report
+// still writes exactly one file and reads the bots' logs without ever
+// writing them, so nothing it does can reach a trading decision.
+// test_report_shadow_b.mjs owns the shadow section's own behaviour.
+function reportStillReadOnly(src) {
+  const code = src.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+  return (code.match(/writeFileSync\(/g) || []).length === 1
+    && /writeFileSync\("report_state\.json"/.test(code)
+    && !/appendFileSync/.test(code)
+    && !/alpaca\(|\/orders/.test(code);
+}
+check("daily_report.js still writes only report_state.json and writes no bot log",
+  reportStillReadOnly(lf(fs.readFileSync("daily_report.js", "utf8"))), "writes something else", "read-only");
+check("…and the shadow section it gained cannot reach shadow_b.js's own logs as a writer",
+  !/writeFileSync\(\s*(SHADOW_B_LOG|SHADOW_CTX_LOG|"shadow_b|"market_context)/
+    .test(lf(fs.readFileSync("daily_report.js", "utf8"))), "writes a shadow log", "reads only");
+for (const f of ["scan_lab.js", "scan_v21.js", "scan_wvad.js",
                  "strategy_lab.json", "runner.js"]) {
   if (f === "runner.js") continue;  // covered by its own narrowed check above
   check(`${f} byte-identical`, lf(fs.readFileSync(f, "utf8")) === showAt(BASE_SHA, f), "changed", "identical");
@@ -796,11 +815,15 @@ console.log("\n── 16) scope ──");
   // runner.js is the one production file this branch touches. The five
   // test suites below pinned runner.js byte-identical and had to be
   // narrowed on this same branch, which is a test-only change.
-  const allowed = new Set(["runner.js", "shadow_b.js", "test_shadow_b.mjs"]);
+  // daily_report.js and its own suite join the allowed set: the owner has
+  // approved a shadow section in the report, which is a separate change
+  // on top of this one.
+  const allowed = new Set(["runner.js", "shadow_b.js", "test_shadow_b.mjs",
+    "daily_report.js", "test_report_shadow_b.mjs"]);
   const narrowed = new Set(["test_combo_policy.mjs", "test_combo_replay.mjs",
     "test_effective_pnl.mjs", "test_equity_guard.mjs", "test_report_cumulative.mjs"]);
   const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f));
-  check("no production file but runner.js changed", stray.length === 0, stray, []);
+  check("no production file but runner.js and daily_report.js changed", stray.length === 0, stray, []);
   check("the only other files touched are the narrowed runner.js pins",
     changed.filter(f => !allowed.has(f)).every(f => narrowed.has(f)),
     changed.filter(f => !allowed.has(f) && !narrowed.has(f)), []);
