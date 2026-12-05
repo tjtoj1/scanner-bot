@@ -1,0 +1,815 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// test_shadow_b.mjs — Strategy B shadow module.
+//
+// Order matters here: ISOLATION first, arithmetic second. A shadow that
+// computes the ladder perfectly but can reach an order endpoint is worse
+// than no shadow at all, so the first four sections are about what this
+// module CANNOT do.
+//
+// The pure functions are lifted out of shadow_b.js BY TEXT and executed
+// with stubs, because shadow_b.js is a top-level script. grab() throws
+// when a regex stops matching, so a drifting source fails loudly instead
+// of passing vacuously.
+// ════════════════════════════════════════════════════════════════════════
+
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+
+const BASE_SHA = execFileSync("git", ["rev-parse", "origin/main"], { encoding: "utf8" }).trim();
+const lf = s => s.replace(/\r\n/g, "\n");
+const SRC = lf(fs.readFileSync("shadow_b.js", "utf8"));
+const RUNNER = lf(fs.readFileSync("runner.js", "utf8"));
+const LAB = lf(fs.readFileSync("scan_lab.js", "utf8"));
+const showAt = (sha, f) => lf(execFileSync("git", ["show", `${sha}:${f}`], { encoding: "utf8", maxBuffer: 1 << 28 }));
+
+const grab = (re, what, text = SRC) => {
+  const m = text.match(re);
+  if (!m) throw new Error(`extraction failed (${what}) — the source no longer matches this regex`);
+  return m[0];
+};
+
+let pass = 0, fail = 0;
+const check = (name, ok, got, want) => {
+  ok ? pass++ : fail++;
+  console.log(`  ${ok ? "✔" : "✖"} ${name}`);
+  if (!ok) {
+    console.log(`      got:  ${typeof got === "string" ? got : JSON.stringify(got)}`);
+    console.log(`      want: ${typeof want === "string" ? want : JSON.stringify(want)}`);
+  }
+};
+// Code lines only — the header comment names alpaca() and orders when it
+// explains why they are absent, and a substring search reads that prose
+// as a violation.
+const RE_T0 = "2026-12-04T15:30:00Z";   // a 5-minute bar's open, used by 13b
+const CODE = SRC.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+
+const RE = {
+  spec: /const SPEC_VERSION[\s\S]*?const HALF_DAYS = \{[^\n]*\};/,
+  suggest: /const SUGGESTION_VERSION = \d+;[\s\S]*?const SUGGEST_BLOCK_WHILE_OPEN = \w+;/,
+  ops: /const OPS = \{[\s\S]*?\n\};/,
+  time: /const CHI_HM = [\s\S]*?const NY_RTH_CLOSE\s+= [^;]+;/,
+  offsetMin: /function offsetMin\(fmt, d\) \{[\s\S]*?\n\}/,
+  chiOff: /const chicagoOffsetMin = [^\n]+;/,
+  chiToUtc: /function chicagoToUtcMinutes\(h, m, d = new Date\(\)\) \{[\s\S]*?\n\}/,
+  utcMin: /function utcMin\(\) \{[^\n]*\}/,
+  getToday: /function getToday\(\) \{[^\n]*\}/,
+  nyParts: /function nyParts\(d\) \{[\s\S]*?\n\}/,
+  gates: /function sessionGates\(day\) \{[\s\S]*?\n\}/,
+  hiLo: /const barHigh = [\s\S]*?function hiLo\(bars\) \{[\s\S]*?\n\}/,
+  levels: /function computeLevels\(bars, today\) \{[\s\S]*?\n\}/,
+  complete: /function levelsComplete\(L\) \{[\s\S]*?\n\}/,
+  avgRange: /function avgRange5\(bars, today, uptoISO\) \{[\s\S]*?\n\}/,
+  ladder: /function ladderStopPct\(peakPct\) \{[\s\S]*?\n\}/,
+  exit: /function decideExit\(pos, barClose, optPct, nowUtcMin, gates\) \{[\s\S]*?\n\}/,
+  signal: /function detectSignal\(close, L\) \{[\s\S]*?\n\}/,
+  distance: /function classifyDistance\(close, level, avgRng\) \{[\s\S]*?\n\}/,
+  retest: /function retestProgress\(pending, bar\) \{[\s\S]*?\n\}/,
+  canEnter: /function canEnter\(state, symbol, today\) \{[\s\S]*?\n\}/,
+  tryPending: /async function tryPendingEntry\(state, symbol, today, gates, bars\) \{[\s\S]*?\n\}/,
+  processSymbol: /async function processSymbol\(state, symbol, today, gates\) \{[\s\S]*?\n\}/,
+  entryTiming: /const BAR_MS = [\s\S]*?const ENTRY_MAX_BARS_LATE = \d+;/,
+  findOption: /async function findOption\(symbol, signal, spotPrice\) \{[\s\S]*?\n\}/,
+  nearExpiry: /async function getNearExpiry\(symbol\) \{[\s\S]*?\n\}/,
+  budget: /const MAX_REQUESTS_PER_RUN = \d+;[\s\S]*?const FETCH_TIMEOUT_MS\s+= \d+;/,
+};
+
+const api = new Function(`
+${grab(RE.spec, "spec")}
+${grab(RE.suggest, "suggest")}
+${grab(RE.ops, "ops")}
+${/* one block: CHI_HM through NY_RTH_CLOSE, which already contains
+      offsetMin, chicagoOffsetMin, chicagoToUtcMinutes, utcMin, getToday,
+      nyParts and the four New York window constants. Grabbing any of
+      them separately would redeclare an identifier. */ ""}
+${grab(RE.time, "time")}
+${grab(RE.gates, "gates")}
+${/* computeLevels records the requested feed; the credentials block it
+      normally comes from is deliberately NOT lifted into this harness, so
+      no key can enter the test process. A literal stands in for it. */ ""}
+const FEED = "";
+${grab(RE.hiLo, "hiLo")}
+${grab(RE.complete, "complete")}
+${grab(RE.levels, "levels")}
+${grab(RE.avgRange, "avgRange")}
+${grab(RE.ladder, "ladder")}
+${grab(RE.exit, "exit")}
+${grab(RE.signal, "signal")}
+${grab(RE.distance, "distance")}
+${grab(RE.retest, "retest")}
+${grab(RE.canEnter, "canEnter")}
+return { computeLevels, levelsComplete, avgRange5, ladderStopPct, decideExit,
+         detectSignal, classifyDistance, retestProgress, canEnter, sessionGates,
+         nyParts, hiLo, chicagoToUtcMinutes,
+         C: { SPEC_VERSION, SCHEMA_VERSION, SYMBOLS, HIGH_LEVELS, LOW_LEVELS,
+              FAR_MULTIPLE, LADDER, TRAIL_POINTS, EMERGENCY_LOSS_PCT,
+              LAST_ENTRY_CHI, FORCE_EXIT_CHI, NORMAL_CLOSE_CHI,
+              LAST_ENTRY_BEFORE_CLOSE_MIN, FORCE_EXIT_BEFORE_CLOSE_MIN,
+              HALF_DAYS, OPS,
+              SUGGEST_MAX_SHADOW_TRADES_PER_SYMBOL_PER_DAY, SUGGEST_BLOCK_WHILE_OPEN } };
+`)();
+const C = api.C;
+
+console.log("════════════════════════════════════════════════════════════");
+console.log(" test_shadow_b — Strategy B shadow: isolation, then arithmetic");
+console.log(`  base: ${BASE_SHA.slice(0, 12)}`);
+console.log("════════════════════════════════════════════════════════════");
+
+// ── 1) ISOLATION: the module cannot trade ─────────────────────────────
+console.log("\n── 1) isolation: shadow_b.js cannot place an order ──");
+for (const pat of ["alpaca(", "/orders", "submitOrder", "closePosition", "cancelOrder"]) {
+  check(`no reference to ${pat}`, !CODE.includes(pat), "present", "absent");
+}
+// The real guarantee is that no `method` key is ever set, so every
+// fetch() defaults to GET. "PUT" is deliberately NOT searched for: it is
+// the option direction in this file ("CALL"/"PUT"), not an HTTP verb, and
+// banning the string would ban the strategy.
+check("no request ever sets an HTTP method, so all of them are GET",
+  !/method\s*:/.test(CODE), "a method is set", "none set");
+check("no mutating verb appears as a string literal",
+  !/"(POST|PATCH|DELETE)"/.test(CODE), "present", "absent");
+check("every request is a bare GET through one helper",
+  (CODE.match(/fetch\(/g) || []).length === 1
+  && /async function getJSON\(url\)/.test(SRC), (CODE.match(/fetch\(/g) || []).length, 1);
+check("the trading base URL is used for CONTRACT LOOKUP only",
+  (CODE.match(/TRADING_BASE/g) || []).length === 3
+  && CODE.match(/TRADING_BASE\}\/options\/contracts/g)?.length === 2,
+  (CODE.match(/TRADING_BASE/g) || []).length, "declaration + 2 contract lookups");
+check("it does not import scan_lab.js or any bot",
+  !/from\s+["'].*scan_/.test(SRC) && !/require\(["'].*scan_/.test(SRC), "imports a bot", "imports none");
+check("fs is the only import", (SRC.match(/^import .*/gm) || []).length === 1
+  && /^import fs from "fs";$/m.test(SRC), SRC.match(/^import .*/gm), ["import fs"]);
+
+console.log("\n── 1b) it writes only its own three files ──");
+{
+  const writes = [...CODE.matchAll(/(?:append|write)FileSync\(\s*([A-Za-z_]+)/g)].map(m => m[1]);
+  check("every write targets a named constant, never a literal path",
+    writes.length === 3 && writes.every(w => /^(LOG_FILE|STATE_FILE|CONTEXT_FILE)$/.test(w)),
+    writes, ["LOG_FILE", "STATE_FILE", "CONTEXT_FILE"]);
+  check("LOG_FILE is shadow_b.jsonl", /const LOG_FILE\s+= "shadow_b\.jsonl";/.test(SRC));
+  check("STATE_FILE is state_shadow_b.json", /const STATE_FILE\s+= "state_shadow_b\.json";/.test(SRC));
+  check("CONTEXT_FILE is market_context.jsonl", /const CONTEXT_FILE = "market_context\.jsonl";/.test(SRC));
+  check("no LAB or v21 file is named anywhere",
+    !/state_lab|outcomes_lab|strategy_lab|signals_lab|state_v21|outcomes_v21|daypeak/.test(CODE),
+    "names a bot file", "names none");
+  check("no readFileSync outside its own state file",
+    (CODE.match(/readFileSync\(/g) || []).length === 1 && /readFileSync\(STATE_FILE/.test(CODE),
+    (CODE.match(/readFileSync\(/g) || []).length, 1);
+}
+
+console.log("\n── 1c) disabled by default, and always exits 0 ──");
+check("the kill switch demands the exact string \"true\"",
+  /const ENABLED = process\.env\.SHADOW_B_ENABLED === "true";/.test(SRC), "changed", "=== \"true\"");
+check("the kill switch is checked before anything else in main",
+  /\(async \(\) => \{\n  if \(!ENABLED\) process\.exit\(0\);/.test(SRC), "not first", "first statement");
+check("the fatal path swallows and exits 0",
+  /catch \(e\) \{\n    warn\(`fatal \(swallowed\)/.test(SRC) && /\n  process\.exit\(0\);\n\}\)\(\);/.test(SRC),
+  "rethrows or exits non-zero", "swallow + exit 0");
+check("there is no non-zero exit anywhere",
+  !/process\.exit\([^0]/.test(CODE), "a non-zero exit exists", "only exit(0)");
+
+console.log("\n── 1d) the request budget exists and gates every call ──");
+{
+  const b = new Function(`${grab(RE.budget, "budget")}\nreturn { MAX_REQUESTS_PER_RUN, RUN_BUDGET_MS, FETCH_TIMEOUT_MS };`)();
+  check("a per-run request ceiling is set", Number.isFinite(b.MAX_REQUESTS_PER_RUN) && b.MAX_REQUESTS_PER_RUN > 0,
+    b.MAX_REQUESTS_PER_RUN, "> 0");
+  check("the wall-clock budget fits inside runner's 90s watchdog",
+    b.RUN_BUDGET_MS > 0 && b.RUN_BUDGET_MS <= 60000, b.RUN_BUDGET_MS, "<= 60000");
+  check("each fetch has its own timeout", b.FETCH_TIMEOUT_MS > 0 && b.FETCH_TIMEOUT_MS <= 15000,
+    b.FETCH_TIMEOUT_MS, "<= 15000");
+  check("getJSON consults the budget before every request",
+    /async function getJSON\(url\) \{\n  if \(!budgetLeft\(\)\) return null;\n  budget\.requests\+\+;/.test(SRC),
+    "unguarded", "guarded");
+  check("levels are computed once per day, not per cycle",
+    /if \(levelsComplete\(state\.levels\[sym\]\)\) continue;/.test(SRC), "recomputed", "cached");
+  check("bar evaluation is gated on a CLOSED bar, not on the cycle",
+    /nowMs >= t \+ BAR_MS/.test(SRC) && /const BAR_MS = 5 \* 60 \* 1000;/.test(SRC),
+    "per-cycle", "per closed bar");
+  check("every levels record carries a request counter",
+    /requestCount: budget\.requests/.test(SRC), "absent", "present");
+}
+
+// ── 2) the runner call site ───────────────────────────────────────────
+console.log("\n── 2) runner.js call site ──");
+{
+  const hits = [...RUNNER.matchAll(/runNode\("shadow_b\.js"[^)]*\)/g)];
+  check("shadow_b.js is spawned exactly once", hits.length === 1, hits.length, 1);
+  check("it is spawned as its own child, not imported",
+    !/from ["'].*shadow_b/.test(RUNNER) && !/require\(["'].*shadow_b/.test(RUNNER), "imported", "spawned");
+  check("it runs AFTER the LAB cycle",
+    RUNNER.indexOf(`runBotCycle("lab", "scan_lab.js")`) < RUNNER.indexOf(`runNode("shadow_b.js"`),
+    "before lab", "after lab");
+  check("its exit code is deliberately ignored (no alert path)",
+    /\n        await runNode\("shadow_b\.js", \{\}\);\n/.test(RUNNER), "captured", "ignored");
+  check("it is NOT wired through runBotCycle (which alerts on non-zero)",
+    !/runBotCycle\([^)]*shadow_b/.test(RUNNER), "wired to runBotCycle", "plain runNode");
+  check("the three files are in STATE_FILES",
+    /"shadow_b\.jsonl", "state_shadow_b\.json",/.test(RUNNER) && /"market_context\.jsonl",/.test(RUNNER),
+    "missing", "all three present");
+  // The only two things this branch may change in runner.js.
+  const base = showAt(BASE_SHA, "runner.js");
+  const strip = t => t.replace(/const STATE_FILES = \[[\s\S]*?\n\];/, "<STATE_FILES>")
+    .replace(/\n *\/\/ ── STRATEGY B SHADOW[\s\S]*?await runNode\("shadow_b\.js", \{\}\);/, "");
+  check("runner.js is otherwise byte-identical to origin/main",
+    strip(RUNNER) === strip(base), "changed elsewhere", "identical");
+}
+
+// ── 3) the bots are untouched ─────────────────────────────────────────
+console.log(`\n── 3) no bot file changed vs ${BASE_SHA.slice(0, 8)} ──`);
+// combo_approvals.json is deliberately absent from this list: it has
+// never been committed, because it is owner-edited only and the container
+// must never write it. Asserting byte-identity on a file that does not
+// exist would fail for the wrong reason.
+for (const f of ["scan_lab.js", "scan_v21.js", "scan_wvad.js", "daily_report.js",
+                 "strategy_lab.json", "runner.js"]) {
+  if (f === "runner.js") continue;  // covered by its own narrowed check above
+  check(`${f} byte-identical`, lf(fs.readFileSync(f, "utf8")) === showAt(BASE_SHA, f), "changed", "identical");
+}
+// Named explicitly because the owner named them.
+for (const [label, re] of [
+  ["alpaca()", /async function alpaca\([\s\S]*?\n\}/],
+  ["scanEntry()", /async function scanEntry\([\s\S]*?\n\}\n/],
+  ["monitorPosition()", /async function monitorPosition\([\s\S]*?\n\}\n/],
+  ["calcQty()", /function calcQty\(premium, tradeBudget\) \{[\s\S]*?\n\}/],
+  ["the equity guard merge", /function mergeEquityGuard\(a = \{\}, b = \{\}\) \{[\s\S]*?\n\}/],
+]) {
+  check(`LAB ${label} byte-identical`,
+    grab(re, label, LAB) === grab(re, `${label}@base`, showAt(BASE_SHA, "scan_lab.js")), "changed", "identical");
+}
+
+// ── 4) the option selection matches LAB's, read-only ──────────────────
+console.log("\n── 4) option selection pinned against scan_lab.js ──");
+{
+  const mine = grab(RE.findOption, "findOption");
+  const theirs = grab(/async function findOption\(symbol, signal, spotPrice\) \{[\s\S]*?\n\}/, "findOption@lab", LAB);
+  const deltas = s => (s.match(/\[0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5\]/) || [])[0];
+  check("the same strike sweep order",
+    /const STRIKE_DELTAS = \[0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5\];/.test(SRC) && !!deltas(theirs),
+    "differs", "identical sweep");
+  check("the same MAX_DTE", /const MAX_DTE = 2;/.test(SRC) && /const MAX_DTE\s+= 2;/.test(LAB));
+  check("the same minimum premium (0.05)",
+    /const MIN_PREMIUM = 0\.05;/.test(SRC) && /premium > 0\.05/.test(theirs));
+  check("the same nearest-strike tie-break",
+    /Math\.abs\(a\.strike_price - spotPrice\) - Math\.abs\(b\.strike_price - spotPrice\)/.test(mine)
+    && /Math\.abs\(a\.strike_price - spotPrice\) - Math\.abs\(b\.strike_price - spotPrice\)/.test(theirs));
+  const params = s => [...s.matchAll(/[?&]([a-z_]+)=/g)].map(m => m[1]).sort().join(",");
+  check("the contract-lookup query parameters are the same set",
+    params(mine) === params(theirs), params(mine), params(theirs));
+  check("the expiry rule is the same (nearest within MAX_DTE, sorted)",
+    /dates\[0\] \|\| null/.test(grab(RE.nearExpiry, "nearExpiry"))
+    && /dates\[0\] \|\| null/.test(grab(/async function getNearExpiry\(symbol\) \{[\s\S]*?\n\}/, "ne@lab", LAB)));
+  check("the shadow takes exactly one contract", /qty: 1,/.test(SRC) && !/qty: [2-9]/.test(CODE));
+}
+
+// ── 5) the frozen spec constants ──────────────────────────────────────
+console.log("\n── 5) frozen spec ──");
+check("specVersion is 2026-11-30", C.SPEC_VERSION === "2026-11-30", C.SPEC_VERSION, "2026-11-30");
+check("the six symbols, in order",
+  C.SYMBOLS.join(",") === "SPY,QQQ,IWM,NVDA,TSLA,AMZN", C.SYMBOLS, "SPY,QQQ,IWM,NVDA,TSLA,AMZN");
+check("three high levels and three low levels",
+  C.HIGH_LEVELS.join(",") === "pdh,pmh,or15h" && C.LOW_LEVELS.join(",") === "pdl,pml,or15l",
+  { hi: C.HIGH_LEVELS, lo: C.LOW_LEVELS });
+check("far means more than HALF the average 5-minute range", C.FAR_MULTIPLE === 0.5, C.FAR_MULTIPLE, 0.5);
+check("the ladder is exactly the owner's five rungs",
+  JSON.stringify(C.LADDER) === JSON.stringify([{ reach: 10, stop: 5 }, { reach: 20, stop: 10 },
+    { reach: 30, stop: 15 }, { reach: 40, stop: 20 }, { reach: 50, stop: 40 }]), C.LADDER, "10/5 20/10 30/15 40/20 50/40");
+check("the trail past +50% is 10 points", C.TRAIL_POINTS === 10, C.TRAIL_POINTS, 10);
+check("the emergency loss is -40%", C.EMERGENCY_LOSS_PCT === -40, C.EMERGENCY_LOSS_PCT, -40);
+check("last entry 14:30 Chicago", C.LAST_ENTRY_CHI.h === 14 && C.LAST_ENTRY_CHI.m === 30, C.LAST_ENTRY_CHI);
+check("force exit 14:55 Chicago", C.FORCE_EXIT_CHI.h === 14 && C.FORCE_EXIT_CHI.m === 55, C.FORCE_EXIT_CHI);
+// Owner correction 2026-12-05: both gates are offsets from THAT DAY's
+// close, 5 and 30 minutes. The spec's absolute 14:55 / 14:30 must equal
+// those offsets against the 15:00 regular close, or the two statements of
+// the same rule have drifted apart.
+check("the regular close is 15:00 Chicago",
+  C.NORMAL_CLOSE_CHI.h === 15 && C.NORMAL_CLOSE_CHI.m === 0, C.NORMAL_CLOSE_CHI);
+check("the force exit is 5 minutes before the close",
+  C.FORCE_EXIT_BEFORE_CLOSE_MIN === 5, C.FORCE_EXIT_BEFORE_CLOSE_MIN, 5);
+check("the last entry is 30 minutes before the close",
+  C.LAST_ENTRY_BEFORE_CLOSE_MIN === 30, C.LAST_ENTRY_BEFORE_CLOSE_MIN, 30);
+check("…and the absolute spec times agree with those offsets",
+  (C.NORMAL_CLOSE_CHI.h * 60 + C.NORMAL_CLOSE_CHI.m) - C.FORCE_EXIT_BEFORE_CLOSE_MIN
+    === (C.FORCE_EXIT_CHI.h * 60 + C.FORCE_EXIT_CHI.m)
+  && (C.NORMAL_CLOSE_CHI.h * 60 + C.NORMAL_CLOSE_CHI.m) - C.LAST_ENTRY_BEFORE_CLOSE_MIN
+    === (C.LAST_ENTRY_CHI.h * 60 + C.LAST_ENTRY_CHI.m),
+  "the two statements disagree", "14:55 = close-5 and 14:30 = close-30");
+check("the gate span is 25 minutes, as arithmetic not as a constant",
+  C.LAST_ENTRY_BEFORE_CLOSE_MIN - C.FORCE_EXIT_BEFORE_CLOSE_MIN === 25,
+  C.LAST_ENTRY_BEFORE_CLOSE_MIN - C.FORCE_EXIT_BEFORE_CLOSE_MIN, 25);
+check("no 35-minute half-day constant survives anywhere",
+  !/35/.test(grab(RE.spec, "spec")) && !/HALF_DAY_EXIT_BEFORE_CLOSE_MIN|ENTRY_LEAD_MIN/.test(SRC),
+  "the corrected rule left a residue", "clean");
+check("VWAP is not implemented (owner: deferred)",
+  !/vwap/i.test(CODE), "VWAP present", "absent");
+check("the entry limits are labelled SUGGESTION, not rule",
+  /SUGGESTION \(owner-flagged, not a frozen rule\)/.test(SRC)
+  && /SUGGEST_MAX_SHADOW_TRADES_PER_SYMBOL_PER_DAY/.test(SRC), "unlabelled", "labelled");
+check("every record carries specVersion and schemaVersion",
+  /specVersion: SPEC_VERSION,/.test(SRC) && /schemaVersion: SCHEMA_VERSION,/.test(SRC));
+
+// ── 6) levels, hand-computed ──────────────────────────────────────────
+console.log("\n── 6) levels, by hand (New York windows) ──");
+{
+  // December 2026 ⇒ New York is EST (UTC-5).
+  //   2026-11-30 (previous session)  RTH 14:30Z..20:55Z
+  //   2026-12-01 (today)             pre-market from 09:00Z (04:00 NY)
+  //                                  opening range 14:30Z..14:45Z
+  // The excluded bars carry deliberately absurd values, so any leak is
+  // unmistakable rather than subtle.
+  const bar = (t, h, l, o = null, c = null, v = 100) => ({ t, h, l, o: o ?? l, c: c ?? h, v });
+  const bars = [
+    // previous day, OUTSIDE the regular session — must be ignored
+    bar("2026-11-30T13:00:00Z", 110, 90),   // 08:00 NY pre-market
+    bar("2026-11-30T21:30:00Z", 120, 80),   // 16:30 NY after hours
+    // previous day, regular session — these set pdh / pdl
+    bar("2026-11-30T14:30:00Z", 100, 99),
+    bar("2026-11-30T20:55:00Z", 103, 98),
+    // today, before 04:00 NY — must be ignored
+    bar("2026-12-01T08:30:00Z", 200, 1),    // 03:30 NY
+    // today, pre-market 04:00..09:30 NY — these set pmh / pml
+    bar("2026-12-01T09:00:00Z", 105, 97),
+    bar("2026-12-01T13:00:00Z", 106, 96),
+    // today, opening range 09:30..09:45 NY — these set or15h / or15l
+    bar("2026-12-01T14:30:00Z", 107, 101),
+    bar("2026-12-01T14:35:00Z", 108, 100),
+    // today, 09:45 NY — the first bar OUTSIDE the opening range
+    bar("2026-12-01T14:45:00Z", 130, 70),
+  ];
+  const L = api.computeLevels(bars, "2026-12-01");
+  check("pdh = 103 (regular session only — the 110 pre-market high is excluded)", L.pdh === 103, L.pdh, 103);
+  check("pdl = 98 (the 80 after-hours low is excluded)", L.pdl === 98, L.pdl, 98);
+  check("pmh = 106 (from 04:00 NY — the 200 at 03:30 is excluded)", L.pmh === 106, L.pmh, 106);
+  check("pml = 96 (the 1 at 03:30 is excluded)", L.pml === 96, L.pml, 96);
+  check("or15h = 108 (09:30-09:45 only — the 130 at 09:45 is excluded)", L.or15h === 108, L.or15h, 108);
+  check("or15l = 100 (the 70 at 09:45 is excluded)", L.or15l === 100, L.or15l, 100);
+  check("the previous session is identified as 2026-11-30", L.prevDate === "2026-11-30", L.prevDate, "2026-11-30");
+  check("bar counts are recorded per window",
+    L.barsUsed.prevRth === 2 && L.barsUsed.premarket === 2 && L.barsUsed.or15 === 2, L.barsUsed);
+  check("the feed is recorded", typeof L.feedRequested === "string" && L.feedRequested.length > 0,
+    L.feedRequested, "a string");
+  check("levelsComplete is true with all six", api.levelsComplete(L) === true);
+  check("levelsComplete is false with one missing",
+    api.levelsComplete({ ...L, or15l: null }) === false);
+  check("levelsComplete is false on an empty object", api.levelsComplete({}) === false);
+  check("levelsComplete is false on null", api.levelsComplete(null) === false);
+  // No previous day at all
+  const only = api.computeLevels(bars.filter(b => b.t.startsWith("2026-12-01")), "2026-12-01");
+  check("with no prior session pdh/pdl are null and the levels are incomplete",
+    only.pdh === null && only.pdl === null && api.levelsComplete(only) === false, { pdh: only.pdh, pdl: only.pdl });
+  check("no bars at all ⇒ every level null, no throw",
+    (() => { const z = api.computeLevels([], "2026-12-01"); return Object.values(z).slice(0, 6).every(v => v === null); })());
+}
+
+// ── 7) average 5-minute range and near/far ────────────────────────────
+console.log("\n── 7) the near/far test ──");
+{
+  const bar = (t, h, l) => ({ t, h, l, o: l, c: h, v: 1 });
+  const bars = [
+    bar("2026-12-01T14:30:00Z", 102, 100),  // range 2
+    bar("2026-12-01T14:35:00Z", 104, 100),  // range 4
+    bar("2026-12-01T14:40:00Z", 106, 100),  // range 6
+  ];
+  const avg = api.avgRange5(bars, "2026-12-01", "2026-12-01T14:40:00.000Z");
+  check("average range over three bars = 4", avg === 4, avg, 4);
+  check("fewer than the minimum bars ⇒ null",
+    api.avgRange5(bars.slice(0, 2), "2026-12-01", "2026-12-01T14:35:00.000Z") === null);
+  check("pre-open bars are excluded from the average",
+    api.avgRange5([bar("2026-12-01T13:00:00Z", 200, 0), ...bars], "2026-12-01", "2026-12-01T14:40:00.000Z") === 4);
+
+  // threshold = 0.5 * 4 = 2, and "far" is STRICTLY more than that.
+  const near = api.classifyDistance(101, 100, 4);
+  check("distance 1 with threshold 2 ⇒ near", near.far === false && near.threshold === 2, near);
+  const far = api.classifyDistance(103, 100, 4);
+  check("distance 3 with threshold 2 ⇒ far", far.far === true, far);
+  const edge = api.classifyDistance(102, 100, 4);
+  check("distance exactly at the threshold ⇒ near (\"more than half\" is strict)",
+    edge.far === false, edge, "near");
+  const unknown = api.classifyDistance(101, 100, null);
+  check("an unknown average ⇒ treated as far, so an entry is withheld not invented",
+    unknown.far === true && unknown.avgRange === null, unknown);
+  check("that conservative default is declared in OPS",
+    C.OPS.insufficientRangeMeansFar === true, C.OPS.insufficientRangeMeansFar, true);
+}
+
+// ── 8) signal detection ───────────────────────────────────────────────
+console.log("\n── 8) the signal ──");
+{
+  const L = { pdh: 103, pdl: 98, pmh: 106, pml: 96, or15h: 108, or15l: 100 };
+  const s1 = api.detectSignal(109, L);
+  check("close 109 is above all three highs ⇒ CALL", s1.direction === "CALL", s1.direction, "CALL");
+  check("…and the broken level is the NEAREST crossed (or15h 108)",
+    s1.levelKey === "or15h" && s1.level === 108, { k: s1.levelKey, v: s1.level }, { k: "or15h", v: 108 });
+  check("…and all crossed levels are recorded", s1.crossed.sort().join(",") === "or15h,pdh,pmh", s1.crossed);
+  const s2 = api.detectSignal(104, L);
+  check("close 104 crosses only pdh ⇒ CALL on pdh", s2.direction === "CALL" && s2.levelKey === "pdh", s2);
+  const s3 = api.detectSignal(95, L);
+  check("close 95 is below all three lows ⇒ PUT", s3.direction === "PUT", s3.direction, "PUT");
+  check("…nearest crossed low is pml 96", s3.levelKey === "pml" && s3.level === 96, { k: s3.levelKey, v: s3.level });
+  const s4 = api.detectSignal(99, L);
+  check("close 99 crosses only or15l ⇒ PUT on or15l", s4.direction === "PUT" && s4.levelKey === "or15l", s4);
+  check("close 101 crosses nothing ⇒ no signal", api.detectSignal(101, L) === null);
+  check("a close exactly ON a level is not a cross (strict > and <)",
+    api.detectSignal(103, L) === null && api.detectSignal(100, L) === null, "triggered", "no signal");
+  check("incomplete levels ⇒ no signal", api.detectSignal(109, { ...L, pdh: null }) === null);
+  check("a non-finite close ⇒ no signal",
+    api.detectSignal(NaN, L) === null && api.detectSignal(undefined, L) === null);
+  // Degenerate levels: above every high AND below every low at once.
+  const bad = { pdh: 1, pmh: 1, or15h: 1, pdl: 100, pml: 100, or15l: 100 };
+  const sd = api.detectSignal(50, bad);
+  check("degenerate levels refuse a direction rather than pick a side",
+    sd.direction === null && sd.reason === "degenerate_levels", sd);
+}
+
+// ── 9) the retest ─────────────────────────────────────────────────────
+console.log("\n── 9) the retest ──");
+{
+  const bar = (h, l, c) => ({ h, l, c, o: c, t: "x", v: 1 });
+  // CALL, level 100: price must come back to 100, then a bar must close above it.
+  let p = { direction: "CALL", level: 100, returned: false };
+  check("a bar that never reaches the level does not arm the return",
+    api.retestProgress(p, bar(105, 101, 104)).returned === false);
+  const r1 = api.retestProgress(p, bar(105, 99, 104));
+  check("a bar whose LOW touches the level arms the return", r1.returned === true && r1.confirmed === false, r1);
+  p = { ...p, returned: true };
+  const r2 = api.retestProgress(p, bar(103, 99, 101));
+  check("then a close above the level confirms", r2.confirmed === true, r2);
+  const r3 = api.retestProgress(p, bar(103, 97, 99));
+  check("a close back below does NOT confirm", r3.confirmed === false, r3);
+  check("confirmation cannot happen before the return",
+    api.retestProgress({ direction: "CALL", level: 100, returned: false }, bar(110, 101, 109)).confirmed === false);
+  // PUT mirror
+  let q = { direction: "PUT", level: 100, returned: false };
+  check("PUT: a bar whose HIGH touches the level arms the return",
+    api.retestProgress(q, bar(101, 95, 96)).returned === true);
+  q = { ...q, returned: true };
+  check("PUT: a close below the level confirms", api.retestProgress(q, bar(99, 95, 97)).confirmed === true);
+  check("PUT: a close back above does not confirm", api.retestProgress(q, bar(105, 99, 104)).confirmed === false);
+  check("one confirming bar is enough, per OPS", C.OPS.retestConfirmBars === 1, C.OPS.retestConfirmBars, 1);
+}
+
+// ── 10) the profit ladder, every rung by hand ─────────────────────────
+console.log("\n── 10) the ladder ──");
+for (const [peak, want] of [
+  [0, null], [5, null], [9.99, null],
+  [10, 5], [15, 5], [19.99, 5],
+  [20, 10], [29.99, 10],
+  [30, 15], [39.99, 15],
+  [40, 20], [49.99, 20],
+  [50, 40],            // the rung and the trail agree exactly here
+  [55, 45], [60, 50], [100, 90],
+]) {
+  const got = api.ladderStopPct(peak);
+  check(`peak ${peak}% ⇒ stop ${want === null ? "none" : want + "%"}`, got === want, got, want);
+}
+check("the ladder never returns a stop below the +50% rung once past it",
+  [50, 51, 55, 80].every(p => api.ladderStopPct(p) >= 40));
+check("the stop is monotone non-decreasing in the peak",
+  (() => { let prev = -Infinity; for (let p = 0; p <= 120; p += 0.5) { const s = api.ladderStopPct(p) ?? -Infinity; if (s < prev) return false; prev = s; } return true; })());
+check("a non-finite peak ⇒ null", api.ladderStopPct(NaN) === null && api.ladderStopPct(undefined) === null);
+
+// ── 11) exit precedence ───────────────────────────────────────────────
+console.log("\n── 11) which exit fires ──");
+{
+  const gates = { forceExitUtc: 1200, lastEntryUtc: 1175 };
+  const call = { direction: "CALL", level: 100, peakPct: 0 };
+  check("the force exit outranks everything",
+    api.decideExit(call, 101, 999, 1200, gates)?.reason === "force_exit");
+  check("…and one minute before it, it does not fire",
+    api.decideExit(call, 101, 5, 1199, gates) === null);
+  check("-40% before any ladder step ⇒ emergency exit",
+    api.decideExit(call, 101, -40, 1000, gates)?.reason === "emergency_40");
+  check("-39.9% does not ⇒ no exit", api.decideExit(call, 101, -39.9, 1000, gates) === null);
+  const laddered = { direction: "CALL", level: 100, peakPct: 12 };
+  check("once +10% has been reached the stop is +5%, and -50% exits as a ladder stop",
+    api.decideExit(laddered, 101, -50, 1000, gates)?.reason === "ladder_stop");
+  check("…so the emergency rule applies only BEFORE any profit, as written",
+    api.decideExit(laddered, 101, -50, 1000, gates)?.stopPct === 5);
+  check("at +6% with the stop at +5% there is no exit",
+    api.decideExit(laddered, 101, 6, 1000, gates) === null);
+  check("at exactly the stop level it exits",
+    api.decideExit(laddered, 101, 5, 1000, gates)?.reason === "ladder_stop");
+  check("CALL: a bar closing below the broken level exits",
+    api.decideExit(call, 99, 5, 1000, gates)?.reason === "bar_close_against_level");
+  check("CALL: a bar closing above it does not", api.decideExit(call, 101, 5, 1000, gates) === null);
+  const put = { direction: "PUT", level: 100, peakPct: 0 };
+  check("PUT: a bar closing above the broken level exits",
+    api.decideExit(put, 101, 5, 1000, gates)?.reason === "bar_close_against_level");
+  check("PUT: a bar closing below it does not", api.decideExit(put, 99, 5, 1000, gates) === null);
+  check("a close exactly ON the level does not exit (strict)",
+    api.decideExit(call, 100, 5, 1000, gates) === null);
+  check("with no option price the bar-close stop still works",
+    api.decideExit(call, 99, null, 1000, gates)?.reason === "bar_close_against_level");
+  check("with no bar close the ladder still works",
+    api.decideExit(laddered, null, 4, 1000, gates)?.reason === "ladder_stop");
+  check("neither signal present ⇒ no exit", api.decideExit(call, null, null, 1000, gates) === null);
+}
+
+// ── 12) session gates, including the half day ─────────────────────────
+console.log("\n── 12) session gates ──");
+{
+  const normal = api.sessionGates("2026-12-01");
+  check("a normal day is not flagged half", normal.halfDay === false);
+  check("normal force exit is 14:55 Chicago",
+    normal.forceExitUtc === api.chicagoToUtcMinutes(14, 55), normal.forceExitUtc, api.chicagoToUtcMinutes(14, 55));
+  check("normal last entry is 14:30 Chicago",
+    normal.lastEntryUtc === api.chicagoToUtcMinutes(14, 30), normal.lastEntryUtc, api.chicagoToUtcMinutes(14, 30));
+  check("the 25-minute span holds on a normal day",
+    ((normal.forceExitUtc - normal.lastEntryUtc) + 1440) % 1440 === 25);
+  check("a normal day is measured from the 15:00 close",
+    normal.closeChiMin === 15 * 60, normal.closeChiMin, 900);
+  // ── OWNER CORRECTION, 2026-12-05 ──
+  // 2026-11-27 closes 12:00 Chicago (13:00 New York). Both gates keep the
+  // SAME offsets a normal day uses, so this is 11:55 / 11:30. The earlier
+  // 35-minute reading gave 11:25 / 11:00 and was wrong.
+  const half = api.sessionGates("2026-11-27");
+  check("2026-11-27 is a half day", half.halfDay === true);
+  check("the half day is measured from its own 12:00 close",
+    half.closeChiMin === 12 * 60, half.closeChiMin, 720);
+  check("half-day force exit is 11:55 Chicago (close 12:00 minus 5)",
+    half.forceExitUtc === api.chicagoToUtcMinutes(11, 55), half.forceExitUtc, api.chicagoToUtcMinutes(11, 55));
+  check("half-day last entry is 11:30 Chicago (close 12:00 minus 30)",
+    half.lastEntryUtc === api.chicagoToUtcMinutes(11, 30), half.lastEntryUtc, api.chicagoToUtcMinutes(11, 30));
+  check("NOT the superseded 11:25 force exit",
+    half.forceExitUtc !== api.chicagoToUtcMinutes(11, 25), "11:25", "11:55");
+  check("NOT the superseded 11:00 last entry",
+    half.lastEntryUtc !== api.chicagoToUtcMinutes(11, 0), "11:00", "11:30");
+  check("the 25-minute span holds on the half day too",
+    ((half.forceExitUtc - half.lastEntryUtc) + 1440) % 1440 === 25);
+  check("the half day is strictly earlier than a normal day",
+    half.forceExitUtc < normal.forceExitUtc);
+  check("both days sit exactly 3 hours apart, the gap between their closes",
+    ((normal.forceExitUtc - half.forceExitUtc) + 1440) % 1440 === 180
+    && ((normal.lastEntryUtc - half.lastEntryUtc) + 1440) % 1440 === 180,
+    "the offsets differ between the two days", "identical offsets");
+  check("2026-12-24 is also listed as a half day", api.sessionGates("2026-12-24").halfDay === true);
+  check("…and gates identically to the other half day",
+    api.sessionGates("2026-12-24").forceExitUtc === half.forceExitUtc
+    && api.sessionGates("2026-12-24").lastEntryUtc === half.lastEntryUtc);
+  check("sessionGates has no half-day branch that could drift",
+    !/if \(!half\)/.test(grab(RE.gates, "gates")), "branched", "one formula");
+}
+
+// ── 13) the entry suggestions ─────────────────────────────────────────
+console.log("\n── 13) the entry limits (owner-flagged suggestions) ──");
+{
+  const st = { open: {}, tradesToday: {} };
+  check("a clean symbol may enter", api.canEnter(st, "SPY", "2026-12-01") === true);
+  check("a symbol with an open shadow trade may not",
+    api.canEnter({ open: { SPY: {} }, tradesToday: {} }, "SPY", "2026-12-01") === false);
+  check("a symbol that already traded today may not",
+    api.canEnter({ open: {}, tradesToday: { SPY: 1 } }, "SPY", "2026-12-01") === false);
+  check("another symbol is unaffected",
+    api.canEnter({ open: { SPY: {} }, tradesToday: { SPY: 1 } }, "QQQ", "2026-12-01") === true);
+  check("the cap is one per symbol per day",
+    C.SUGGEST_MAX_SHADOW_TRADES_PER_SYMBOL_PER_DAY === 1);
+}
+
+// ── 14) all-or-nothing pricing, and the market context ────────────────
+// ── 13b) THE PENDING ENTRY FIRES IN THE FIRST CYCLE ──────────────────
+// The defect this section exists for: the entry used to be filled only
+// when the NEXT bar was processed after closing, which is a full bar late
+// and stamps entrySpot (that bar's open) five minutes before the option
+// quote recorded beside it. The entry is owed the moment that bar OPENS.
+console.log("\n── 13b) pending entry timing ──");
+{
+  const T = new Date(RE_T0).getTime();            // the signal bar's OPEN
+  const CLOSE = T + 5 * 60 * 1000;                // == the next bar's open
+  // A driveable copy of tryPendingEntry with the clock, the quotes and the
+  // logger under the test's control. Everything it needs is lifted from
+  // the real source; only Date.now, the two network helpers and fs are
+  // stubbed, so the decision logic under test is the shipped text.
+  const makeEntry = ({ now, spotFromBar = null, latestPx = 123.5, option = true }) => {
+    const logs = [];
+    // A Date frozen at `now`: new Date() and Date.now() both report it,
+    // while new Date(x) still parses normally. Passed in as a PARAMETER
+    // named Date, because declaring a local const Date inside the body
+    // that reads the global Date is a temporal-dead-zone error.
+    const FrozenDate = class extends Date {
+      constructor(...a) { super(...(a.length ? a : [now])); }
+      static now() { return now; }
+    };
+    const fn = new Function("NOW", "LATEST_PX", "OPTION", "LOGS", "Date", `
+      ${grab(RE.entryTiming, "entryTiming")}
+      ${grab(RE.suggest, "suggest")}
+      const budget = { requests: 3, exhausted: null };
+      const utcMin = () => 600;                      // well before any gate
+      const logRecord = (st, type, body) => { LOGS.push({ type, ...body }); return true; };
+      const getLatestStockPrice = async () => LATEST_PX;
+      const findOption = async () => OPTION
+        ? { symbol: "SPY261204C00500000", strike: 500, expiry: "2026-12-04",
+            legs: { bid: 1.0, ask: 1.2, mid: 1.1 } }
+        : null;
+      ${grab(RE.canEnter, "canEnter")}
+      ${grab(RE.tryPending, "tryPending")}
+      return tryPendingEntry;
+    `)(now, latestPx, option, logs, FrozenDate);
+    const pend = {
+      kind: "enter_next_open", direction: "CALL", levelKey: "or15h", level: 500,
+      via: "near", signalBar: RE_T0,
+      nextBarOpenMs: CLOSE, nextBarOpenAt: new Date(CLOSE).toISOString(), attempts: 0,
+    };
+    const state = { pending: { SPY: pend }, open: {}, tradesToday: {}, levels: { SPY: {} }, seen: [] };
+    const bars = spotFromBar === null ? [] : [{ t: new Date(CLOSE).toISOString(), o: spotFromBar, h: 0, l: 0, c: 0, v: 1 }];
+    return { fn, state, logs, bars, CLOSE };
+  };
+
+  // (a) not due before the bar opens
+  {
+    const h = makeEntry({ now: CLOSE - 1000 });
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("before the next bar opens the entry is not due", r === "not_due", r, "not_due");
+    check("…and nothing is logged", h.logs.length === 0, h.logs.length, 0);
+    check("…and the pending stays armed", !!h.state.pending.SPY);
+  }
+  // (b) THE FIX: due the instant the bar opens — not a bar later
+  {
+    const h = makeEntry({ now: CLOSE + 2000 });   // 2 seconds after the open
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("2 seconds after the bar opens the entry FILLS", r === "entered", r, "entered");
+    const pos = h.state.open.SPY;
+    check("…the position is open", !!pos);
+    check("…entryLagSec is 2, not ~300", pos.entryLagSec === 2, pos.entryLagSec, 2);
+    check("…entryQuoteAt is stamped", /^\d{4}-\d{2}-\d{2}T/.test(pos.entryQuoteAt), pos.entryQuoteAt, "an ISO instant");
+    check("…entryBarTime is the NEXT bar's open", pos.entryBarTime === new Date(CLOSE).toISOString());
+    check("…and the signal bar is recorded separately", pos.signalBarTime === RE_T0, pos.signalBarTime, RE_T0);
+    check("…the pending is cleared", !h.state.pending.SPY);
+    const rec = h.logs.find(l => l.type === "entry");
+    check("an entry record carries entryLagSec", rec && rec.entryLagSec === 2, rec && rec.entryLagSec, 2);
+    check("…entryQuoteAt", !!(rec && rec.entryQuoteAt));
+    check("…entrySpotSource", !!(rec && rec.entrySpotSource));
+    check("…and nextBarOpenAt", rec && rec.nextBarOpenAt === new Date(CLOSE).toISOString());
+  }
+  // (c) the spot comes from the new bar's open when it is already visible
+  {
+    const h = makeEntry({ now: CLOSE + 3000, spotFromBar: 501.25, latestPx: 999 });
+    await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("the new bar's open is preferred for entrySpot",
+      h.state.open.SPY.entrySpot === 501.25, h.state.open.SPY.entrySpot, 501.25);
+    check("…and the source says so",
+      h.state.open.SPY.entrySpotSource === "new_bar_open", h.state.open.SPY.entrySpotSource, "new_bar_open");
+  }
+  // (d) otherwise the latest quote, never a wait for the bar to close
+  {
+    const h = makeEntry({ now: CLOSE + 3000, spotFromBar: null, latestPx: 498.75 });
+    await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("with no visible bar the latest quote supplies entrySpot",
+      h.state.open.SPY.entrySpot === 498.75, h.state.open.SPY.entrySpot, 498.75);
+    check("…and the source says so",
+      h.state.open.SPY.entrySpotSource === "latest_quote", h.state.open.SPY.entrySpotSource, "latest_quote");
+  }
+  // (e) a failed option quote retries next cycle instead of being lost
+  {
+    const h = makeEntry({ now: CLOSE + 3000, option: false });
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("no option this cycle ⇒ retry, not a silent drop", r === "retry", r, "retry");
+    check("…the pending stays armed", !!h.state.pending.SPY);
+    // Guarded: if the pending were dropped, every assertion below must
+    // report a clean failure rather than aborting the suite here.
+    check("…the attempt is counted",
+      (h.state.pending.SPY ?? {}).attempts === 1, (h.state.pending.SPY ?? {}).attempts, 1);
+    const d = h.logs.find(l => l.decision === "deferred");
+    check("…and a deferral is logged with its reason",
+      !!d && /retry_next_cycle/.test(d.reason), d && d.reason, "…retry_next_cycle");
+    check("…no position was opened", !h.state.open.SPY);
+  }
+  // (f) more than one bar late ⇒ refused and recorded
+  {
+    const h = makeEntry({ now: CLOSE + 5 * 60 * 1000 });   // exactly one bar late
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("a full bar late ⇒ the entry is refused", r === "expired", r, "expired");
+    check("…no position", !h.state.open.SPY);
+    check("…the pending is cleared", !h.state.pending.SPY);
+    const rec = h.logs.find(l => l.reason === "entry_window_expired");
+    check("…and the refusal is logged with its reason", !!rec, h.logs.map(l => l.reason), "entry_window_expired");
+    check("…carrying the lag that caused it", rec && rec.entryLagSec === 300, rec && rec.entryLagSec, 300);
+    check("…and the limit it broke", rec && rec.maxBarsLate === 1, rec && rec.maxBarsLate, 1);
+  }
+  // (g) just inside the window still fills
+  {
+    const h = makeEntry({ now: CLOSE + 5 * 60 * 1000 - 1000 });
+    const r = await h.fn(h.state, "SPY", "2026-12-04", { lastEntryUtc: 1300, forceExitUtc: 1325 }, h.bars);
+    check("one second inside the window still fills", r === "entered", r, "entered");
+    check("…with the lag recorded as 299s", h.state.open.SPY.entryLagSec === 299, h.state.open.SPY.entryLagSec, 299);
+  }
+}
+
+// ── 13c) the wiring: the fill cannot be a bar late by construction ────
+console.log("\n── 13c) the fill is not bound to the next bar closing ──");
+{
+  const ps = grab(RE.processSymbol, "processSymbol");
+  check("tryPendingEntry is called twice in processSymbol, outside the bar loop",
+    (ps.match(/await tryPendingEntry\(/g) || []).length === 2,
+    (ps.match(/await tryPendingEntry\(/g) || []).length, 2);
+  check("the first call precedes the `if (!fresh.length) return;` early exit",
+    ps.indexOf("await tryPendingEntry(") < ps.indexOf("if (!fresh.length) return;"),
+    "after the early exit", "before it");
+  check("the bar loop no longer fills a pending entry",
+    /if \(pend && pend\.kind === "enter_next_open"\) continue;/.test(ps), "still fills in the loop", "skips");
+  check("openShadow is gone — nothing can fill from a closed bar any more",
+    !/openShadow/.test(SRC), "still present", "removed");
+  check("both arming sites stamp nextBarOpenMs",
+    (SRC.match(/nextBarOpenMs: openMs/g) || []).length === 2,
+    (SRC.match(/nextBarOpenMs: openMs/g) || []).length, 2);
+  check("…computed as the signal bar plus exactly one bar",
+    (SRC.match(/new Date\(bar\.t\)\.getTime\(\) \+ BAR_MS/g) || []).length === 2,
+    (SRC.match(/new Date\(bar\.t\)\.getTime\(\) \+ BAR_MS/g) || []).length, 2);
+  check("the retest path and the near path share the same entry mechanism",
+    /via: "retest"/.test(SRC) && /via: "near"/.test(SRC)
+    && (SRC.match(/kind: "enter_next_open"/g) || []).length === 2);
+  check("one bar is the stated lateness limit", /const ENTRY_MAX_BARS_LATE = 1;/.test(SRC));
+  check("BAR_MS is five minutes", /const BAR_MS = 5 \* 60 \* 1000;/.test(SRC));
+  check("the bar-completion filter uses BAR_MS, not a second literal",
+    /nowMs >= t \+ BAR_MS/.test(ps), "duplicated literal", "shared constant");
+  check("the latest-price helper is a GET on the quotes endpoint",
+    /async function getLatestStockPrice\(symbol\) \{/.test(SRC)
+    && /DATA_BASE\}\/stocks\/\$\{symbol\}\/quotes\/latest/.test(SRC));
+}
+
+console.log("\n── 14) pricing discipline and market context ──");
+check("the exit records a price only when both sides are real",
+  /const bothReal = !!legs && Number\.isFinite\(pos\.entryMid\) && pos\.entryMid > 0;/.test(SRC),
+  "changed", "all-or-nothing");
+check("…and nulls every price field otherwise",
+  /pctAtMid = bothReal \? [^:]+: null;/.test(SRC) && /pnlAtMid = bothReal \? [^:]+: null;/.test(SRC));
+check("…and says why it could not be priced", /pricedReason: bothReal \? null :/.test(SRC));
+check("both legs AND the mid are recorded at entry and at exit",
+  /entryBid: pos\.entryBid, entryAsk: pos\.entryAsk, entryMid: pos\.entryMid/.test(SRC)
+  && /exitBid: legs\?\.bid \?\? null, exitAsk: legs\?\.ask \?\? null, exitMid: legs\?\.mid \?\? null/.test(SRC));
+check("the quote is rejected unless both legs are finite and the ask is positive",
+  /if \(!q \|\| !Number\.isFinite\(q\.ap\) \|\| !Number\.isFinite\(q\.bp\) \|\| q\.ap <= 0\) return null;/.test(SRC));
+check("market context covers SPY and QQQ only", /for \(const sym of \["SPY", "QQQ"\]\)/.test(SRC));
+check("it records open, close, high, low and the return",
+  /open, close, high: hl\.high, low: hl\.low, bars: rth\.length,/.test(SRC) && /retPct:/.test(SRC));
+check("it uses the regular session only",
+  /x\.ny\.min >= NY_RTH_OPEN && x\.ny\.min < NY_RTH_CLOSE/.test(grab(/async function logMarketContext[\s\S]*?\n\}/, "ctx")));
+check("it is written once per day", /if \(state\.contextLoggedFor === today\) return;/.test(SRC));
+check("it goes to its own file, not the shadow log",
+  /appendFileSync\(CONTEXT_FILE/.test(SRC));
+check("it is declared independent of every decision",
+  /Independent of every decision above/.test(SRC));
+
+// ── 15) the process contract, executed for real ───────────────────────
+console.log("\n── 15) running the module (no network, no credentials) ──");
+{
+  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "shadowb-"));
+  const run = env => {
+    fs.copyFileSync("shadow_b.js", path.join(TMP, "shadow_b.js"));
+    // spawnSync, not execFileSync: the module reports refusals on
+    // stderr, which execFileSync discards when the exit code is 0 — and
+    // "exits 0 having refused" is exactly the contract under test.
+    const r = spawnSync("node", ["shadow_b.js"], {
+      cwd: TMP, encoding: "utf8",
+      env: { PATH: process.env.PATH, TZ: "UTC", ...env },
+    });
+    return {
+      code: r.status ?? 1,
+      out: `${r.stdout || ""}${r.stderr || ""}`,
+      files: fs.readdirSync(TMP).sort(),
+    };
+  };
+  const off = run({});
+  check("disabled: exits 0", off.code === 0, off.code, 0);
+  check("disabled: creates no file at all",
+    off.files.join(",") === "shadow_b.js", off.files, ["shadow_b.js"]);
+  check("disabled: prints nothing at all", off.out.trim() === "", off.out, "");
+
+  const noCreds = run({ SHADOW_B_ENABLED: "true" });
+  check("enabled without credentials: still exits 0", noCreds.code === 0, noCreds.code, 0);
+  check("enabled without credentials: writes no file",
+    noCreds.files.join(",") === "shadow_b.js", noCreds.files, ["shadow_b.js"]);
+  check("enabled without credentials: says why and stops",
+    /no market-data credentials/.test(noCreds.out), noCreds.out.slice(0, 120), "a credentials warning");
+
+  const notTrue = run({ SHADOW_B_ENABLED: "1" });
+  check("SHADOW_B_ENABLED=\"1\" does NOT enable it (exact string only)",
+    notTrue.code === 0 && notTrue.files.join(",") === "shadow_b.js", notTrue.files, ["shadow_b.js"]);
+  fs.rmSync(TMP, { recursive: true, force: true });
+}
+
+// ── 16) scope ─────────────────────────────────────────────────────────
+console.log("\n── 16) scope ──");
+{
+  const changed = execFileSync("git", ["diff", "--name-only", BASE_SHA], { encoding: "utf8" })
+    .split("\n").filter(Boolean);
+  // runner.js is the one production file this branch touches. The five
+  // test suites below pinned runner.js byte-identical and had to be
+  // narrowed on this same branch, which is a test-only change.
+  const allowed = new Set(["runner.js", "shadow_b.js", "test_shadow_b.mjs"]);
+  const narrowed = new Set(["test_combo_policy.mjs", "test_combo_replay.mjs",
+    "test_effective_pnl.mjs", "test_equity_guard.mjs", "test_report_cumulative.mjs"]);
+  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f));
+  check("no production file but runner.js changed", stray.length === 0, stray, []);
+  check("the only other files touched are the narrowed runner.js pins",
+    changed.filter(f => !allowed.has(f)).every(f => narrowed.has(f)),
+    changed.filter(f => !allowed.has(f) && !narrowed.has(f)), []);
+  check("no state or outcomes file was touched",
+    !changed.some(f => /^(state_|outcomes_|signals_|strategy_|daypeak|report_state)/.test(f)),
+    changed.filter(f => /^(state_|outcomes_)/.test(f)), []);
+}
+
+console.log("\n════════════════════════════════════════════════════════════");
+console.log(` passed ${pass} | failed ${fail}`);
+console.log("════════════════════════════════════════════════════════════\n");
+process.exit(fail ? 1 : 0);

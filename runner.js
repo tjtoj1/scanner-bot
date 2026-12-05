@@ -128,6 +128,18 @@ const STATE_FILES = [
   // file as outcomes_lab.jsonl, so the existing `checkout --ours` conflict
   // handling applies to it unchanged.
   "signals_lab.jsonl",
+  // Strategy B shadow (shadow_b.js). Observation only — nothing here is
+  // read by any trading decision in any bot. Listed because
+  // syncStateFromGitHub() does `git reset --hard origin/main` at boot, so
+  // an unlisted file would be destroyed on every restart and the shadow
+  // would never accumulate a day's history. Append-only JSONL plus one
+  // small state file, same shapes as the files above, so the existing
+  // `checkout --ours` conflict handling covers them unchanged.
+  "shadow_b.jsonl", "state_shadow_b.json",
+  // Daily market direction (SPY/QQQ open, close, high, low, return), one
+  // line per day, written by shadow_b.js. Kept separate from the shadow
+  // log so market context can be read without parsing shadow records.
+  "market_context.jsonl",
 ];
 
 // 15:35 America/Chicago — after LAB's own learning window, which opens 5
@@ -623,6 +635,15 @@ async function main() {
         console.log(`[runner] cycle start ${new Date().toISOString()}`);
         await runBotCycle("v21", "scan_v21.js");
         await runBotCycle("lab", "scan_lab.js");
+        // ── STRATEGY B SHADOW — observation only, after the LAB cycle ──
+        // A separate child process on purpose: it cannot reach alpaca(),
+        // and a crash, a hang or an OOM inside it is contained by the same
+        // 90s watchdog that guards every other child. LAB's state was
+        // already written and this call's exit code is deliberately
+        // ignored, so nothing it does can reach a trading decision.
+        // Disabled unless SHADOW_B_ENABLED is exactly "true", in which
+        // case shadow_b.js exits immediately having done nothing.
+        await runNode("shadow_b.js", {});
         await runBotCycle("wvad", "scan_wvad.js");
         for (const bot of ["v21", "lab", "wvad"]) await checkStateFreshness(bot);
         if (utcMin() >= reportWindowStartUtc()) {

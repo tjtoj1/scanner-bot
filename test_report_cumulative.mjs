@@ -358,7 +358,7 @@ console.log("\n── 9) scope ──");
   // have touched; scan_lab.js is deliberately NOT in that list any more,
   // because a separate owner-approved change now moves it and this suite
   // has no business judging that.
-  for (const f of ["scan_v21.js", "scan_wvad.js", "runner.js",
+  for (const f of ["scan_v21.js", "scan_wvad.js",
                    "state_v21.json", "state_lab.json", "state_wvad.json",
                    "outcomes_v21.jsonl", "outcomes_wvad.jsonl",
                    "report_state.json"]) {
@@ -375,6 +375,28 @@ console.log("\n── 9) scope ──");
     (SRC.match(/writeFileSync\(/g) || []).length === 1
     && /writeFileSync\(\s*"report_state\.json"/.test(SRC),
     (SRC.match(/writeFileSync\(/g) || []).length, 1);
+// ── runner.js: PIN NARROWED ──
+// This asserted runner.js byte-identical. The owner has approved a
+// Strategy B shadow module that runner.js spawns as a child, which needs
+// two additions there: three files in STATE_FILES (without them
+// syncStateFromGitHub's `git reset --hard` destroys the shadow log on
+// every restart) and one `runNode("shadow_b.js")` line. Byte-identity is
+// therefore the wrong assertion; it is replaced by the invariant it was
+// protecting — runner.js is unchanged APART from those two additions, and
+// the shadow is spawned as an isolated child that cannot reach a trading
+// decision. test_shadow_b.mjs owns the shadow's own behaviour.
+function runnerUnchangedApartFromShadowB(now, base) {
+  const strip = t => t
+    .replace(/const STATE_FILES = \[[\s\S]*?\n\];/, "<STATE_FILES>")
+    .replace(/\n *\/\/ \u2500\u2500 STRATEGY B SHADOW[\s\S]*?await runNode\("shadow_b\.js", \{\}\);/, "");
+  return strip(now) === strip(base);
+}
+  check("runner.js unchanged apart from the approved shadow_b additions",
+    runnerUnchangedApartFromShadowB(lf(fs.readFileSync("runner.js", "utf8")), showAt(BASE_SHA, "runner.js")),
+    "changed elsewhere", "identical");
+  check("the daily report gained nothing in runner.js",
+    !/CUMULATIVE_FROM|cumulativeLines|equityGuardLine/.test(lf(fs.readFileSync("runner.js", "utf8"))),
+    "report machinery in runner.js", "none");
   check("no scratch artefact was committed",
     untracked.every(f => allowed.has(f) || ["daily_stop.patch", "diff_lab.txt", "diff_v21.txt",
       "goals_baseline.txt", "test_daily_stop.txt"].includes(f)),
