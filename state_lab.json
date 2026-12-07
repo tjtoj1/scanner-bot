@@ -22,7 +22,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-07",
-    "no_signal": 430,
+    "no_signal": 440,
     "max_open_positions": 31
   },
   "_sigSeen": {
@@ -41,7 +41,8 @@
       "TSLA|14:30|T|",
       "TSLA|14:30|S|cooldown",
       "SPY|14:30|S|cooldown",
-      "IWM|14:30|S|cooldown"
+      "IWM|14:30|S|cooldown",
+      "IWM|15:00|S|cooldown"
     ]
   },
   "_sigPending": {
