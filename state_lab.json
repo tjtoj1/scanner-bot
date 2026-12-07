@@ -8,7 +8,8 @@
     "IWM_CALL": 1796397600106,
     "AMZN_PUT": 1796401405353,
     "NVDA_PUT": 1796657549010,
-    "QQQ_PUT": 1796657620277
+    "QQQ_PUT": 1796657620277,
+    "TSLA_PUT": 1796657829682
   },
   "_lastComboLearnedFinal": false,
   "_noStopAlerted": {
@@ -19,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-07",
-    "no_signal": 246,
+    "no_signal": 250,
     "max_open_positions": 31
   },
   "_sigSeen": {
@@ -35,7 +36,8 @@
       "IWM|14:30|T|",
       "QQQ|14:30|S|cooldown",
       "TSLA|14:30|G|",
-      "TSLA|14:30|T|"
+      "TSLA|14:30|T|",
+      "TSLA|14:30|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -147,52 +149,5 @@
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-07T15:02:29.822Z",
     "lastReportedThreshold": -10
-  },
-  "TSLA": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "TSLA261207P00362500",
-    "strike": "362.5",
-    "entryPremium": 4.475,
-    "qty": 1,
-    "entryTime": 1796655821667,
-    "msgId": 8626,
-    "stopOrderId": "99ea55fa-4c33-4199-b211-13ff37329f28",
-    "hardStopPrice": 3.13,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 361.96000000000004,
-      "regime": "bearish",
-      "emaFast": 373.8348,
-      "emaSlow": 384.3631,
-      "breakoutHigh": 381.68,
-      "breakoutLow": 370.29,
-      "volRatio": 27.48,
-      "lastClose": 362.8857,
-      "lastVolume": 10856303,
-      "barTime": "2026-12-07T14:30:00Z",
-      "entryTimeUTC": "2026-12-07T15:03:41.667Z",
-      "vwapAtEntry": 370.2091,
-      "rsiAtEntry": 17.53,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 4.27,
-    "entryAsk": 4.43,
-    "entrySpreadPct": 3.678,
-    "entryFillPrice": 4.5,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-07T15:03:41.432Z",
-    "nearStopWarned": true,
-    "lastReportedThreshold": -20
   }
 }
