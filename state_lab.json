@@ -21,7 +21,8 @@
   "_sigCounts": {
     "day": "2026-12-07",
     "no_signal": 3346,
-    "max_open_positions": 31
+    "max_open_positions": 31,
+    "past_last_entry": 6
   },
   "_sigSeen": {
     "day": "2026-12-07",
