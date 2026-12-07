@@ -10,8 +10,7 @@
     "NVDA_PUT": 1796657549010,
     "QQQ_PUT": 1796657620277,
     "TSLA_PUT": 1796657829682,
-    "SPY_PUT": 1796658109053,
-    "IWM_PUT": 1796658109464
+    "SPY_PUT": 1796658109053
   },
   "_lastComboLearnedFinal": false,
   "_noStopAlerted": {
@@ -22,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-07",
-    "no_signal": 530,
+    "no_signal": 540,
     "max_open_positions": 31
   },
   "_sigSeen": {
@@ -42,7 +41,8 @@
       "TSLA|14:30|S|cooldown",
       "SPY|14:30|S|cooldown",
       "IWM|14:30|S|cooldown",
-      "IWM|15:00|S|cooldown"
+      "IWM|15:00|S|cooldown",
+      "IWM|15:00|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
