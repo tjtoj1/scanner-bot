@@ -1,22 +1,22 @@
 {
   "day": "2026-12-07",
-  "rev": 14,
+  "rev": 15,
   "levels": {
     "SPY": {
       "pdh": null,
       "pdl": null,
       "pmh": 729.86,
       "pml": 724.52,
-      "or15h": 725.415,
+      "or15h": 725.64,
       "or15l": 722.081,
       "prevDate": "2026-12-06",
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:49:32.464Z"
+      "computedAt": "2026-12-07T14:50:42.294Z"
     },
     "QQQ": {
       "pdh": null,
@@ -29,10 +29,10 @@
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:49:32.567Z"
+      "computedAt": "2026-12-07T14:50:42.397Z"
     },
     "IWM": {
       "pdh": null,
@@ -40,15 +40,15 @@
       "pmh": 276.6,
       "pml": 274.87,
       "or15h": 275.58,
-      "or15l": 274.88,
+      "or15l": 274.06,
       "prevDate": "2026-12-06",
       "barsUsed": {
         "prevRth": 0,
         "premarket": 62,
-        "or15": 1
+        "or15": 2
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:49:32.664Z"
+      "computedAt": "2026-12-07T14:50:42.501Z"
     },
     "NVDA": {
       "pdh": null,
@@ -56,15 +56,15 @@
       "pmh": 139.157,
       "pml": 128.8,
       "or15h": 130.325,
-      "or15l": 127.3,
+      "or15l": 126.54,
       "prevDate": "2026-12-06",
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:49:32.763Z"
+      "computedAt": "2026-12-07T14:50:42.612Z"
     },
     "TSLA": {
       "pdh": null,
@@ -72,31 +72,31 @@
       "pmh": 411.4776,
       "pml": 361.69,
       "or15h": 371.6,
-      "or15l": 358.995,
+      "or15l": 357.695,
       "prevDate": "2026-12-06",
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:49:32.862Z"
+      "computedAt": "2026-12-07T14:50:42.716Z"
     },
     "AMZN": {
       "pdh": null,
       "pdl": null,
       "pmh": 256.75,
       "pml": 253.64,
-      "or15h": 257.21,
+      "or15h": 257.85,
       "or15l": 254.78,
       "prevDate": "2026-12-06",
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:49:32.962Z"
+      "computedAt": "2026-12-07T14:50:42.813Z"
     }
   },
   "lastBarSeen": {},
