@@ -1,7 +1,7 @@
 {
-  "_lastDay": "2026-12-04",
+  "_lastDay": "2026-12-07",
   "_lastLearnedDay": "2026-09-02",
-  "_lastComboLearnedDay": "2026-12-04",
+  "_lastComboLearnedDay": "2026-12-07",
   "_cooldowns": {
     "IWM_PUT": 1796312563588,
     "SPY_CALL": 1796317409636,
@@ -13,7 +13,7 @@
     "AMZN_PUT": 1796401405353,
     "NVDA_PUT": 1796402249022
   },
-  "_lastComboLearnedFinal": true,
+  "_lastComboLearnedFinal": false,
   "_noStopAlerted": {
     "day": "2026-10-14",
     "symbols": [
@@ -21,9 +21,8 @@
     ]
   },
   "_sigCounts": {
-    "day": "2026-12-04",
-    "no_signal": 3423,
-    "past_last_entry": 324
+    "day": "2026-12-07",
+    "no_signal": 12
   },
   "_sigSeen": {
     "day": "2026-12-04",
@@ -60,7 +59,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 8554,
+    "rev": 8556,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "resumedAt": "2026-12-03T14:31:38.154Z"
