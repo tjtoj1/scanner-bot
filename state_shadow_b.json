@@ -1,6 +1,6 @@
 {
   "day": "2026-12-07",
-  "rev": 18,
+  "rev": 19,
   "levels": {
     "SPY": {
       "pdh": null,
@@ -13,10 +13,10 @@
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 2
+        "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:54:12.295Z"
+      "computedAt": "2026-12-07T14:55:22.045Z"
     },
     "QQQ": {
       "pdh": null,
@@ -29,10 +29,10 @@
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 2
+        "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:54:12.400Z"
+      "computedAt": "2026-12-07T14:55:22.163Z"
     },
     "IWM": {
       "pdh": null,
@@ -40,15 +40,15 @@
       "pmh": 276.6,
       "pml": 274.87,
       "or15h": 275.58,
-      "or15l": 274.06,
+      "or15l": 273.98,
       "prevDate": "2026-12-06",
       "barsUsed": {
         "prevRth": 0,
         "premarket": 62,
-        "or15": 2
+        "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:54:12.501Z"
+      "computedAt": "2026-12-07T14:55:22.266Z"
     },
     "NVDA": {
       "pdh": null,
@@ -61,10 +61,10 @@
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 2
+        "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:54:12.600Z"
+      "computedAt": "2026-12-07T14:55:22.384Z"
     },
     "TSLA": {
       "pdh": null,
@@ -77,10 +77,10 @@
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 2
+        "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:54:12.700Z"
+      "computedAt": "2026-12-07T14:55:22.485Z"
     },
     "AMZN": {
       "pdh": null,
@@ -93,10 +93,10 @@
       "barsUsed": {
         "prevRth": 0,
         "premarket": 66,
-        "or15": 2
+        "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T14:54:12.798Z"
+      "computedAt": "2026-12-07T14:55:22.585Z"
     }
   },
   "lastBarSeen": {},
