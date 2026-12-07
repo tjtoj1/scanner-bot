@@ -1,6 +1,6 @@
 {
   "day": "2026-12-07",
-  "rev": 104,
+  "rev": 105,
   "levels": {
     "SPY": {
       "pdh": null,
@@ -16,7 +16,7 @@
         "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T16:34:56.254Z"
+      "computedAt": "2026-12-07T16:36:07.175Z"
     },
     "QQQ": {
       "pdh": null,
@@ -32,7 +32,7 @@
         "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T16:34:56.357Z"
+      "computedAt": "2026-12-07T16:36:07.279Z"
     },
     "IWM": {
       "pdh": null,
@@ -48,7 +48,7 @@
         "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T16:34:56.472Z"
+      "computedAt": "2026-12-07T16:36:07.384Z"
     },
     "NVDA": {
       "pdh": null,
@@ -64,7 +64,7 @@
         "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T16:34:56.571Z"
+      "computedAt": "2026-12-07T16:36:07.494Z"
     },
     "TSLA": {
       "pdh": null,
@@ -80,7 +80,7 @@
         "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T16:34:56.669Z"
+      "computedAt": "2026-12-07T16:36:07.617Z"
     },
     "AMZN": {
       "pdh": null,
@@ -96,7 +96,7 @@
         "or15": 3
       },
       "feedRequested": "default",
-      "computedAt": "2026-12-07T16:34:56.786Z"
+      "computedAt": "2026-12-07T16:36:07.724Z"
     }
   },
   "lastBarSeen": {},
