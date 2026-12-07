@@ -37,7 +37,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-07T14:34:20.650Z"
+      "lastUpdated": "2026-12-07T21:00:05.128Z"
     },
     "CALL|position:mid": {
       "factors": {
@@ -59,7 +59,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-07T14:34:20.650Z"
+      "lastUpdated": "2026-12-07T21:00:05.128Z"
     },
     "CALL|position:near_high": {
       "factors": {
@@ -81,7 +81,7 @@
       "tier": "average",
       "previousTier": "average",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-07T14:34:20.650Z"
+      "lastUpdated": "2026-12-07T21:00:05.128Z"
     },
     "PUT|position:near_low": {
       "factors": {
@@ -90,20 +90,20 @@
       },
       "depth": 1.5,
       "parentKey": null,
-      "n": 160,
+      "n": 165,
       "wins": 98,
-      "pnl": 4286,
-      "avgPnlPct": 4.51,
-      "se": 4.49,
-      "days": 17,
-      "maxDayShare": 0.225,
+      "pnl": 3854,
+      "avgPnlPct": 2.57,
+      "se": 4.65,
+      "days": 18,
+      "maxDayShare": 0.218,
       "maxDayShareDay": "2026-11-05",
-      "tCrit": 1.337,
+      "tCrit": 1.333,
       "blockedBy": null,
       "tier": "average",
       "previousTier": "average",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-07T14:34:20.651Z"
+      "lastUpdated": "2026-12-07T21:00:05.128Z"
     },
     "PUT|position:mid": {
       "factors": {
@@ -125,7 +125,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-07T14:34:20.651Z"
+      "lastUpdated": "2026-12-07T21:00:05.128Z"
     },
     "PUT|position:near_high": {
       "factors": {
@@ -147,7 +147,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-07T14:34:20.651Z"
+      "lastUpdated": "2026-12-07T21:00:05.128Z"
     }
   },
   "changelog": [

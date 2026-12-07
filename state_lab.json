@@ -11,7 +11,7 @@
     "QQQ_PUT": 1796657620277,
     "TSLA_PUT": 1796657829682
   },
-  "_lastComboLearnedFinal": false,
+  "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
     "day": "2026-10-14",
     "symbols": [
@@ -22,7 +22,7 @@
     "day": "2026-12-07",
     "no_signal": 3346,
     "max_open_positions": 31,
-    "past_last_entry": 156
+    "past_last_entry": 162
   },
   "_sigSeen": {
     "day": "2026-12-07",
