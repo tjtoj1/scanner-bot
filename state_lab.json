@@ -21,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-07",
-    "no_signal": 716,
+    "no_signal": 726,
     "max_open_positions": 31
   },
   "_sigSeen": {
@@ -42,7 +42,8 @@
       "SPY|14:30|S|cooldown",
       "IWM|14:30|S|cooldown",
       "IWM|15:00|S|cooldown",
-      "IWM|15:00|S|equity_drawdown_halt"
+      "IWM|15:00|S|equity_drawdown_halt",
+      "IWM|15:30|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
