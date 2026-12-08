@@ -1,6 +1,6 @@
 {
   "day": "2026-12-08",
-  "rev": 479,
+  "rev": 480,
   "levels": {
     "SPY": {
       "pdh": 725.64,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-08T15:55:00Z",
-    "QQQ": "2026-12-08T15:55:00Z",
-    "IWM": "2026-12-08T15:55:00Z",
-    "NVDA": "2026-12-08T15:55:00Z",
-    "TSLA": "2026-12-08T15:55:00Z",
-    "AMZN": "2026-12-08T15:55:00Z"
+    "SPY": "2026-12-08T16:00:00Z",
+    "QQQ": "2026-12-08T16:00:00Z",
+    "IWM": "2026-12-08T16:00:00Z",
+    "NVDA": "2026-12-08T16:00:00Z",
+    "TSLA": "2026-12-08T16:00:00Z",
+    "AMZN": "2026-12-08T16:00:00Z"
   },
   "open": {},
   "pending": {
@@ -318,6 +318,14 @@
       "level": 357.695,
       "armedAt": "2026-12-08T15:55:00Z",
       "returned": false
+    },
+    "NVDA": {
+      "kind": "retest",
+      "direction": "PUT",
+      "levelKey": "or15l",
+      "level": 130.62,
+      "armedAt": "2026-12-08T16:00:00Z",
+      "returned": false
     }
   },
   "tradesToday": {},
@@ -342,6 +350,7 @@
     "signal|2026-12-08|TSLA|2026-12-08T15:55:00.000Z|entry_window_expired",
     "signal|2026-12-08|NVDA|2026-12-08T15:55:00Z|retest_confirmed",
     "signal|2026-12-08|NVDA|2026-12-08T16:00:00.000Z|entry_window_expired",
-    "signal|2026-12-08|TSLA|2026-12-08T15:55:00Z|far"
+    "signal|2026-12-08|TSLA|2026-12-08T15:55:00Z|far",
+    "signal|2026-12-08|NVDA|2026-12-08T16:00:00Z|far"
   ]
 }
