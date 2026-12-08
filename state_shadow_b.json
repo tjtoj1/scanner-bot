@@ -1,6 +1,6 @@
 {
   "day": "2026-12-08",
-  "rev": 679,
+  "rev": 680,
   "levels": {
     "SPY": {
       "pdh": 725.64,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-08T19:45:00Z",
-    "QQQ": "2026-12-08T19:45:00Z",
-    "IWM": "2026-12-08T19:45:00Z",
-    "NVDA": "2026-12-08T19:45:00Z",
-    "TSLA": "2026-12-08T19:45:00Z",
-    "AMZN": "2026-12-08T19:45:00Z"
+    "SPY": "2026-12-08T19:50:00Z",
+    "QQQ": "2026-12-08T19:50:00Z",
+    "IWM": "2026-12-08T19:50:00Z",
+    "NVDA": "2026-12-08T19:50:00Z",
+    "TSLA": "2026-12-08T19:50:00Z",
+    "AMZN": "2026-12-08T19:50:00Z"
   },
   "open": {},
   "pending": {
@@ -295,14 +295,6 @@
       "armedAt": "2026-12-08T14:45:00Z",
       "returned": false
     },
-    "AMZN": {
-      "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "or15h",
-      "level": 260.34,
-      "armedAt": "2026-12-08T18:15:00Z",
-      "returned": true
-    },
     "TSLA": {
       "kind": "retest",
       "direction": "PUT",
@@ -311,13 +303,13 @@
       "armedAt": "2026-12-08T18:35:00Z",
       "returned": true
     },
-    "SPY": {
+    "NVDA": {
       "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "or15h",
-      "level": 724.52,
-      "armedAt": "2026-12-08T19:20:00Z",
-      "returned": true
+      "direction": "PUT",
+      "levelKey": "pml",
+      "level": 130.71,
+      "armedAt": "2026-12-08T19:50:00Z",
+      "returned": false
     }
   },
   "tradesToday": {},
@@ -360,6 +352,11 @@
     "signal|2026-12-08|NVDA|2026-12-08T19:35:00.000Z|entry_window_expired",
     "signal|2026-12-08|NVDA|2026-12-08T19:35:00Z|far",
     "signal|2026-12-08|NVDA|2026-12-08T19:45:00Z|retest_confirmed",
-    "signal|2026-12-08|NVDA|2026-12-08T19:50:00.000Z|entry_window_expired"
+    "signal|2026-12-08|NVDA|2026-12-08T19:50:00.000Z|entry_window_expired",
+    "signal|2026-12-08|SPY|2026-12-08T19:50:00Z|retest_confirmed",
+    "signal|2026-12-08|SPY|2026-12-08T19:55:00.000Z|entry_window_expired",
+    "signal|2026-12-08|NVDA|2026-12-08T19:50:00Z|far",
+    "signal|2026-12-08|AMZN|2026-12-08T19:50:00Z|retest_confirmed",
+    "signal|2026-12-08|AMZN|2026-12-08T19:55:00.000Z|entry_window_expired"
   ]
 }
