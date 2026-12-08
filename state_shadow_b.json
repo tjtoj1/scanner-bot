@@ -1,8 +1,129 @@
 {
   "day": "2026-12-08",
-  "rev": 403,
+  "rev": 404,
   "levels": {},
-  "lastLevelAttempt": {},
+  "lastLevelAttempt": {
+    "SPY": {
+      "reason": [
+        "or15_missing:09:35/09:40"
+      ],
+      "prevDate": "2026-12-07",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 1
+      },
+      "or15Mins": [
+        "09:30"
+      ],
+      "or15Missing": [
+        "09:35",
+        "09:40"
+      ],
+      "prevRejected": [],
+      "attemptedAt": "2026-12-08T14:45:18.103Z"
+    },
+    "QQQ": {
+      "reason": [
+        "or15_missing:09:35/09:40"
+      ],
+      "prevDate": "2026-12-07",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 1
+      },
+      "or15Mins": [
+        "09:30"
+      ],
+      "or15Missing": [
+        "09:35",
+        "09:40"
+      ],
+      "prevRejected": [],
+      "attemptedAt": "2026-12-08T14:45:18.208Z"
+    },
+    "IWM": {
+      "reason": [
+        "or15_missing:09:35/09:40"
+      ],
+      "prevDate": "2026-12-07",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 62,
+        "or15": 1
+      },
+      "or15Mins": [
+        "09:30"
+      ],
+      "or15Missing": [
+        "09:35",
+        "09:40"
+      ],
+      "prevRejected": [],
+      "attemptedAt": "2026-12-08T14:45:18.305Z"
+    },
+    "NVDA": {
+      "reason": [
+        "or15_missing:09:35/09:40"
+      ],
+      "prevDate": "2026-12-07",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 1
+      },
+      "or15Mins": [
+        "09:30"
+      ],
+      "or15Missing": [
+        "09:35",
+        "09:40"
+      ],
+      "prevRejected": [],
+      "attemptedAt": "2026-12-08T14:45:18.405Z"
+    },
+    "TSLA": {
+      "reason": [
+        "or15_missing:09:35/09:40"
+      ],
+      "prevDate": "2026-12-07",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 1
+      },
+      "or15Mins": [
+        "09:30"
+      ],
+      "or15Missing": [
+        "09:35",
+        "09:40"
+      ],
+      "prevRejected": [],
+      "attemptedAt": "2026-12-08T14:45:18.503Z"
+    },
+    "AMZN": {
+      "reason": [
+        "or15_missing:09:35/09:40"
+      ],
+      "prevDate": "2026-12-07",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 1
+      },
+      "or15Mins": [
+        "09:30"
+      ],
+      "or15Missing": [
+        "09:35",
+        "09:40"
+      ],
+      "prevRejected": [],
+      "attemptedAt": "2026-12-08T14:45:18.622Z"
+    }
+  },
   "lastBarSeen": {},
   "open": {},
   "pending": {},

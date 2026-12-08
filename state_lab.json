@@ -7,9 +7,7 @@
     "TSLA_CALL": 1796327968937,
     "IWM_CALL": 1796397600106,
     "AMZN_PUT": 1796401405353,
-    "NVDA_PUT": 1796657549010,
-    "QQQ_PUT": 1796657620277,
-    "TSLA_PUT": 1796657829682
+    "QQQ_PUT": 1796657620277
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -20,34 +18,13 @@
   },
   "_sigCounts": {
     "day": "2026-12-08",
-    "no_signal": 144
+    "no_signal": 152
   },
   "_sigSeen": {
-    "day": "2026-12-07",
+    "day": "2026-12-08",
     "keys": [
-      "NVDA|14:15|G|",
-      "NVDA|14:15|T|",
-      "SPY|14:30|G|",
-      "SPY|14:30|T|",
-      "QQQ|14:30|G|",
-      "QQQ|14:30|T|",
-      "IWM|14:30|G|",
-      "IWM|14:30|T|",
-      "QQQ|14:30|S|cooldown",
-      "TSLA|14:30|G|",
-      "TSLA|14:30|T|",
-      "TSLA|14:30|S|cooldown",
-      "SPY|14:30|S|cooldown",
-      "IWM|14:30|S|cooldown",
-      "IWM|15:00|S|cooldown",
-      "IWM|15:00|S|equity_drawdown_halt",
-      "IWM|15:30|S|equity_drawdown_halt",
-      "SPY|15:45|S|equity_drawdown_halt",
-      "IWM|15:45|S|equity_drawdown_halt",
-      "IWM|16:00|S|equity_drawdown_halt",
-      "SPY|16:15|S|equity_drawdown_halt",
-      "IWM|16:15|S|equity_drawdown_halt",
-      "IWM|17:45|S|equity_drawdown_halt"
+      "NVDA|14:15|S|equity_drawdown_halt",
+      "TSLA|14:15|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
