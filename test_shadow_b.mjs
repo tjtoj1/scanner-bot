@@ -50,7 +50,15 @@ const RE = {
   spec: /const SPEC_VERSION[\s\S]*?const HALF_DAYS = \{[^\n]*\};/,
   suggest: /const SUGGESTION_VERSION = \d+;[\s\S]*?const SUGGEST_BLOCK_WHILE_OPEN = \w+;/,
   ops: /const OPS = \{[\s\S]*?\n\};/,
-  time: /const CHI_HM = [\s\S]*?const NY_RTH_CLOSE\s+= [^;]+;/,
+  // Spans the New York window constants AND the level-completeness
+  // constants that follow them, because computeLevels now reads both.
+  time: /const CHI_HM = [\s\S]*?const hhmm = [^\n]+;/,
+  reasons: /function incompleteReasons\(L\) \{[\s\S]*?\n\}/,
+  seenCap: /const SEEN_CAP = \d+;/,
+  logRecord: /function logRecord\(state, type, body\) \{[\s\S]*?\n\}/,
+  // The levels block of main(), lifted so the retry, the store gate and
+  // the cutoff are tested as shipped rather than as described.
+  levelsBlock: /    \/\/ Levels, once per day\.[\s\S]*?\n    \}\n/,
   offsetMin: /function offsetMin\(fmt, d\) \{[\s\S]*?\n\}/,
   chiOff: /const chicagoOffsetMin = [^\n]+;/,
   chiToUtc: /function chicagoToUtcMinutes\(h, m, d = new Date\(\)\) \{[\s\S]*?\n\}/,
@@ -80,10 +88,10 @@ const api = new Function(`
 ${grab(RE.spec, "spec")}
 ${grab(RE.suggest, "suggest")}
 ${grab(RE.ops, "ops")}
-${/* one block: CHI_HM through NY_RTH_CLOSE, which already contains
-      offsetMin, chicagoOffsetMin, chicagoToUtcMinutes, utcMin, getToday,
-      nyParts and the four New York window constants. Grabbing any of
-      them separately would redeclare an identifier. */ ""}
+${/* one block: CHI_HM through hhmm, which already contains offsetMin,
+      chicagoOffsetMin, chicagoToUtcMinutes, utcMin, getToday, nyParts,
+      the New York window constants and the level-completeness constants.
+      Grabbing any of them separately would redeclare an identifier. */ ""}
 ${grab(RE.time, "time")}
 ${grab(RE.gates, "gates")}
 ${/* computeLevels records the requested feed; the credentials block it
@@ -91,6 +99,7 @@ ${/* computeLevels records the requested feed; the credentials block it
       no key can enter the test process. A literal stands in for it. */ ""}
 const FEED = "";
 ${grab(RE.hiLo, "hiLo")}
+${grab(RE.reasons, "reasons")}
 ${grab(RE.complete, "complete")}
 ${grab(RE.levels, "levels")}
 ${grab(RE.avgRange, "avgRange")}
@@ -100,10 +109,13 @@ ${grab(RE.signal, "signal")}
 ${grab(RE.distance, "distance")}
 ${grab(RE.retest, "retest")}
 ${grab(RE.canEnter, "canEnter")}
-return { computeLevels, levelsComplete, avgRange5, ladderStopPct, decideExit,
+return { computeLevels, levelsComplete, incompleteReasons,
+         avgRange5, ladderStopPct, decideExit,
          detectSignal, classifyDistance, retestProgress, canEnter, sessionGates,
          nyParts, hiLo, chicagoToUtcMinutes,
-         C: { SPEC_VERSION, SCHEMA_VERSION, SYMBOLS, HIGH_LEVELS, LOW_LEVELS,
+         C: { PREV_RTH_MIN_BARS, PREMARKET_MIN_BARS, NY_LEVELS_CUTOFF,
+              NY_OR15_BAR_MINS, NY_OR15_END, NY_RTH_OPEN, NY_RTH_CLOSE,
+              SPEC_VERSION, SCHEMA_VERSION, SYMBOLS, HIGH_LEVELS, LOW_LEVELS,
               FAR_MULTIPLE, LADDER, TRAIL_POINTS, EMERGENCY_LOSS_PCT,
               LAST_ENTRY_CHI, FORCE_EXIT_CHI, NORMAL_CLOSE_CHI,
               LAST_ENTRY_BEFORE_CLOSE_MIN, FORCE_EXIT_BEFORE_CLOSE_MIN,
@@ -309,31 +321,67 @@ check("the entry limits are labelled SUGGESTION, not rule",
 check("every record carries specVersion and schemaVersion",
   /specVersion: SPEC_VERSION,/.test(SRC) && /schemaVersion: SCHEMA_VERSION,/.test(SRC));
 
+// A full regular session of 5-minute bars: 09:30..15:55 New York, 78
+// bars. Every fixture below sits in November/December 2026, so New York
+// is EST (UTC-5) throughout and 09:30 NY is 14:30Z.
+const BAR = (t, h, l, o = null, c = null, v = 100) => ({ t, h, l, o: o ?? l, c: c ?? h, v });
+const RTH_OPEN_UTC_MIN = 14 * 60 + 30;
+const rthSession = (date, { h = 100, l = 99, count = 78, from = RTH_OPEN_UTC_MIN } = {}) => {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const m = from + i * 5;
+    out.push(BAR(`${date}T${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}:00Z`, h, l));
+  }
+  return out;
+};
+
+// The reason the last levels attempt was rejected, read defensively: a
+// regression that STORES a partial set leaves nothing here, and that must
+// come out as a failed check, not as a crash that skips the rest.
+const why = h => (((h.state.lastLevelAttempt || {}).SPY || {}).reason) || [];
+
+// A level set shaped as state.levels holds one. Only complete sets are
+// ever stored now, so a stored set carries an empty `incomplete`; the
+// hand-written numbers in the sections below stand for stored levels,
+// not for a fresh computeLevels result.
+const stored = L => ({
+  prevDate: "2026-11-30",
+  barsUsed: { prevRth: 78, premarket: 12, or15: 3 },
+  or15Mins: ["09:30", "09:35", "09:40"], or15Missing: [], prevRejected: [],
+  ...L, incomplete: [],
+});
+
 // ── 6) levels, hand-computed ──────────────────────────────────────────
 console.log("\n── 6) levels, by hand (New York windows) ──");
 {
   // December 2026 ⇒ New York is EST (UTC-5).
-  //   2026-11-30 (previous session)  RTH 14:30Z..20:55Z
+  //   2026-11-30 (previous session)  RTH 14:30Z..20:55Z, a full 78 bars
   //   2026-12-01 (today)             pre-market from 09:00Z (04:00 NY)
   //                                  opening range 14:30Z..14:45Z
   // The excluded bars carry deliberately absurd values, so any leak is
-  // unmistakable rather than subtle.
-  const bar = (t, h, l, o = null, c = null, v = 100) => ({ t, h, l, o: o ?? l, c: c ?? h, v });
+  // unmistakable rather than subtle. The previous session is a whole 78
+  // bars because a prior date now has to look like a real session before
+  // it can be yesterday; its high and low are planted in two of them.
+  const bar = BAR;
+  const prev = rthSession("2026-11-30");
+  prev[40].h = 103;  // the regular-session high
+  prev[50].l = 98;   // the regular-session low
   const bars = [
     // previous day, OUTSIDE the regular session — must be ignored
     bar("2026-11-30T13:00:00Z", 110, 90),   // 08:00 NY pre-market
     bar("2026-11-30T21:30:00Z", 120, 80),   // 16:30 NY after hours
     // previous day, regular session — these set pdh / pdl
-    bar("2026-11-30T14:30:00Z", 100, 99),
-    bar("2026-11-30T20:55:00Z", 103, 98),
+    ...prev,
     // today, before 04:00 NY — must be ignored
     bar("2026-12-01T08:30:00Z", 200, 1),    // 03:30 NY
     // today, pre-market 04:00..09:30 NY — these set pmh / pml
     bar("2026-12-01T09:00:00Z", 105, 97),
     bar("2026-12-01T13:00:00Z", 106, 96),
-    // today, opening range 09:30..09:45 NY — these set or15h / or15l
+    // today, opening range 09:30..09:45 NY — these set or15h / or15l.
+    // All three bars are present; §14 covers them arriving late.
     bar("2026-12-01T14:30:00Z", 107, 101),
     bar("2026-12-01T14:35:00Z", 108, 100),
+    bar("2026-12-01T14:40:00Z", 104, 102),
     // today, 09:45 NY — the first bar OUTSIDE the opening range
     bar("2026-12-01T14:45:00Z", 130, 70),
   ];
@@ -346,7 +394,7 @@ console.log("\n── 6) levels, by hand (New York windows) ──");
   check("or15l = 100 (the 70 at 09:45 is excluded)", L.or15l === 100, L.or15l, 100);
   check("the previous session is identified as 2026-11-30", L.prevDate === "2026-11-30", L.prevDate, "2026-11-30");
   check("bar counts are recorded per window",
-    L.barsUsed.prevRth === 2 && L.barsUsed.premarket === 2 && L.barsUsed.or15 === 2, L.barsUsed);
+    L.barsUsed.prevRth === 78 && L.barsUsed.premarket === 2 && L.barsUsed.or15 === 3, L.barsUsed);
   check("the feed is recorded", typeof L.feedRequested === "string" && L.feedRequested.length > 0,
     L.feedRequested, "a string");
   check("levelsComplete is true with all six", api.levelsComplete(L) === true);
@@ -360,6 +408,253 @@ console.log("\n── 6) levels, by hand (New York windows) ──");
     only.pdh === null && only.pdl === null && api.levelsComplete(only) === false, { pdh: only.pdh, pdl: only.pdl });
   check("no bars at all ⇒ every level null, no throw",
     (() => { const z = api.computeLevels([], "2026-12-01"); return Object.values(z).slice(0, 6).every(v => v === null); })());
+}
+
+// ── 6b) the previous session, and the whole opening range ─────────────
+// Both halves of the 2026-12-07 defect, reproduced from the real shape of
+// that day: a Monday whose bars carried a Sunday date, and an opening
+// range stored from the one bar that had arrived by 09:45:58.
+console.log("\n── 6b) previous session + opening range completeness ──");
+{
+  // 2026-12-04 Friday, 2026-12-06 Sunday, 2026-12-07 Monday (verified).
+  const MON = "2026-12-07";
+  const todayBars = [
+    BAR("2026-12-07T09:00:00Z", 105, 97),   // 04:00 NY pre-market
+    BAR("2026-12-07T13:00:00Z", 106, 96),   // 08:00 NY pre-market
+  ];
+  const or = {
+    "09:30": BAR("2026-12-07T14:30:00Z", 107, 101),
+    "09:35": BAR("2026-12-07T14:35:00Z", 108, 100),
+    "09:40": BAR("2026-12-07T14:40:00Z", 104, 102),
+  };
+  // The overnight session: real bars, stamped with a date that never had
+  // a regular session. 2026-12-07T02:00Z is 21:00 New York on SUNDAY.
+  const overnight = [
+    BAR("2026-12-06T23:05:00Z", 900, 1),    // 18:05 NY Sunday
+    BAR("2026-12-07T02:00:00Z", 901, 2),    // 21:00 NY Sunday
+  ];
+  const friday = rthSession("2026-12-04");
+  friday[10].h = 103;
+  friday[20].l = 98;
+
+  // (أ) the Sunday-dated overnight session must not become "yesterday"
+  {
+    const L = api.computeLevels(
+      [...friday, ...overnight, ...todayBars, or["09:30"], or["09:35"], or["09:40"]], MON);
+    check("(a) prevDate skips the Sunday-dated overnight bars and lands on Friday",
+      L.prevDate === "2026-12-04", L.prevDate, "2026-12-04");
+    check("(a) pdh/pdl come from Friday's regular session, not the overnight 900/1",
+      L.pdh === 103 && L.pdl === 98, { pdh: L.pdh, pdl: L.pdl }, { pdh: 103, pdl: 98 });
+    check("(a) the skipped date is recorded with its regular-bar count",
+      L.prevRejected.includes("2026-12-06:0"), L.prevRejected, "includes 2026-12-06:0");
+    check("(a) Friday's bar count is the full session", L.barsUsed.prevRth === 78, L.barsUsed.prevRth, 78);
+    check("(a) and the levels are complete", api.levelsComplete(L) === true, L.incomplete, []);
+    // The real failure, as logged on 2026-12-07.
+    const bad = api.computeLevels([...overnight, ...todayBars, or["09:30"], or["09:35"], or["09:40"]], MON);
+    check("(a) with ONLY the overnight session there is no previous session at all",
+      bad.prevDate === null && bad.pdh === null && bad.pdl === null, bad.prevDate, null);
+    check("(a) …and that is named, not silently stored",
+      bad.incomplete.includes("no_prev_session") && bad.incomplete.includes("no_prev_high_low"),
+      bad.incomplete, "no_prev_session + no_prev_high_low");
+    check("(a) …and such a level set is never complete", api.levelsComplete(bad) === false);
+  }
+
+  // (ج) / (د) how many regular bars make a previous session
+  {
+    const mk = n => api.computeLevels(
+      [...rthSession("2026-12-04", { count: n }), ...todayBars,
+       or["09:30"], or["09:35"], or["09:40"]], MON);
+    check("(c) a previous HALF day of 42 regular bars is accepted",
+      mk(42).prevDate === "2026-12-04", mk(42).prevDate, "2026-12-04");
+    check("(c) …and its bar count is recorded as 42", mk(42).barsUsed.prevRth === 42, mk(42).barsUsed.prevRth, 42);
+    check("(c) …and the levels are complete", api.levelsComplete(mk(42)) === true);
+    check("(d) a previous day of 35 regular bars is REJECTED",
+      mk(35).prevDate === null, mk(35).prevDate, null);
+    check("(d) …and the rejection is recorded with the count",
+      mk(35).prevRejected.includes("2026-12-04:35"), mk(35).prevRejected, "includes 2026-12-04:35");
+    check("(d) …and the levels are incomplete", api.levelsComplete(mk(35)) === false);
+    check("(d) exactly 36 bars is the boundary, and it is accepted",
+      mk(36).prevDate === "2026-12-04" && api.levelsComplete(mk(36)) === true, mk(36).prevDate, "2026-12-04");
+    check("(d) the threshold admits a half day and rejects an overnight-only date",
+      C.PREV_RTH_MIN_BARS === 36, C.PREV_RTH_MIN_BARS, 36);
+  }
+
+  // The opening range as a pure computation: all three bars or nothing
+  {
+    const base = [...friday, ...todayBars];
+    const one  = api.computeLevels([...base, or["09:30"]], MON);
+    const two  = api.computeLevels([...base, or["09:30"], or["09:35"]], MON);
+    const all  = api.computeLevels([...base, or["09:30"], or["09:35"], or["09:40"]], MON);
+    check("one opening-range bar ⇒ incomplete, and the missing two are named",
+      api.levelsComplete(one) === false && one.or15Missing.join(",") === "09:35,09:40",
+      one.or15Missing, ["09:35", "09:40"]);
+    check("…even though or15h/or15l are finite numbers",
+      Number.isFinite(one.or15h) && Number.isFinite(one.or15l), { h: one.or15h, l: one.or15l }, "both finite");
+    check("two of three ⇒ still incomplete",
+      api.levelsComplete(two) === false && two.or15Missing.join(",") === "09:40", two.or15Missing, ["09:40"]);
+    check("all three ⇒ complete", api.levelsComplete(all) === true, all.incomplete, []);
+    check("…and the three bars are recorded",
+      all.or15Mins.join(",") === "09:30,09:35,09:40", all.or15Mins, ["09:30", "09:35", "09:40"]);
+    check("the range is counted by DISTINCT bar time, not by bar count",
+      api.levelsComplete(api.computeLevels(
+        [...base, or["09:30"], { ...or["09:30"] }, { ...or["09:30"] }], MON)) === false,
+      "3 copies of 09:30 accepted", "rejected");
+    check("the three required bars are 09:30, 09:35 and 09:40",
+      C.NY_OR15_BAR_MINS.join(",") === `${9 * 60 + 30},${9 * 60 + 35},${9 * 60 + 40}`,
+      C.NY_OR15_BAR_MINS, "570,575,580");
+    check("pre-market needs at least one bar, and the count is recorded",
+      api.computeLevels([...friday, or["09:30"], or["09:35"], or["09:40"]], MON)
+        .incomplete.includes("no_premarket_bars")
+      && all.barsUsed.premarket === 2, all.barsUsed, { premarket: 2 });
+    check("the pre-market minimum is one bar", C.PREMARKET_MIN_BARS === 1, C.PREMARKET_MIN_BARS, 1);
+  }
+
+  // incompleteReasons is the single source of the gate's verdict
+  {
+    check("a level set from an older build carries no `incomplete` and is not trusted",
+      api.levelsComplete({ pdh: 1, pdl: 2, pmh: 3, pml: 4, or15h: 5, or15l: 6 }) === false,
+      "trusted", "recomputed");
+    check("incompleteReasons on null says so rather than throwing",
+      api.incompleteReasons(null).join(",") === "no_levels");
+    check("a stored set whose numbers were tampered with still fails the numeric guard",
+      api.levelsComplete(stored({ pdh: null, pdl: 2, pmh: 3, pml: 4, or15h: 5, or15l: 6 })) === false,
+      "trusted", "rejected");
+  }
+
+  // (ب) / (هـ) the shipped retry, store gate and cutoff
+  {
+    const LEVELS = new Function("DEPS", "LINES", `
+      const { nowNy, SYMBOLS, state, today, gates, budgetLeft, getBars,
+              computeLevels, levelsComplete, budget,
+              SPEC_VERSION, SCHEMA_VERSION, SUGGESTION_VERSION,
+              NY_OR15_END, NY_LEVELS_CUTOFF } = DEPS;
+      ${grab(RE.seenCap, "seenCap")}
+      const LOG_FILE = "shadow_b.jsonl";
+      const fs = { appendFileSync: (p, s) => { LINES.push(s); } };
+      const warn = () => {};
+      ${grab(RE.logRecord, "logRecord")}
+      return (async () => {
+${grab(RE.levelsBlock, "levelsBlock")}
+      })();
+    `);
+    const harness = () => {
+      const lines = [];
+      const state = { day: MON, rev: 0, levels: {}, lastLevelAttempt: {}, seen: [] };
+      let barCalls = 0, feed = [];
+      const run = nyMin => LEVELS({
+        nowNy: { min: nyMin, date: MON }, SYMBOLS: ["SPY"], state, today: MON,
+        gates: { halfDay: false, lastEntryUtc: 1230, forceExitUtc: 1255 },
+        budgetLeft: () => true,
+        getBars: async () => { barCalls++; return feed; },
+        computeLevels: api.computeLevels, levelsComplete: api.levelsComplete,
+        budget: { requests: barCalls, exhausted: null },
+        SPEC_VERSION: C.SPEC_VERSION, SCHEMA_VERSION: C.SCHEMA_VERSION,
+        SUGGESTION_VERSION: 1,
+        NY_OR15_END: C.NY_OR15_END, NY_LEVELS_CUTOFF: C.NY_LEVELS_CUTOFF,
+      }, lines);
+      return {
+        run, state,
+        set: b => { feed = b; },
+        recs: () => lines.map(l => JSON.parse(l)),
+        calls: () => barCalls,
+      };
+    };
+
+    // (ب) 09:35 and 09:40 arrive late: incomplete, retried, then complete
+    const h = harness();
+    h.set([...friday, ...todayBars, or["09:30"]]);
+    await h.run(585);                                  // 09:45 NY
+    check("(b) one bar in: nothing is stored in state.levels",
+      h.state.levels.SPY === undefined, h.state.levels.SPY, undefined);
+    check("(b) …no `levels` record is written",
+      h.recs().filter(r => r.type === "levels").length === 0, h.recs().map(r => r.type), []);
+    check("(b) …and the reason is kept for the cutoff",
+      why(h).includes("or15_missing:09:35/09:40"), why(h), "or15_missing:09:35/09:40");
+    check("(b) …no levels_incomplete is logged before the cutoff",
+      h.recs().filter(r => r.type === "levels_incomplete").length === 0, h.recs().length, 0);
+
+    h.set([...friday, ...todayBars, or["09:30"], or["09:35"]]);
+    await h.run(590);                                  // 09:50 NY — retried
+    check("(b) the next cycle RETRIES: a second bar request was made",
+      h.calls() === 2, h.calls(), 2);
+    check("(b) two bars in: still nothing stored", h.state.levels.SPY === undefined);
+    check("(b) …and the reason has narrowed to the one missing bar",
+      why(h).includes("or15_missing:09:40"), why(h), "or15_missing:09:40");
+
+    h.set([...friday, ...todayBars, or["09:30"], or["09:35"], or["09:40"]]);
+    await h.run(595);                                  // 09:55 NY — completes
+    check("(b) the third bar completes the range and the levels are stored",
+      !!h.state.levels.SPY && api.levelsComplete(h.state.levels.SPY) === true,
+      h.state.levels.SPY && h.state.levels.SPY.incomplete, []);
+    const sl = h.state.levels.SPY || {};
+    check("(b) …or15h/or15l are the whole range, not the first bar's",
+      sl.or15h === 108 && sl.or15l === 100, { h: sl.or15h, l: sl.or15l }, { h: 108, l: 100 });
+    const lr = h.recs().find(r => r.type === "levels") || {};
+    check("(b) …and exactly one `levels` record is written, marked complete",
+      h.recs().filter(r => r.type === "levels").length === 1 && lr.complete === true,
+      h.recs().filter(r => r.type === "levels").length, 1);
+    check("(b) that record still carries prevDate and barsUsed",
+      lr.prevDate === "2026-12-04" && (lr.barsUsed || {}).prevRth === 78
+      && (lr.barsUsed || {}).or15 === 3,
+      { prevDate: lr.prevDate, barsUsed: lr.barsUsed }, "prevDate + barsUsed");
+    check("(b) …and the half-day flag and both gates, as before",
+      lr.halfDay === false && lr.lastEntryUtcMin === 1230 && lr.forceExitUtcMin === 1255,
+      { halfDay: lr.halfDay, lastEntryUtcMin: lr.lastEntryUtcMin }, "unchanged");
+
+    await h.run(600);                                  // 10:00 NY
+    check("(b) once complete the levels are frozen: no further bar request",
+      h.calls() === 3, h.calls(), 3);
+
+    // (هـ) after the cutoff: attempts stop, one record only
+    const g = harness();
+    g.set([...friday, ...todayBars, or["09:30"]]);     // never completes
+    await g.run(585);
+    const callsBefore = g.calls();
+    await g.run(C.NY_LEVELS_CUTOFF);                  // 10:30 NY exactly
+    await g.run(C.NY_LEVELS_CUTOFF + 1);
+    await g.run(C.NY_LEVELS_CUTOFF + 120);
+    check("(e) at and after the cutoff no further bar request is made",
+      g.calls() === callsBefore, g.calls(), callsBefore);
+    const inc = g.recs().filter(r => r.type === "levels_incomplete");
+    check("(e) levels_incomplete is logged exactly ONCE across three cycles past the cutoff",
+      inc.length === 1, inc.length, 1);
+    const i0 = inc[0] || {};
+    check("(e) …and it carries the reason", Array.isArray(i0.reason)
+      && i0.reason.includes("or15_missing:09:35/09:40"), i0.reason, "the reason");
+    check("(e) …prevDate and barsUsed", i0.prevDate === "2026-12-04"
+      && (i0.barsUsed || {}).or15 === 1, { prevDate: i0.prevDate, barsUsed: i0.barsUsed });
+    check("(e) …and the cutoff it stopped at",
+      i0.cutoffNyMin === C.NY_LEVELS_CUTOFF, i0.cutoffNyMin, C.NY_LEVELS_CUTOFF);
+    check("(e) nothing was stored for that day either",
+      g.state.levels.SPY === undefined, g.state.levels.SPY, undefined);
+    check("(e) the cutoff is 10:30 New York", C.NY_LEVELS_CUTOFF === 10 * 60 + 30,
+      C.NY_LEVELS_CUTOFF, 630);
+    // A process that first runs after the cutoff has no stored attempt to
+    // quote. It must still log once, and say that, rather than throw.
+    const z = harness();
+    await z.run(C.NY_LEVELS_CUTOFF);
+    const zr = z.recs().filter(x => x.type === "levels_incomplete");
+    check("(e) a symbol that never got an attempt logs once, with never_attempted",
+      zr.length === 1 && zr[0].reason.includes("never_attempted"), zr[0] && zr[0].reason, "never_attempted");
+
+    // Before 09:45 nothing happens at all, as before.
+    const e = harness();
+    e.set([...friday, ...todayBars, or["09:30"], or["09:35"], or["09:40"]]);
+    await e.run(C.NY_OR15_END - 1);
+    check("before 09:45 New York the levels block does not run",
+      e.calls() === 0 && e.state.levels.SPY === undefined, e.calls(), 0);
+  }
+
+  check("the retry has no attempt cap of its own — only the request budget",
+    !/levelAttempts|MAX_LEVEL_ATTEMPTS|attemptCap/.test(CODE)
+    && /if \(!budgetLeft\(\)\) break;/.test(grab(RE.levelsBlock, "levelsBlock")),
+    "an attempt cap exists", "budget only");
+  check("a partial level set is never assigned to state.levels",
+    /if \(!levelsComplete\(L\)\) \{[\s\S]*?continue;\n *\}\n *state\.levels\[sym\] = L;/
+      .test(grab(RE.levelsBlock, "levelsBlock")), "stored unguarded", "guarded");
+  check("the overnight session is excluded from every level by the one RTH filter",
+    (grab(RE.levels, "levels").match(/x\.ny\.min >= NY_RTH_OPEN && x\.ny\.min < NY_RTH_CLOSE/g) || []).length === 1
+    && /const isRth = x =>/.test(grab(RE.levels, "levels")), "ad hoc", "one filter");
 }
 
 // ── 7) average 5-minute range and near/far ────────────────────────────
@@ -396,7 +691,7 @@ console.log("\n── 7) the near/far test ──");
 // ── 8) signal detection ───────────────────────────────────────────────
 console.log("\n── 8) the signal ──");
 {
-  const L = { pdh: 103, pdl: 98, pmh: 106, pml: 96, or15h: 108, or15l: 100 };
+  const L = stored({ pdh: 103, pdl: 98, pmh: 106, pml: 96, or15h: 108, or15l: 100 });
   const s1 = api.detectSignal(109, L);
   check("close 109 is above all three highs ⇒ CALL", s1.direction === "CALL", s1.direction, "CALL");
   check("…and the broken level is the NEAREST crossed (or15h 108)",
@@ -416,7 +711,7 @@ console.log("\n── 8) the signal ──");
   check("a non-finite close ⇒ no signal",
     api.detectSignal(NaN, L) === null && api.detectSignal(undefined, L) === null);
   // Degenerate levels: above every high AND below every low at once.
-  const bad = { pdh: 1, pmh: 1, or15h: 1, pdl: 100, pml: 100, or15l: 100 };
+  const bad = stored({ pdh: 1, pmh: 1, or15h: 1, pdl: 100, pml: 100, or15l: 100 });
   const sd = api.detectSignal(50, bad);
   check("degenerate levels refuse a direction rather than pick a side",
     sd.direction === null && sd.reason === "degenerate_levels", sd);
