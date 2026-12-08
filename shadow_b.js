@@ -238,6 +238,20 @@ const NY_RTH_OPEN        = 9 * 60 + 30; // 09:30
 const NY_OR15_END        = 9 * 60 + 45; // 09:45  (= 08:45 Chicago)
 const NY_RTH_CLOSE       = 16 * 60;     // 16:00
 
+// The three bars the opening range is made of. All three must exist before
+// the range is a range; two of them arriving late is what froze a one-bar
+// "opening range" on 2026-12-07.
+const NY_OR15_BAR_MINS = [9 * 60 + 30, 9 * 60 + 35, 9 * 60 + 40];
+// A prior date counts as a previous SESSION only with this many regular
+// 09:30-16:00 bars. A theoretical half day is 42 and a full day 78, so 36
+// admits both and rejects an overnight-only calendar date, which has 0.
+const PREV_RTH_MIN_BARS  = 36;
+const PREMARKET_MIN_BARS = 1;
+// Retries stop here. Levels first established mid-session would be a
+// different strategy, not a late one.
+const NY_LEVELS_CUTOFF   = 10 * 60 + 30; // 10:30 New York
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
 // Both gates, derived from that day's close by one formula. A normal day
 // and a half day differ only in the close they are measured from, so
 // there is no branch here that could drift between the two.
@@ -260,7 +274,7 @@ const SEEN_CAP = 400;
 function freshState(day) {
   return {
     day, rev: 0,
-    levels: {}, lastBarSeen: {}, open: {}, pending: {},
+    levels: {}, lastLevelAttempt: {}, lastBarSeen: {}, open: {}, pending: {},
     tradesToday: {}, contextLoggedFor: null, seen: [],
   };
 }
@@ -352,13 +366,33 @@ function computeLevels(bars, today) {
   const tagged = bars
     .map(b => ({ b, ny: nyParts(new Date(b.t)) }))
     .filter(x => Number.isFinite(x.ny.min));
+  const isRth = x => x.ny.min >= NY_RTH_OPEN && x.ny.min < NY_RTH_CLOSE;
 
-  const priorDates = [...new Set(tagged.map(x => x.ny.date))].filter(d => d < today).sort();
-  const prevDate = priorDates[priorDates.length - 1] || null;
+  // The previous session is the latest prior date that actually HELD a
+  // regular session — not merely the latest prior date that any bar
+  // carries. The overnight session is stamped with the calendar date it
+  // opens on, so on Monday 2026-12-07 the Sunday-evening bars made
+  // 2026-12-06 look like "yesterday"; it has no 09:30-16:00 bars at all,
+  // so pdh and pdl came back null for all six symbols. Counting regular
+  // bars per prior date and demanding PREV_RTH_MIN_BARS of them skips
+  // such a date instead of settling on it.
+  const rthCount = new Map();
+  for (const x of tagged) {
+    if (!(x.ny.date < today)) continue;
+    if (!rthCount.has(x.ny.date)) rthCount.set(x.ny.date, 0);
+    if (isRth(x)) rthCount.set(x.ny.date, rthCount.get(x.ny.date) + 1);
+  }
+  const eligible = [...rthCount.entries()]
+    .filter(([, n]) => n >= PREV_RTH_MIN_BARS).map(([d]) => d).sort();
+  const prevDate = eligible[eligible.length - 1] || null;
+  // Every prior date passed over on the way to prevDate, with its regular
+  // bar count, so the log says WHY a date was skipped rather than only
+  // which one won.
+  const prevRejected = [...rthCount.keys()]
+    .filter(d => d !== prevDate && (!prevDate || d > prevDate)).sort()
+    .map(d => `${d}:${rthCount.get(d)}`);
 
-  const prevRth = prevDate
-    ? tagged.filter(x => x.ny.date === prevDate && x.ny.min >= NY_RTH_OPEN && x.ny.min < NY_RTH_CLOSE)
-    : [];
+  const prevRth = prevDate ? tagged.filter(x => x.ny.date === prevDate && isRth(x)) : [];
   const pre = tagged.filter(x => x.ny.date === today
     && x.ny.min >= NY_PREMARKET_START && x.ny.min < NY_RTH_OPEN);
   const or15 = tagged.filter(x => x.ny.date === today
@@ -368,19 +402,47 @@ function computeLevels(bars, today) {
   const m = hiLo(pre.map(x => x.b));
   const o = hiLo(or15.map(x => x.b));
 
-  return {
+  // Which of the three opening-range bars are actually present. A count
+  // is not enough: three bars could be one bar repeated.
+  const or15Mins = [...new Set(or15.map(x => x.ny.min))].sort((a, b) => a - b);
+  const or15Missing = NY_OR15_BAR_MINS.filter(m2 => !or15Mins.includes(m2)).map(hhmm);
+
+  const L = {
     pdh: p.high, pdl: p.low,
     pmh: m.high, pml: m.low,
     or15h: o.high, or15l: o.low,
     prevDate,
     barsUsed: { prevRth: p.n, premarket: m.n, or15: o.n },
+    or15Mins: or15Mins.map(hhmm), or15Missing, prevRejected,
     feedRequested: FEED || "default",
     computedAt: new Date().toISOString(),
   };
+  L.incomplete = incompleteReasons(L);
+  return L;
 }
 
+// Every reason a level set is not yet usable, in one place, so the log
+// line and the gate can never disagree about it.
+function incompleteReasons(L) {
+  if (!L || typeof L !== "object") return ["no_levels"];
+  const r = [];
+  if (!L.prevDate) r.push("no_prev_session");
+  if (!Number.isFinite(L.pdh) || !Number.isFinite(L.pdl)) r.push("no_prev_high_low");
+  if (!((L.barsUsed && L.barsUsed.premarket) >= PREMARKET_MIN_BARS)) r.push("no_premarket_bars");
+  if (!Number.isFinite(L.pmh) || !Number.isFinite(L.pml)) r.push("no_premarket_high_low");
+  const miss = Array.isArray(L.or15Missing) ? L.or15Missing : ["unknown"];
+  if (miss.length) r.push(`or15_missing:${miss.join("/")}`);
+  if (!Number.isFinite(L.or15h) || !Number.isFinite(L.or15l)) r.push("no_or15_high_low");
+  return r;
+}
+
+// A level set is usable only if the window that produced it was whole.
+// The numeric check stays as a second, independent guard, and a level set
+// written by an older build carries no `incomplete` field, so it reads as
+// unusable and is recomputed rather than trusted.
 function levelsComplete(L) {
-  return !!L && HIGH_LEVELS.concat(LOW_LEVELS).every(k => Number.isFinite(L[k]));
+  return !!L && Array.isArray(L.incomplete) && L.incomplete.length === 0
+    && HIGH_LEVELS.concat(LOW_LEVELS).every(k => Number.isFinite(L[k]));
 }
 
 // Average 5-minute bar RANGE (high - low) over the trailing completed RTH
@@ -905,18 +967,43 @@ async function closeShadow(state, symbol, pos, ex, legsIn, bar, today) {
     const gates = sessionGates(today);
     const nowNy = nyParts(new Date());
 
-    // Levels, once per day, as soon as the opening range is complete.
+    // Levels, once per day. Retried every cycle until all three windows
+    // are whole, then frozen and never recomputed. Nothing partial is
+    // stored: a level set in state.levels is final by construction, which
+    // is what processSymbol and detectSignal assume of it.
     if (nowNy.min >= NY_OR15_END) {
       for (const sym of SYMBOLS) {
         if (levelsComplete(state.levels[sym])) continue;
+        if (nowNy.min >= NY_LEVELS_CUTOFF) {
+          // Once, per symbol, per day — logRecord's own key dedupes it.
+          const last = (state.lastLevelAttempt || {})[sym] || { reason: ["never_attempted"] };
+          logRecord(state, "levels_incomplete", {
+            ...last,
+            day: today, symbol: sym, seq: "cutoff",
+            cutoffNyMin: NY_LEVELS_CUTOFF, nyMin: nowNy.min,
+            halfDay: gates.halfDay, requestCount: budget.requests,
+          });
+          continue;
+        }
         if (!budgetLeft()) break;
         const startISO = new Date(Date.now() - 5 * 86400000).toISOString();
         const bars = await getBars(sym, startISO, null);
         const L = computeLevels(bars, today);
+        if (!levelsComplete(L)) {
+          // Deliberately NOT written to state.levels. Keep only why, for
+          // the single record at the cutoff.
+          state.lastLevelAttempt = state.lastLevelAttempt || {};
+          state.lastLevelAttempt[sym] = {
+            reason: L.incomplete, prevDate: L.prevDate, barsUsed: L.barsUsed,
+            or15Mins: L.or15Mins, or15Missing: L.or15Missing,
+            prevRejected: L.prevRejected, attemptedAt: L.computedAt,
+          };
+          continue;
+        }
         state.levels[sym] = L;
         logRecord(state, "levels", {
           day: today, symbol: sym, ...L,
-          complete: levelsComplete(L),
+          complete: true,
           halfDay: gates.halfDay,
           lastEntryUtcMin: gates.lastEntryUtc, forceExitUtcMin: gates.forceExitUtc,
           requestCount: budget.requests,
