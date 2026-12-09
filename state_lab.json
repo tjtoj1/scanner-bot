@@ -3,8 +3,7 @@
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-08",
   "_cooldowns": {
-    "TSLA_CALL": 1796327968937,
-    "QQQ_PUT": 1796657620277
+    "TSLA_CALL": 1796327968937
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -15,7 +14,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-09",
-    "no_signal": 2875
+    "no_signal": 2878
   },
   "_sigSeen": {
     "day": "2026-12-09",
@@ -33,7 +32,12 @@
       "SPY|19:00|S|equity_drawdown_halt",
       "IWM|19:00|S|equity_drawdown_halt",
       "TSLA|19:00|S|equity_drawdown_halt",
-      "AMZN|19:00|S|equity_drawdown_halt"
+      "AMZN|19:00|S|equity_drawdown_halt",
+      "SPY|19:15|S|equity_drawdown_halt",
+      "QQQ|19:15|S|equity_drawdown_halt",
+      "IWM|19:15|S|equity_drawdown_halt",
+      "TSLA|19:15|S|equity_drawdown_halt",
+      "AMZN|19:15|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
