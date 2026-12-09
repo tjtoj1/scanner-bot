@@ -1,6 +1,6 @@
 {
   "day": "2026-12-09",
-  "rev": 1126,
+  "rev": 1127,
   "levels": {
     "SPY": {
       "pdh": 725.8195,
@@ -270,31 +270,15 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-09T20:50:00Z",
-    "QQQ": "2026-12-09T20:50:00Z",
-    "IWM": "2026-12-09T20:50:00Z",
-    "NVDA": "2026-12-09T20:50:00Z",
-    "TSLA": "2026-12-09T20:50:00Z",
-    "AMZN": "2026-12-09T20:50:00Z"
+    "SPY": "2026-12-09T20:55:00Z",
+    "QQQ": "2026-12-09T20:55:00Z",
+    "IWM": "2026-12-09T20:55:00Z",
+    "NVDA": "2026-12-09T20:55:00Z",
+    "TSLA": "2026-12-09T20:55:00Z",
+    "AMZN": "2026-12-09T20:55:00Z"
   },
   "open": {},
   "pending": {
-    "IWM": {
-      "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "or15h",
-      "level": 272.19,
-      "armedAt": "2026-12-09T14:45:00Z",
-      "returned": true
-    },
-    "QQQ": {
-      "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "or15h",
-      "level": 653.2095,
-      "armedAt": "2026-12-09T16:05:00Z",
-      "returned": true
-    },
     "TSLA": {
       "kind": "retest",
       "direction": "PUT",
@@ -309,14 +293,6 @@
       "levelKey": "pdh",
       "level": 132.93,
       "armedAt": "2026-12-09T16:35:00Z",
-      "returned": true
-    },
-    "SPY": {
-      "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "pmh",
-      "level": 723.98,
-      "armedAt": "2026-12-09T16:40:00Z",
       "returned": true
     },
     "AMZN": {
@@ -387,6 +363,12 @@
     "signal|2026-12-09|SPY|2026-12-09T16:40:00Z|far",
     "signal|2026-12-09|AMZN|2026-12-09T16:45:00Z|retest_confirmed",
     "signal|2026-12-09|AMZN|2026-12-09T16:50:00.000Z|entry_window_expired",
-    "signal|2026-12-09|AMZN|2026-12-09T16:50:00Z|far"
+    "signal|2026-12-09|AMZN|2026-12-09T16:50:00Z|far",
+    "signal|2026-12-09|SPY|2026-12-09T20:55:00Z|retest_confirmed",
+    "signal|2026-12-09|SPY|2026-12-09T21:00:00.000Z|entry_window_expired",
+    "signal|2026-12-09|QQQ|2026-12-09T20:55:00Z|retest_confirmed",
+    "signal|2026-12-09|QQQ|2026-12-09T21:00:00.000Z|entry_window_expired",
+    "signal|2026-12-09|IWM|2026-12-09T20:55:00Z|retest_confirmed",
+    "signal|2026-12-09|IWM|2026-12-09T21:00:00.000Z|entry_window_expired"
   ]
 }
