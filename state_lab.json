@@ -1,7 +1,7 @@
 {
   "_lastDay": "2026-12-09",
   "_lastLearnedDay": "2026-09-02",
-  "_lastComboLearnedDay": "2026-12-08",
+  "_lastComboLearnedDay": "2026-12-09",
   "_cooldowns": {
     "TSLA_CALL": 1796327968937
   },
@@ -15,7 +15,7 @@
   "_sigCounts": {
     "day": "2026-12-09",
     "no_signal": 3214,
-    "past_last_entry": 156
+    "past_last_entry": 162
   },
   "_sigSeen": {
     "day": "2026-12-09",
