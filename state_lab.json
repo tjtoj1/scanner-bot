@@ -1,9 +1,8 @@
 {
-  "_lastDay": "2026-12-08",
+  "_lastDay": "2026-12-09",
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-08",
   "_cooldowns": {
-    "SPY_CALL": 1796317409636,
     "TSLA_CALL": 1796327968937,
     "IWM_CALL": 1796397600106,
     "AMZN_PUT": 1796401405353,
@@ -17,22 +16,13 @@
     ]
   },
   "_sigCounts": {
-    "day": "2026-12-08",
-    "no_signal": 3489,
-    "past_last_entry": 323
+    "day": "2026-12-09",
+    "no_signal": 10
   },
   "_sigSeen": {
-    "day": "2026-12-08",
+    "day": "2026-12-09",
     "keys": [
-      "NVDA|14:15|S|equity_drawdown_halt",
-      "TSLA|14:15|S|equity_drawdown_halt",
-      "IWM|14:30|S|equity_drawdown_halt",
-      "AMZN|14:30|S|equity_drawdown_halt",
-      "IWM|14:45|S|equity_drawdown_halt",
-      "SPY|15:30|S|equity_drawdown_halt",
-      "IWM|15:30|S|equity_drawdown_halt",
-      "NVDA|15:45|S|equity_drawdown_halt",
-      "NVDA|16:00|S|equity_drawdown_halt"
+      "SPY|14:00|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
