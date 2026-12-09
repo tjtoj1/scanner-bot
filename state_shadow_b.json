@@ -1,6 +1,6 @@
 {
   "day": "2026-12-09",
-  "rev": 802,
+  "rev": 803,
   "levels": {},
   "lastLevelAttempt": {
     "SPY": {
@@ -21,7 +21,7 @@
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-09T14:51:33.992Z"
+      "attemptedAt": "2026-12-09T14:52:43.851Z"
     },
     "QQQ": {
       "reason": [
@@ -41,7 +41,7 @@
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-09T14:51:34.095Z"
+      "attemptedAt": "2026-12-09T14:52:43.957Z"
     },
     "IWM": {
       "reason": [
@@ -61,7 +61,7 @@
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-09T14:51:34.193Z"
+      "attemptedAt": "2026-12-09T14:52:44.056Z"
     },
     "NVDA": {
       "reason": [
@@ -81,7 +81,7 @@
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-09T14:51:34.401Z"
+      "attemptedAt": "2026-12-09T14:52:44.263Z"
     },
     "TSLA": {
       "reason": [
@@ -101,7 +101,7 @@
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-09T14:51:34.510Z"
+      "attemptedAt": "2026-12-09T14:52:44.367Z"
     },
     "AMZN": {
       "reason": [
@@ -121,7 +121,7 @@
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-09T14:51:34.609Z"
+      "attemptedAt": "2026-12-09T14:52:44.472Z"
     }
   },
   "lastBarSeen": {},
