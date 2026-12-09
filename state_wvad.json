@@ -22,40 +22,8 @@
   ],
   "_cooldowns": {
     "QQQ_CALL": "2026-12-08T14:45:25.137Z",
-    "SPY_CALL": "2026-12-08T16:46:04.391Z"
-  },
-  "SPY": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "SPY261209P00727000",
-    "strike": "727",
-    "entryPremium": 3.325,
-    "qty": 1,
-    "entryTime": 1796827537691,
-    "stopOrderId": "43b43236-82ba-4f51-bb39-b8e3435f6f41",
-    "hardStopPrice": 2.16,
-    "entryStockPrice": 726.75,
-    "wvadSumAtEntry": 1152047.56,
-    "signalLineAtEntry": 2182242,
-    "atrAtEntry": 1.0956,
-    "slStock": 728.39,
-    "dte": 0
-  },
-  "QQQ": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "QQQ261209P00652000",
-    "strike": "652",
-    "entryPremium": 3.66,
-    "qty": 1,
-    "entryTime": 1796827824834,
-    "stopOrderId": "c44cb268-b43f-40ab-98da-c398c0de6d19",
-    "hardStopPrice": 2.38,
-    "entryStockPrice": 652.405,
-    "wvadSumAtEntry": 2048471.08,
-    "signalLineAtEntry": 2205331.1,
-    "atrAtEntry": 1.5205,
-    "slStock": 654.69,
-    "dte": 0
+    "SPY_CALL": "2026-12-08T16:46:04.391Z",
+    "SPY_PUT": "2026-12-09T15:01:02.718Z",
+    "QQQ_PUT": "2026-12-09T15:01:03.827Z"
   }
 }
