@@ -521,13 +521,59 @@ async function postEntryStop(body) {
   return second;
 }
 
+// ─── WHICH BARS ARE CLOSED ───────────────────────────────────────
+// A bar stamped T covers [T, T + timeframe), so it is closed once
+// now >= T + timeframe. This is the ONE place that decides it, and every
+// consumer of bars below goes through it, so the EMAs, the average
+// volume, the breakout window and the signal bar itself can never be
+// drawn from different sets.
+//
+// It replaces `bars.slice(0, -1)`, which assumed the response always ends
+// with a partial bar for the interval in progress. It does not: the feed
+// releases each bar 15 minutes after its stamp, which for a 15-minute bar
+// is the moment it closes, so the last bar in the response is already
+// closed. Dropping it discarded the newest closed bar and decided on one
+// 15-30 minutes old — measured over 558 signals in signals_lab.jsonl, the
+// gap from the used bar's close to loggedAt never once fell below 15.01
+// minutes (median 15.86, p90 22.14). Same rule as shadow_b.js's
+// fresh-bar filter (`nowMs >= t + BAR_MS`).
+const BAR_TF_MIN = 15;
+const BAR_MS     = BAR_TF_MIN * 60 * 1000;
+
+// Minutes per Alpaca timeframe string, so a caller that asks for another
+// timeframe is measured against its own bar length and not silently
+// against 15 minutes.
+function barDurationMs(tf = "15Min") {
+  const m = /^(\d+)(Min|Hour|Day)$/.exec(String(tf));
+  if (!m) return BAR_MS;
+  const n = +m[1];
+  if (m[2] === "Min")  return n * 60 * 1000;
+  if (m[2] === "Hour") return n * 60 * 60 * 1000;
+  return n * 24 * 60 * 60 * 1000;
+}
+
+// Closed bars only, oldest-first order preserved. Pure and idempotent: on
+// an already-filtered array it is a no-op, because a later `now` can only
+// admit more bars and there are none left to admit. That is what makes it
+// safe to apply both at the fetch and inside each consumer.
+function closedBarsOnly(bars, nowMs = Date.now(), tf = "15Min") {
+  if (!Array.isArray(bars)) return [];
+  const dur = barDurationMs(tf);
+  return bars.filter(b => {
+    const t = Date.parse(b && b.t);
+    return Number.isFinite(t) && nowMs >= t + dur;
+  });
+}
+
 async function getBars(symbol, tf = "15Min", daysBack = 5) {
   try {
     const start = new Date(Date.now() - daysBack * 24 * 60 * 60 * 1000).toISOString();
     const url = `${DATA_BASE}/stocks/${symbol}/bars?timeframe=${tf}&start=${start}&limit=300&adjustment=raw`;
     const res = await fetchWithTimeout(url, { headers: HEADERS });
     const text = await res.text();
-    try { return JSON.parse(text).bars || []; }
+    // Filtered here, once per fetch, so every consumer in this cycle sees
+    // the same set even if the clock crosses a bar boundary between them.
+    try { return closedBarsOnly(JSON.parse(text).bars || [], Date.now(), tf); }
     catch { console.error(`${symbol} getBars parse error:`, text.slice(0, 100)); return []; }
   } catch (e) { console.error(`${symbol} getBars error:`, e.message); return []; }
 }
@@ -791,6 +837,10 @@ function logSignal(state, snap, decision, reason) {
     fs.appendFileSync(SIGNALS_FILE, JSON.stringify({
       type: "signal", ...snap, decision, reason: reason ?? null,
       loggedAt: new Date().toISOString(),
+      // Marks a record decided on a clock-closed bar. Absent on every
+      // record written before this change, so the evaluation can split
+      // the two eras; readers must treat absent as false, not as true.
+      barClock: true,
     }) + "\n");
     return true;
   } catch (e) {
@@ -873,6 +923,7 @@ async function runShadowFollowups(state) {
           premiumAtSignal: it.premium, queuedAt: it.queuedAt,
           quote, elapsedSec: Math.round((Date.now() - Date.parse(it.queuedAt)) / 1000),
           loggedAt: new Date().toISOString(),
+          barClock: true,
         }) + "\n");
       } catch (e) {
         try { console.error(`shadow follow-up append failed (non-fatal): ${e.message}`); } catch {}
@@ -900,9 +951,9 @@ function calcQty(premium, tradeBudget) {
 // point).
 function computeVWAP(bars) {
   const today = getToday();
-  const todayBars = bars.filter(b => new Date(b.t).toISOString().split("T")[0] === today);
+  const todayBars = closedBarsOnly(bars).filter(b => new Date(b.t).toISOString().split("T")[0] === today);
   if (!todayBars.length) return null;
-  const closedTodayBars = todayBars.length > 1 ? todayBars.slice(0, -1) : todayBars;
+  const closedTodayBars = todayBars;
   let cumPV = 0, cumV = 0;
   for (const b of closedTodayBars) {
     cumPV += (b.h + b.l + b.c) / 3 * b.v;
@@ -946,7 +997,7 @@ function computeSignal(bars, params) {
   const minBars = params.emaSlow + Math.max(params.breakoutLookback, params.volAvgLookback) + 2;
   if (bars.length < minBars) return null;
 
-  const closedBars = bars.slice(0, -1); // drop the currently-forming bar
+  const closedBars = closedBarsOnly(bars); // closed by the clock, not by position
   if (closedBars.length < minBars - 1) return null;
   const lastClosed = closedBars[closedBars.length - 1];
 
@@ -976,7 +1027,7 @@ function computeSignal(bars, params) {
 }
 
 function computeRegime(bars, params) {
-  const closedBars = bars.slice(0, -1);
+  const closedBars = closedBarsOnly(bars);
   const closes = closedBars.map(b => b.c);
   const emaFast = computeEMA(closes, params.emaFast);
   const emaSlow = computeEMA(closes, params.emaSlow);
@@ -1226,6 +1277,11 @@ function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, 
       entryBid: pos.entryBid ?? null,
       entryAsk: pos.entryAsk ?? null,
       entrySpreadPct: pos.entrySpreadPct ?? null,
+      // Appended last, same as every additive field above, so records
+      // written before this change stay a literal prefix of this shape.
+      // true means the entry was decided on a clock-closed bar; the field
+      // is ABSENT on earlier trades and absent must be read as false.
+      barClock: true,
     };
     fs.appendFileSync("outcomes_lab.jsonl", JSON.stringify(record) + "\n");
     console.log(`logged: ${symbol} ${pos.signal} ${pnlPct.toFixed(1)}% (${reason})`);
@@ -1594,7 +1650,7 @@ async function scanEntry(state, strategy, symbol, liveInAlpaca, dayCtx) {
 
   // Entry-snapshot indicators for later analysis only (see
   // computeVWAP/computeRSI above) — reuses bars, no extra fetch.
-  const closedBars = bars.length > 1 ? bars.slice(0, -1) : bars;
+  const closedBars = closedBarsOnly(bars);
   const vwapAtEntry = computeVWAP(bars);
   const rsiAtEntry = computeRSI(closedBars.map(b => b.c));
   snap.vwapAtEntry = vwapAtEntry; snap.rsiAtEntry = rsiAtEntry;

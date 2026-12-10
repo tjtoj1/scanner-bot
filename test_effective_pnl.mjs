@@ -76,6 +76,21 @@ const RE = {
   winField: /win: pnl > 0,/,
 };
 
+// scan_lab.js's logTrade() gained ONE additive field, `barClock: true`,
+// appended last after entrySpreadPct so records written before it stay a
+// literal prefix of the new shape. The byte-identity pin below is
+// NARROWED, not deleted, the same way normaliseDay narrows the
+// accumulation line: the field and its comment are stripped back to the
+// base wording and EVERY OTHER BYTE must still match, so every P&L field,
+// the rounding, the win flag and the append itself stay pinned. v21's
+// logTrade is NOT normalised — it must still match byte for byte.
+const normaliseLogTradeLab = text => text
+  .replace(/^.*Appended last, same as every additive field above, so records.*\n/m, "")
+  .replace(/^.*written before this change stay a literal prefix of this shape\..*\n/m, "")
+  .replace(/^.*true means the entry was decided on a clock-closed bar; the field.*\n/m, "")
+  .replace(/^.*is ABSENT on earlier trades and absent must be read as false\..*\n/m, "")
+  .replace(/^ *barClock: true,\n/m, "");
+
 // The comment block the change added, stripped so the FUNCTION BODY can be
 // compared byte for byte against BASE_SHA. Only the one accumulation line
 // is allowed to differ.
@@ -268,8 +283,22 @@ for (const bot of ["v21", "lab"]) {
     grab(src[bot], RE.wrap, "wrap") === grab(base[bot], RE.wrap, "wrap@base"), "changed", "identical");
   check(`${bot}: the DAY CONTEXT block byte-identical`,
     grab(src[bot], RE.ctx, "ctx") === grab(base[bot], RE.ctx, "ctx@base"), "changed", "identical");
-  check(`${bot}: logTrade() byte-identical`,
-    grab(src[bot], RE.logTrade, "logTrade") === grab(base[bot], RE.logTrade, "logTrade@base"), "changed", "identical");
+  {
+    const nowLT = grab(src[bot], RE.logTrade, "logTrade");
+    const norm = bot === "lab" ? normaliseLogTradeLab(nowLT) : nowLT;
+    check(`${bot}: logTrade() byte-identical${bot === "lab" ? " after normalising the added barClock field" : ""}`,
+      norm === grab(base[bot], RE.logTrade, "logTrade@base"),
+      bot === "lab" ? "changed beyond the one added field" : "changed", "identical");
+    if (bot === "lab") {
+      check("lab: the added field is exactly barClock: true, appended last",
+        /\n      entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n    \};\n/.test(nowLT),
+        "not appended last", "appended last");
+      check("lab: no other field was added to the outcomes record",
+        (nowLT.match(/barClock/g) || []).length === 1, (nowLT.match(/barClock/g) || []).length, 1);
+    }
+    check(`${bot}: logTrade() still writes to the same log`,
+      /outcomes_(v21|lab)\.jsonl/.test(nowLT), "changed", "same log");
+  }
   check(`${bot}: the win flag still comes from reported pnl`,
     grab(src[bot], RE.winField, "win") === grab(base[bot], RE.winField, "win@base"), "changed", "identical");
   // effectivePnl must be CALLED in exactly one place: the day replay.

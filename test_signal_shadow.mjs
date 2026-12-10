@@ -51,6 +51,7 @@ async function captureAsync(fn) {
 }
 
 const RE = {
+  closed:  /const BAR_TF_MIN = \d+;[\s\S]*?\nfunction closedBarsOnly\([\s\S]*?\n\}/,
   consts:  /const SIGNALS_FILE          = "signals_lab\.jsonl";[\s\S]*?let followupBudgetUsedMs = 0;/,
   sigKey:  /function sigKey\(snap, decision, reason\) \{[\s\S]*?\n\}/,
   sigSeen: /function sigSeenHas\(state, snap, decision, reason\) \{[\s\S]*?\n\}/,
@@ -61,6 +62,12 @@ const RE = {
   follow:  /async function runShadowFollowups\(state\) \{[\s\S]*?\n\}/,
   scanEntry: /async function scanEntry\(state, strategy, symbol, liveInAlpaca, dayCtx\) \{[\s\S]*?\n\}/,
 };
+
+// scan_lab.js's clock-based closed-bar filter, LIFTED BY TEXT so the real
+// rule runs in this harness rather than a stand-in. scanEntry calls it for
+// the entry-snapshot RSI, so it belongs in the explicit stub list below.
+const closedBarsOnly = new Function(
+  `${grab(src, RE.closed, "closedBarsOnly")}\nreturn closedBarsOnly;`)();
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "sigshadow-"));
 
@@ -260,6 +267,7 @@ console.log("\n── 4) لا تغيير في السلوك إطلاقاً (كل 
       calcQty: () => 3,
       computeSignal: () => scenario.sig,
       computeRSI: () => 44.1, computeVWAP: () => 731.4,
+      closedBarsOnly,
       countOpenPositions: () => scenario.open ?? 0,
       findOption: async () => scenario.opt,
       getBars: async () => [{ t: "2026-10-29T14:00:00Z", o: 1, h: 2, l: 0.5, c: 1.5, v: 100 }],
@@ -370,6 +378,7 @@ console.log("\n── 4b) شمعة واحدة، 30 تقييماً ──");
       calcQty: () => 3,
       computeSignal: () => scenario.sig(),
       computeRSI: () => 44.1, computeVWAP: () => 731.4,
+      closedBarsOnly,
       countOpenPositions: () => 0,
       findOption: async () => ({ symbol: "QQQ261029P00730000", strike: 730, premium: 1.0, expiry: "2026-10-29" }),
       getBars: async () => [{ t: "2026-10-29T14:00:00Z", o: 1, h: 2, l: 0.5, c: 1.5, v: 100 }],
@@ -557,12 +566,38 @@ console.log("\n── 7) مناطق المرحلة A المثبّتة لم تُ�
     ["calcQty()", /function calcQty\([\s\S]*?\n\}/],
     ["alpaca()", /async function alpaca\([\s\S]*?\n\}/],
     ["monitorPosition()", /async function monitorPosition\([\s\S]*?\n\}/],
-    ["computeSignal()", /function computeSignal\(bars, params\) \{[\s\S]*?\n\}/],
     ["positionBucket()", /function positionBucket\([\s\S]*?\n\}/],
   ];
   for (const [label, re] of PINNED) {
     check(`${label} مطابق لـ ${BASE_SHA.slice(0, 8)}`,
       grab(src, re, label) === grab(base, re, `${label} base`), "changed", "identical");
+  }
+  // computeSignal() left the byte-identity list above because ONE line in
+  // it switched from `bars.slice(0, -1)` to `closedBarsOnly(bars)`: the
+  // last bar is now judged closed by the clock instead of by its position
+  // in the array. The pin is NARROWED, not deleted — the same treatment as
+  // getTodayRealizedDay() below. That one line is normalised back to the
+  // base wording and EVERY OTHER BYTE must still match, so the EMA regime,
+  // the breakout window, the volume ratio, the thresholds and the returned
+  // shape all stay pinned, and the signal arithmetic is still proven
+  // untouched.
+  {
+    const RE_SIG = /function computeSignal\(bars, params\) \{[\s\S]*?\n\}/;
+    const now = grab(src, RE_SIG, "computeSignal");
+    const normalised = now.replace(
+      "const closedBars = closedBarsOnly(bars); // closed by the clock, not by position",
+      "const closedBars = bars.slice(0, -1); // drop the currently-forming bar");
+    check(`computeSignal() مطابق لـ ${BASE_SHA.slice(0, 8)} بعد تطبيع سطر الشموع المغلقة وحده`,
+      normalised === grab(base, RE_SIG, "computeSignal base"),
+      "changed beyond the one closed-bar line", "identical");
+    check("الفرق الوحيد هو closedBarsOnly(bars)",
+      /const closedBars = closedBarsOnly\(bars\);/.test(now)
+      && !/bars\.slice\(0, -1\)/.test(now),
+      now.match(/const closedBars = [^\n]*/g), "const closedBars = closedBarsOnly(bars);");
+    // priorBars is a DIFFERENT drop — the bars before the last closed one,
+    // which is the breakout window and must stay exactly as it was.
+    check("priorBars ما زال يُسقط آخر شمعة مغلقة (نافذة الاختراق لم تتغير)",
+      /const priorBars = closedBars\.slice\(0, -1\);/.test(now), "changed", "unchanged");
   }
   // getTodayRealizedDay() left the byte-identity list above because ONE
   // line in it switched from `net += r.pnl` to `net += effectivePnl(r)`
