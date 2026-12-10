@@ -66,8 +66,8 @@ const RE = {
 // scan_lab.js's clock-based closed-bar filter, LIFTED BY TEXT so the real
 // rule runs in this harness rather than a stand-in. scanEntry calls it for
 // the entry-snapshot RSI, so it belongs in the explicit stub list below.
-const closedBarsOnly = new Function(
-  `${grab(src, RE.closed, "closedBarsOnly")}\nreturn closedBarsOnly;`)();
+const { closedBarsOnly, BAR_MS } = new Function(
+  `${grab(src, RE.closed, "closedBarsOnly")}\nreturn { closedBarsOnly, BAR_MS };`)();
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "sigshadow-"));
 
@@ -267,7 +267,8 @@ console.log("\n── 4) لا تغيير في السلوك إطلاقاً (كل 
       calcQty: () => 3,
       computeSignal: () => scenario.sig,
       computeRSI: () => 44.1, computeVWAP: () => 731.4,
-      closedBarsOnly,
+      closedBarsOnly, BAR_MS,
+      noteDecisionBar: () => null,
       countOpenPositions: () => scenario.open ?? 0,
       findOption: async () => scenario.opt,
       getBars: async () => [{ t: "2026-10-29T14:00:00Z", o: 1, h: 2, l: 0.5, c: 1.5, v: 100 }],
@@ -378,7 +379,8 @@ console.log("\n── 4b) شمعة واحدة، 30 تقييماً ──");
       calcQty: () => 3,
       computeSignal: () => scenario.sig(),
       computeRSI: () => 44.1, computeVWAP: () => 731.4,
-      closedBarsOnly,
+      closedBarsOnly, BAR_MS,
+      noteDecisionBar: () => null,
       countOpenPositions: () => 0,
       findOption: async () => ({ symbol: "QQQ261029P00730000", strike: 730, premium: 1.0, expiry: "2026-10-29" }),
       getBars: async () => [{ t: "2026-10-29T14:00:00Z", o: 1, h: 2, l: 0.5, c: 1.5, v: 100 }],

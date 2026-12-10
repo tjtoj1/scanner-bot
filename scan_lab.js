@@ -851,6 +851,84 @@ function logSignal(state, snap, decision, reason) {
   }
 }
 
+// ─── BAR REVISION WATCH — OBSERVATION ONLY ───────────────────────
+// A feed can restate a bar after first publishing it: a late print moves
+// the volume, or the high/low widens. Nothing here reads into a decision
+// — no gate, no threshold, no size consults it. It only records that it
+// happened, so the evaluation can tell a bad signal apart from a signal
+// made on numbers that were corrected afterwards.
+//
+// The snapshot lives in a process-memory Map, and is ALSO carried across
+// cycles under state._barSeen. It has to be: runner.js spawns a fresh
+// `node scan_lab.js` every 60 seconds, and within one run a symbol's bars
+// are fetched at most once (monitorPosition and scanEntry are mutually
+// exclusive per symbol), so the Map alone would never see the same stamp
+// twice and could never fire at all.
+const BAR_SEEN = new Map();   // symbol -> { t, h, l, c, v, firstSeenMs, revised }
+
+function barSeenLoad(state) {
+  BAR_SEEN.clear();
+  const today = getToday();
+  const box = state._barSeen;
+  if (!box || box.day !== today || !box.bars || typeof box.bars !== "object") {
+    state._barSeen = { day: today, bars: {} };
+    return;
+  }
+  for (const [sym, rec] of Object.entries(box.bars)) {
+    if (rec && typeof rec === "object" && typeof rec.t === "string") BAR_SEEN.set(sym, rec);
+  }
+}
+
+function barSeenFlush(state) {
+  const today = getToday();
+  if (!state._barSeen || state._barSeen.day !== today) state._barSeen = { day: today, bars: {} };
+  state._barSeen.bars = Object.fromEntries(BAR_SEEN);
+}
+
+// Called once per decision, with the bar that decision was made on.
+// Writes ONE bar_revised record per (symbol, stamp) if any of v/h/l/c
+// moved since that stamp was first used. Returns the record or null, for
+// the tests; no caller branches on it. Never throws.
+const BAR_REVISION_FIELDS = ["v", "h", "l", "c"];
+function noteDecisionBar(state, symbol, bar, nowMs = Date.now()) {
+  try {
+    if (!bar || typeof bar.t !== "string") return null;
+    const prev = BAR_SEEN.get(symbol);
+    if (!prev || prev.t !== bar.t) {
+      // First sight of this stamp: remember it and stop.
+      BAR_SEEN.set(symbol, {
+        t: bar.t, h: bar.h, l: bar.l, c: bar.c, v: bar.v,
+        firstSeenMs: nowMs, revised: false,
+      });
+      barSeenFlush(state);
+      return null;
+    }
+    const moved = BAR_REVISION_FIELDS.filter(k => prev[k] !== bar[k]);
+    // Already reported once for this stamp, or nothing moved.
+    if (prev.revised || !moved.length) { barSeenFlush(state); return null; }
+    prev.revised = true;                  // the no-repeat latch
+    BAR_SEEN.set(symbol, prev);           // first-seen values are kept as `was`
+    barSeenFlush(state);
+    const rec = {
+      type: "bar_revised", day: getToday(), symbol, barTime: bar.t,
+      fields: moved,
+      was: { h: prev.h, l: prev.l, c: prev.c, v: prev.v },
+      now: { h: bar.h, l: bar.l, c: bar.c, v: bar.v },
+      firstSeenAt: new Date(prev.firstSeenMs).toISOString(),
+      secondsSinceFirstSeen: Math.round((nowMs - prev.firstSeenMs) / 1000),
+      loggedAt: new Date().toISOString(),
+      barClock: true,
+    };
+    fs.appendFileSync(SIGNALS_FILE, JSON.stringify(rec) + "\n");
+    return rec;
+  } catch (e) {
+    // Deliberately swallowed, like logSignal: a full disk or a bad path
+    // must cost a log line, never a trading cycle.
+    try { console.error(`noteDecisionBar failed (non-fatal): ${e.message}`); } catch {}
+    return null;
+  }
+}
+
 // Queue a skipped signal for a later price look, so its hypothetical
 // outcome can be computed offline. Bounded list; oldest dropped.
 function queueFollowup(state, snap, decision, reason) {
@@ -1613,8 +1691,18 @@ async function scanEntry(state, strategy, symbol, liveInAlpaca, dayCtx) {
   // computed by the caller. A field still unknown when a gate fires stays
   // null, which is the honest record of what the bot knew at that moment.
   const snapDt = new Date();
+  // Observation only: has this bar been restated since it was first used?
+  // Called before the snapshot so the record's order in the log matches
+  // the order the bot saw things in. Nothing below reads its result.
+  noteDecisionBar(state, symbol, bars.find(b => b.t === sig.barTime), snapDt.getTime());
   const snap = {
     day: getToday(), symbol, signal: sig.signal, barTime: sig.barTime,
+    // Seconds from the signal bar's CLOSE to this decision. With a feed
+    // that releases a bar at its close this is the cycle latency; a large
+    // value means the decision was made on a stale bar.
+    barAgeSec: Number.isFinite(Date.parse(sig.barTime))
+      ? Math.round((snapDt.getTime() - (Date.parse(sig.barTime) + BAR_MS)) / 1000)
+      : null,
     hourCT: +CHI_HM.formatToParts(snapDt).find(p => p.type === "hour").value,
     dow: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][snapDt.getUTCDay()],
     regime: sig.regime,
@@ -3043,6 +3131,9 @@ async function runComboLearning(state, strategy) {
   const state = loadState();
   const strategy = loadStrategy();
   const today = getToday();
+
+  // Seed the bar-revision watch from the previous cycle. Observation only.
+  barSeenLoad(state);
 
   if (state._lastDay !== today) {
     state._lastDay = today;

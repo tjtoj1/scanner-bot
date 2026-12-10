@@ -33,6 +33,30 @@ const grab = (re, what, text = SRC) => {
   return m[0];
 };
 
+// ─── SCOPE, MEASURED FROM THE BRANCH ITSELF ──────────────────────────
+// The files this branch's OWN commits changed, from the point where it
+// diverged from main. Diffing against origin/main's tip breaks the moment
+// the runner pushes a state commit: those commits live on main and not
+// here, so every state file they touch shows up as "changed by us".
+// --no-merges also means merging origin/main into this branch contributes
+// nothing, so the check keeps passing however far main has moved.
+const MERGE_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"],
+  { encoding: "utf8" }).trim();
+const branchOwnFiles = () => [...new Set(
+  execFileSync("git", ["log", "--no-merges", "--name-only", "--pretty=format:",
+    `${MERGE_BASE}..HEAD`], { encoding: "utf8", maxBuffer: 1 << 28 })
+    .split("\n").map(s => s.trim()).filter(Boolean))].sort();
+
+// The files runner.js syncs to GitHub every cycle, read OUT OF runner.js
+// so this list cannot drift from the real one, plus a shape rule for any
+// state or log file added later without this suite being updated.
+const RUNNER = lf(fs.readFileSync("runner.js", "utf8"));
+const RUNNER_STATE_FILES = new Set(
+  ((RUNNER.match(/const STATE_FILES = \[[\s\S]*?\n\];/) || [""])[0]
+    .match(/"([^"]+)"/g) || []).map(s => s.slice(1, -1)));
+const isRunnerState = f => RUNNER_STATE_FILES.has(f)
+  || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
+
 let pass = 0, fail = 0;
 const check = (name, ok, got, want) => {
   ok ? pass++ : fail++;
@@ -56,6 +80,7 @@ const RE = {
   sigSeen: /function sigSeenHas\(state, snap, decision, reason\) \{[\s\S]*?\n\}/,
   logSig:  /function logSignal\(state, snap, decision, reason\) \{[\s\S]*?\n\}/,
   getBars: /async function getBars\(symbol, tf = "15Min", daysBack = 5\) \{[\s\S]*?\n\}/,
+  watch:   /const BAR_SEEN = new Map\(\);[\s\S]*?\nfunction noteDecisionBar\([\s\S]*?\n\}/,
 };
 
 // December 2026 ⇒ New York is EST (UTC-5), so 09:30 NY is 14:30Z and a
@@ -105,9 +130,13 @@ const SIGNALS_FILE = "signals_lab.jsonl";
 ${grab(RE.sigKey, "sigKey", from)}
 ${grab(RE.sigSeen, "sigSeenHas", from)}
 ${grab(RE.logSig, "logSignal", from)}
+${from === SRC ? grab(RE.watch, "watch", from) : ""}
 return { computeSignal, computeRegime, computeVWAP, computeRSI, computeEMA,
          sigKey, sigSeenHas, logSignal,
-         ${from === SRC ? "closedBarsOnly, barDurationMs, BAR_MS, BAR_TF_MIN," : ""} };
+         ${from === SRC
+           ? "closedBarsOnly, barDurationMs, BAR_MS, BAR_TF_MIN,"
+             + " noteDecisionBar, barSeenLoad, barSeenFlush, BAR_SEEN,"
+           : ""} };
 `;
   const mod = new Function("Date", "fs", "console", body)(FrozenDate, fsStub, console);
   return { ...mod, appended };
@@ -375,13 +404,212 @@ console.log("\n── 6) records are marked barClock: true ──");
   check("the outcomes record carries it, appended LAST",
     /entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n    \};/.test(SRC),
     "not appended last", "appended last");
-  check("barClock appears in exactly three records",
-    (CODE.match(/barClock: true,/g) || []).length === 3,
-    (CODE.match(/barClock: true,/g) || []).length, 3);
+  check("barClock appears in exactly four records (signal, follow-up, outcome, bar_revised)",
+    (CODE.match(/barClock: true,/g) || []).length === 4,
+    (CODE.match(/barClock: true,/g) || []).length, 4);
+  // barAgeSec is set in scanEntry's snapshot literal, which this harness
+  // does not run, so it is checked structurally plus on its arithmetic.
+  check("barAgeSec sits in the snapshot, right after barTime",
+    /day: getToday\(\), symbol, signal: sig\.signal, barTime: sig\.barTime,\n(?:[^\n]*\n)*?    barAgeSec: Number\.isFinite\(Date\.parse\(sig\.barTime\)\)\n/.test(SRC),
+    "absent or misplaced", "present");
+  check("barAgeSec measures from the bar's CLOSE, not its stamp",
+    /Math\.round\(\(snapDt\.getTime\(\) - \(Date\.parse\(sig\.barTime\) \+ BAR_MS\)\) \/ 1000\)/.test(SRC),
+    "measured from the stamp", "from the close");
+  check("…and is null rather than NaN on an unparsable stamp",
+    /barAgeSec: Number\.isFinite\(Date\.parse\(sig\.barTime\)\)\n[\s\S]{0,160}?: null,/.test(SRC),
+    "NaN possible", "null");
+  {
+    // The same arithmetic, on a bar stamped 16:30Z decided at 16:45:40Z:
+    // close is 16:45:00Z, so the age is 40 seconds.
+    const barT = at(8), decidedAt = T0 + 9 * STEP + 40 * 1000;
+    const ageSec = Math.round((decidedAt - (Date.parse(barT) + STEP)) / 1000);
+    check("barAgeSec on the measured production case is 40s, not 15 minutes",
+      ageSec === 40, ageSec, 40);
+    // Under the OLD positional drop the decision bar was at(7), so the
+    // same clock would have given a full bar more.
+    const oldAge = Math.round((decidedAt - (Date.parse(at(7)) + STEP)) / 1000);
+    check("…where the old code's decision bar would have been 940s old",
+      oldAge === 940 && oldAge - ageSec === STEP / 1000, oldAge, 940);
+  }
   // Old records must stay readable: the field is ADDED, never required.
   check("nothing in scan_lab.js READS barClock, so old records stay valid",
     !/barClock[^:]/.test(CODE.replace(/barClock: true,/g, "")), "read somewhere", "write-only");
   check("the base had no barClock at all", !/barClock/.test(BASE), "present", "absent");
+}
+
+// ── 6b) the bar-revision watch, observation only ─────────────────────
+console.log("\n── 6b) bar_revised: the feed restated a bar ──");
+{
+  const T = at(8);
+  const bar = v => ({ t: T, o: 108, h: 120, l: 107.5, c: 119, v });
+  // Read defensively: a regression that stops carrying the watch across
+  // cycles leaves these empty, and that must come out as a failed check,
+  // not as a crash that skips the rest of the suite.
+  const seen  = (a, sym) => a.BAR_SEEN.get(sym) || {};
+  const stBar = (st, sym) => (((st._barSeen || {}).bars || {})[sym]) || {};
+  const t0 = T0 + 9 * STEP + 40 * 1000;          // first sight
+  const t1 = t0 + 95 * 1000;                     // 95s later, next cycles
+
+  // (أ) an UNCHANGED bar seen again writes nothing.
+  {
+    const a = api(t0);
+    const st = {};
+    a.barSeenLoad(st);
+    check("first sight of a stamp writes nothing",
+      a.noteDecisionBar(st, "SPY", bar(20000), t0) === null && a.appended.length === 0,
+      a.appended.length, 0);
+    check("…but it is remembered, in the Map and in state",
+      seen(a, "SPY").t === T && stBar(st, "SPY").t === T,
+      { map: seen(a, "SPY").t, state: stBar(st, "SPY").t }, "both");
+    check("(unchanged) the SAME stamp with the SAME values ⇒ no record",
+      a.noteDecisionBar(st, "SPY", bar(20000), t1) === null && a.appended.length === 0,
+      a.appended.length, 0);
+    check("…even after many more cycles",
+      [1, 2, 3, 4, 5].every(i => a.noteDecisionBar(st, "SPY", bar(20000), t1 + i * 60000) === null)
+      && a.appended.length === 0, a.appended.length, 0);
+  }
+
+  // (ب) a bar whose VOLUME moved writes exactly one record.
+  {
+    const a = api(t0);
+    const st = {};
+    a.barSeenLoad(st);
+    a.noteDecisionBar(st, "SPY", bar(20000), t0);
+    const rec = a.noteDecisionBar(st, "SPY", bar(23500), t1);
+    check("(revised) a changed volume writes a record", !!rec, rec, "a record");
+    check("…of type bar_revised", rec.type === "bar_revised", rec.type, "bar_revised");
+    check("…naming the symbol and the stamp",
+      rec.symbol === "SPY" && rec.barTime === T, { s: rec.symbol, t: rec.barTime });
+    check("…with the OLD values", rec.was.v === 20000, rec.was.v, 20000);
+    check("…and the NEW values", rec.now.v === 23500, rec.now.v, 23500);
+    check("…naming which fields moved", rec.fields.join() === "v", rec.fields, ["v"]);
+    check("…and the seconds between the two sightings",
+      rec.secondsSinceFirstSeen === 95, rec.secondsSinceFirstSeen, 95);
+    check("…and firstSeenAt as an instant",
+      rec.firstSeenAt === new Date(t0).toISOString(), rec.firstSeenAt, new Date(t0).toISOString());
+    check("…carrying barClock: true", rec.barClock === true, rec.barClock, true);
+    check("…written to signals_lab.jsonl",
+      a.appended.length === 1 && a.appended[0].f === "signals_lab.jsonl",
+      a.appended[0] && a.appended[0].f, "signals_lab.jsonl");
+    check("…and serialisable as one JSONL line",
+      JSON.parse(a.appended[0].line).type === "bar_revised");
+
+    // (ج) NO REPEAT for the same stamp, however many cycles follow.
+    check("(no repeat) the same revision is not written twice",
+      a.noteDecisionBar(st, "SPY", bar(23500), t1 + 60000) === null && a.appended.length === 1,
+      a.appended.length, 1);
+    check("…nor when it moves AGAIN on the same stamp",
+      a.noteDecisionBar(st, "SPY", bar(99999), t1 + 120000) === null && a.appended.length === 1,
+      a.appended.length, 1);
+    check("…and the latch is recorded in state, so the next cycle honours it",
+      stBar(st, "SPY").revised === true, stBar(st, "SPY").revised, true);
+  }
+
+  // h, l and c are watched too, not only volume.
+  for (const [field, mut] of [["h", b => ({ ...b, h: 121 })],
+                              ["l", b => ({ ...b, l: 106 })],
+                              ["c", b => ({ ...b, c: 118 })]]) {
+    const a = api(t0);
+    const st = {};
+    a.barSeenLoad(st);
+    a.noteDecisionBar(st, "SPY", bar(20000), t0);
+    const rec = a.noteDecisionBar(st, "SPY", mut(bar(20000)), t1);
+    check(`a changed ${field} is caught too`,
+      !!rec && rec.fields.join() === field, rec && rec.fields, [field]);
+  }
+
+  // A NEW stamp resets the watch: it is a different bar, not a revision.
+  {
+    const a = api(t0);
+    const st = {};
+    a.barSeenLoad(st);
+    a.noteDecisionBar(st, "SPY", bar(20000), t0);
+    const next = { t: at(9), o: 119, h: 125, l: 118, c: 124, v: 5000 };
+    check("a new stamp writes no record — it is a new bar, not a revision",
+      a.noteDecisionBar(st, "SPY", next, t1) === null && a.appended.length === 0,
+      a.appended.length, 0);
+    check("…and the watch now follows the new stamp",
+      seen(a, "SPY").t === at(9), seen(a, "SPY").t, at(9));
+    check("…so a revision of the NEW stamp is still caught",
+      !!a.noteDecisionBar(st, "SPY", { ...next, v: 6000 }, t1 + 60000) && a.appended.length === 1,
+      a.appended.length, 1);
+  }
+
+  // Symbols are independent.
+  {
+    const a = api(t0);
+    const st = {};
+    a.barSeenLoad(st);
+    a.noteDecisionBar(st, "SPY", bar(20000), t0);
+    a.noteDecisionBar(st, "QQQ", bar(9000), t0);
+    check("two symbols are watched independently",
+      a.BAR_SEEN.size === 2 && a.appended.length === 0, a.BAR_SEEN.size, 2);
+    a.noteDecisionBar(st, "QQQ", bar(9100), t1);
+    check("…and one symbol's revision does not latch the other",
+      a.appended.length === 1 && JSON.parse(a.appended[0].line).symbol === "QQQ",
+      a.appended.length, 1);
+    check("…so SPY can still report its own",
+      !!a.noteDecisionBar(st, "SPY", bar(20100), t1) && a.appended.length === 2,
+      a.appended.length, 2);
+  }
+
+  // It survives the cycle: state written by one process seeds the next.
+  {
+    const first = api(t0);
+    const st = {};
+    first.barSeenLoad(st);
+    first.noteDecisionBar(st, "SPY", bar(20000), t0);
+    const carried = JSON.parse(JSON.stringify(st));   // what saveState persists
+    const second = api(t1);                           // a fresh process
+    check("a fresh process starts with an empty Map",
+      second.BAR_SEEN.size === 0, second.BAR_SEEN.size, 0);
+    second.barSeenLoad(carried);
+    check("…and barSeenLoad seeds it from state",
+      seen(second, "SPY").t === T, seen(second, "SPY").t, T);
+    const rec = second.noteDecisionBar(carried, "SPY", bar(23500), t1);
+    check("…so the NEXT CYCLE catches the revision the first one could not",
+      !!rec && rec.secondsSinceFirstSeen === 95, rec && rec.secondsSinceFirstSeen, 95);
+  }
+
+  // A new day clears it, and hostile input never throws.
+  {
+    const a = api(t0);
+    const stale = { _barSeen: { day: "1999-01-01", bars: { SPY: { t: T, v: 1 } } } };
+    a.barSeenLoad(stale);
+    check("a stale day is cleared, not carried into today",
+      a.BAR_SEEN.size === 0 && stBar(stale, "SPY").t === undefined,
+      { size: a.BAR_SEEN.size, carried: stBar(stale, "SPY").t }, { size: 0, carried: undefined });
+    a.barSeenLoad({ _barSeen: "not an object" });
+    check("a corrupt _barSeen is replaced, not thrown on", a.BAR_SEEN.size === 0);
+    const st = {};
+    a.barSeenLoad(st);
+    check("a bar with no stamp is ignored",
+      a.noteDecisionBar(st, "SPY", { v: 1 }, t0) === null
+      && a.noteDecisionBar(st, "SPY", null, t0) === null
+      && a.noteDecisionBar(st, "SPY", undefined, t0) === null, "threw or logged", "ignored");
+    check("…and nothing was written", a.appended.length === 0, a.appended.length, 0);
+  }
+
+  // The contract: observation only.
+  const watch = grab(RE.watch, "watch");
+  check("the watch reads no threshold and no strategy parameter",
+    !/strategy|params|volumeMultiplier|tradeBudget|qty|STOP_|LIMIT|MAX_/.test(watch),
+    "reads strategy state", "clean");
+  check("the watch places no order and makes no request",
+    !/alpaca\(|fetch|getBars|\/orders/.test(watch), "reaches out", "local only");
+  check("the watch only ever appends to the signals log",
+    (watch.match(/appendFileSync/g) || []).length === 1
+    && /fs\.appendFileSync\(SIGNALS_FILE,/.test(watch), "writes elsewhere", "signals log only");
+  check("the watch swallows its own failures",
+    /catch \(e\) \{[\s\S]*?noteDecisionBar failed \(non-fatal\)/.test(watch), "throws", "swallowed");
+  check("its result is never consulted by a caller",
+    !/if \([^\n]*noteDecisionBar/.test(CODE) && !/=\s*noteDecisionBar\(/.test(CODE),
+    "branched on", "fire and forget");
+  check("the no-repeat latch exists",
+    /prev\.revised \|\| !moved\.length/.test(watch) && /prev\.revised = true;/.test(watch),
+    "absent", "present");
+  check("all four of v, h, l and c are watched",
+    /const BAR_REVISION_FIELDS = \["v", "h", "l", "c"\];/.test(SRC), "partial", "all four");
 }
 
 // ── 7) nothing else moved ─────────────────────────────────────────────
@@ -416,14 +644,13 @@ console.log("\n── 7) no threshold and no other rule moved ──");
 // ── 8) scope ──────────────────────────────────────────────────────────
 console.log("\n── 8) scope ──");
 {
-  const changed = execFileSync("git", ["diff", "--name-only", BASE_SHA], { encoding: "utf8" })
-    .split("\n").filter(Boolean);
+  const changed = branchOwnFiles();
   const allowed = new Set(["scan_lab.js", "test_lab_closed_bar.mjs"]);
   // Suites that pinned scan_lab.js or lift scanEntry, narrowed or given
   // the new collaborator on this branch. Test-only.
   const narrowed = new Set(["test_shadow_b.mjs", "test_effective_pnl.mjs",
     "test_entry_fill.mjs", "test_signal_shadow.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f));
+  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
   check("scan_lab.js is the only production file touched", stray.length === 0, stray, []);
   check("v21, WVAD and shadow_b.js are untouched",
     !changed.includes("scan_v21.js") && !changed.includes("scan_wvad.js")
@@ -432,9 +659,17 @@ console.log("\n── 8) scope ──");
   check("runner.js and the workflows are untouched",
     !changed.includes("runner.js") && !changed.some(f => f.startsWith(".github/")),
     changed.filter(f => f === "runner.js" || f.startsWith(".github/")), []);
-  check("no state, outcomes or signals file was touched",
-    !changed.some(f => /^(state_|outcomes_|signals_|strategy_|daypeak|report_state|market_context)/.test(f)),
-    changed.filter(f => /^(state_|outcomes_|signals_)/.test(f)), []);
+  check("the branch's own commits touched no state, outcomes or signals file",
+    !changed.some(isRunnerState), changed.filter(isRunnerState), []);
+  // The measure itself: a state commit pushed to main after this branch
+  // was cut must not make any of the above fail.
+  check("the scope is measured from the branch's own commits, not from main's tip",
+    changed.length > 0 && changed.length <= allowed.size + narrowed.size,
+    changed, "only this branch's files");
+  check("the runner-pushed set was read from runner.js, not hardcoded",
+    RUNNER_STATE_FILES.size >= 10 && RUNNER_STATE_FILES.has("signals_lab.jsonl")
+    && RUNNER_STATE_FILES.has("state_lab.json"),
+    [...RUNNER_STATE_FILES], "runner.js's STATE_FILES");
 }
 
 console.log("\n════════════════════════════════════════════════════════════");

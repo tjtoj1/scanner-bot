@@ -280,6 +280,21 @@ for (const f of ["scan_lab.js", "scan_v21.js", "scan_wvad.js", "daily_report.js"
      "function computeRegime(bars, params) {\n  const closedBars = bars.slice(0, -1);"],
     ["  const closedBars = closedBarsOnly(bars);\n  const vwapAtEntry = computeVWAP(bars);",
      "  const closedBars = bars.length > 1 ? bars.slice(0, -1) : bars;\n  const vwapAtEntry = computeVWAP(bars);"],
+    // The bar-revision watch, added whole. Observation only: it writes a
+    // log line and nothing reads it back into a decision.
+    [/\/\/ ─── BAR REVISION WATCH — OBSERVATION ONLY ─+\n[\s\S]*?\nfunction noteDecisionBar\([\s\S]*?\n\}\n\n/, ""],
+    ["  // Observation only: has this bar been restated since it was first used?\n"
+     + "  // Called before the snapshot so the record's order in the log matches\n"
+     + "  // the order the bot saw things in. Nothing below reads its result.\n"
+     + "  noteDecisionBar(state, symbol, bars.find(b => b.t === sig.barTime), snapDt.getTime());\n", ""],
+    ["    // Seconds from the signal bar's CLOSE to this decision. With a feed\n"
+     + "    // that releases a bar at its close this is the cycle latency; a large\n"
+     + "    // value means the decision was made on a stale bar.\n"
+     + "    barAgeSec: Number.isFinite(Date.parse(sig.barTime))\n"
+     + "      ? Math.round((snapDt.getTime() - (Date.parse(sig.barTime) + BAR_MS)) / 1000)\n"
+     + "      : null,\n", ""],
+    ["  // Seed the bar-revision watch from the previous cycle. Observation only.\n"
+     + "  barSeenLoad(state);\n\n", ""],
   ];
   let text = LAB, missed = [];
   for (const [from, to] of LAB_CLOSED_BAR_CHANGE) {
@@ -323,12 +338,27 @@ for (const [label, re] of [
 {
   const RE_SE = /async function scanEntry\([\s\S]*?\n\}\n/;
   const now = grab(RE_SE, "scanEntry", LAB);
-  const normalised = now.replace(
-    "  const closedBars = closedBarsOnly(bars);\n  const vwapAtEntry = computeVWAP(bars);",
-    "  const closedBars = bars.length > 1 ? bars.slice(0, -1) : bars;\n  const vwapAtEntry = computeVWAP(bars);");
-  check("LAB scanEntry() byte-identical after normalising the closed-bar line",
+  const normalised = now
+    .replace("  const closedBars = closedBarsOnly(bars);\n  const vwapAtEntry = computeVWAP(bars);",
+      "  const closedBars = bars.length > 1 ? bars.slice(0, -1) : bars;\n  const vwapAtEntry = computeVWAP(bars);")
+    // the bar-revision call and the barAgeSec field, both observation only
+    .replace("  // Observation only: has this bar been restated since it was first used?\n"
+      + "  // Called before the snapshot so the record's order in the log matches\n"
+      + "  // the order the bot saw things in. Nothing below reads its result.\n"
+      + "  noteDecisionBar(state, symbol, bars.find(b => b.t === sig.barTime), snapDt.getTime());\n", "")
+    .replace("    // Seconds from the signal bar's CLOSE to this decision. With a feed\n"
+      + "    // that releases a bar at its close this is the cycle latency; a large\n"
+      + "    // value means the decision was made on a stale bar.\n"
+      + "    barAgeSec: Number.isFinite(Date.parse(sig.barTime))\n"
+      + "      ? Math.round((snapDt.getTime() - (Date.parse(sig.barTime) + BAR_MS)) / 1000)\n"
+      + "      : null,\n", "");
+  check("LAB scanEntry() byte-identical after normalising the closed-bar and watch lines",
     normalised === grab(RE_SE, "scanEntry@base", showAt(BASE_SHA, "scan_lab.js")),
-    "changed beyond the one closed-bar line", "identical");
+    "changed beyond the closed-bar and observation lines", "identical");
+  check("LAB scanEntry() takes no branch on the bar-revision watch",
+    /noteDecisionBar\(state, symbol, bars\.find\(b => b\.t === sig\.barTime\), snapDt\.getTime\(\)\);/.test(now)
+    && !/if \([^\n]*noteDecisionBar/.test(now)
+    && !/= *noteDecisionBar/.test(now), "result is consulted", "fire and forget");
   check("LAB scanEntry() uses the shared filter, and only there",
     (now.match(/closedBarsOnly\(/g) || []).length === 1, (now.match(/closedBarsOnly\(/g) || []).length, 1);
 }
@@ -1168,8 +1198,27 @@ console.log("\n── 15) running the module (no network, no credentials) ──
 // ── 16) scope ─────────────────────────────────────────────────────────
 console.log("\n── 16) scope ──");
 {
-  const changed = execFileSync("git", ["diff", "--name-only", BASE_SHA], { encoding: "utf8" })
-    .split("\n").filter(Boolean);
+  // The files this branch's OWN commits changed, from the point where it
+  // diverged from main. Diffing against origin/main's tip breaks the
+  // moment the runner pushes a state commit: those commits live on main
+  // and not here, so every state file they touch would read as "changed
+  // by us". --no-merges also means merging origin/main into this branch
+  // contributes nothing, so this keeps passing however far main moves.
+  const MERGE_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"],
+    { encoding: "utf8" }).trim();
+  const changed = [...new Set(
+    execFileSync("git", ["log", "--no-merges", "--name-only", "--pretty=format:",
+      `${MERGE_BASE}..HEAD`], { encoding: "utf8", maxBuffer: 1 << 28 })
+      .split("\n").map(s => s.trim()).filter(Boolean))].sort();
+  // runner.js's own STATE_FILES, read out of runner.js so the list cannot
+  // drift, plus a shape rule for a state or log file added later without
+  // this suite being updated.
+  const STATE_SET = new Set(
+    ((RUNNER.match(/const STATE_FILES = \[[\s\S]*?\n\];/) || [""])[0]
+      .match(/"([^"]+)"/g) || []).map(s => s.slice(1, -1)));
+  const isRunnerState = f => STATE_SET.has(f)
+    || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
+
   // scan_lab.js is the one production file this branch touches: LAB now
   // judges a bar closed by the clock. The suites below pinned scan_lab.js
   // or lifted scanEntry and had to be narrowed or given the new
@@ -1177,14 +1226,19 @@ console.log("\n── 16) scope ──");
   const allowed = new Set(["scan_lab.js", "test_lab_closed_bar.mjs", "test_shadow_b.mjs"]);
   const narrowed = new Set(["test_effective_pnl.mjs", "test_entry_fill.mjs",
     "test_signal_shadow.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f));
+  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
   check("no production file but scan_lab.js changed", stray.length === 0, stray, []);
   check("the only other files touched are the narrowed scan_lab.js pins",
-    changed.filter(f => !allowed.has(f)).every(f => narrowed.has(f)),
-    changed.filter(f => !allowed.has(f) && !narrowed.has(f)), []);
-  check("no state or outcomes file was touched",
-    !changed.some(f => /^(state_|outcomes_|signals_|strategy_|daypeak|report_state)/.test(f)),
-    changed.filter(f => /^(state_|outcomes_)/.test(f)), []);
+    changed.filter(f => !allowed.has(f) && !isRunnerState(f)).every(f => narrowed.has(f)),
+    changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f)), []);
+  check("the branch's own commits touched no state or outcomes file",
+    !changed.some(isRunnerState), changed.filter(isRunnerState), []);
+  check("the scope is measured from the branch's own commits, not from main's tip",
+    changed.length > 0 && changed.length <= allowed.size + narrowed.size,
+    changed, "only this branch's files");
+  check("the runner-pushed set was read from runner.js, not hardcoded",
+    STATE_SET.size >= 10 && STATE_SET.has("signals_lab.jsonl") && STATE_SET.has("state_lab.json"),
+    [...STATE_SET], "runner.js's STATE_FILES");
 }
 
 console.log("\n════════════════════════════════════════════════════════════");
