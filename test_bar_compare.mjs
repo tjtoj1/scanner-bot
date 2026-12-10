@@ -1022,8 +1022,14 @@ console.log("\n── 12) scope ──");
   const isRunnerState = f => STATE_SET.has(f)
     || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
 
-  const allowed = new Set(["shadow_b.js", "test_bar_compare.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !isRunnerState(f));
+  // A test suite is never a production file, so the list of suite NAMES
+  // does not belong in this check: each new suite on a shadow branch
+  // used to make three other suites fail here, which is rot, not a
+  // finding. What the check is for is a PRODUCTION file sneaking into
+  // the branch, and that list stays explicit and short.
+  const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
+  const allowed = new Set(["shadow_b.js"]);
+  const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
   check("shadow_b.js is the only production file touched", stray.length === 0, stray, []);
   check("LAB, v21, WVAD and runner.js are untouched",
     !["scan_lab.js", "scan_v21.js", "scan_wvad.js", "runner.js"].some(f => changed.includes(f)),
@@ -1034,7 +1040,7 @@ console.log("\n── 12) scope ──");
     !changed.some(isRunnerState), changed.filter(isRunnerState), []);
   const landed = changed.length === 0;
   check("the scope is measured from the branch's own commits, not from main's tip",
-    landed || changed.every(f => allowed.has(f) || isRunnerState(f)),
+    landed || changed.every(f => allowed.has(f) || isTestSuite(f) || isRunnerState(f)),
     changed, landed ? "merged — nothing left to measure" : "only this branch's files");
 }
 
