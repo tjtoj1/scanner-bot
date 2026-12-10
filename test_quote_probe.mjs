@@ -24,7 +24,13 @@ import { execFileSync } from "node:child_process";
 
 const lf = s => s.replace(/\r\n/g, "\n");
 const SRC = lf(fs.readFileSync("shadow_b.js", "utf8"));
-const BASE_SHA = execFileSync("git", ["rev-parse", "origin/main"], { encoding: "utf8" }).trim();
+// PINNED, never read from origin/main. §8 compares shadow_b.js against the
+// last main that had no probe; once this branch is merged, origin/main IS
+// the probe, and a dynamic base would silently compare the change to
+// itself — that rot cost us two false passes on test_lab_closed_bar.
+// 254049d7 is this branch's parent; its shadow_b.js is byte-identical to
+// main's at merge time (verified) and contains no probe.
+const BASE_SHA = "254049d792c46119102c355aaec091ea3a87ee2f";
 const BASE = lf(execFileSync("git", ["show", `${BASE_SHA}:shadow_b.js`],
   { encoding: "utf8", maxBuffer: 1 << 28 }));
 // Code lines only: the probe's own header comment names orders and
