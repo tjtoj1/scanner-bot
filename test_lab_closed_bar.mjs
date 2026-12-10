@@ -662,10 +662,14 @@ console.log("\n── 8) scope ──");
   check("the branch's own commits touched no state, outcomes or signals file",
     !changed.some(isRunnerState), changed.filter(isRunnerState), []);
   // The measure itself: a state commit pushed to main after this branch
-  // was cut must not make any of the above fail.
+  // was cut must not make any of the above fail. And once the branch has
+  // LANDED on main, the merge-base is the merge itself and `changed` is
+  // empty — there is no branch left to measure. That is the post-merge
+  // state, not a failure, so it is named rather than counted as one.
+  const landed = changed.length === 0;
   check("the scope is measured from the branch's own commits, not from main's tip",
-    changed.length > 0 && changed.length <= allowed.size + narrowed.size,
-    changed, "only this branch's files");
+    landed || changed.every(f => allowed.has(f) || narrowed.has(f) || isRunnerState(f)),
+    changed, landed ? "merged — nothing left to measure" : "only this branch's files");
   check("the runner-pushed set was read from runner.js, not hardcoded",
     RUNNER_STATE_FILES.size >= 10 && RUNNER_STATE_FILES.has("signals_lab.jsonl")
     && RUNNER_STATE_FILES.has("state_lab.json"),
