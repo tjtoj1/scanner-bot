@@ -31,6 +31,15 @@ const grab = (text, re, what) => {
   return m[0];
 };
 
+// scan_lab.js's logTrade now calls these two, so they are LIFTED BY TEXT
+// alongside it and the real code runs. Both are observation-only helpers
+// (quote age, worst-case P&L); v21's logTrade does not call them and the
+// extra definitions are simply unused there.
+const LAB_LT_HELPERS = () => [
+  /function quoteAgeSec\(t, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
+  /function worstCasePnlOrNull\(pos, exitLegs, exitFill, reason\) \{[\s\S]*?\n\}/,
+].map((re, i) => grab(src, re, `lab helper ${i}`)).join("\n");
+
 let pass = 0, fail = 0;
 const check = (name, ok, got, want) => {
   ok ? pass++ : fail++;
@@ -563,7 +572,6 @@ console.log("\n── 7) مناطق المرحلة A المثبّتة لم تُ�
   const PINNED = [
     ["حارس F2 (untrusted)", /if \(PROFIT_FLOOR_ENABLED && dayCtx\?\.trusted === false\) \{[\s\S]*?\n  \}/],
     ["كتلة PROFIT-FLOOR GATE", /if \(dayCtx\?\.armed\) \{[\s\S]*?\n    qty = sized;\n  \}/],
-    ["getQuoteLegs()", /async function getQuoteLegs\(optSym\) \{[\s\S]*?\n\}/],
     ["getQuote()", /async function getQuote\(optSym\) \{[\s\S]*?\n\}/],
     ["calcQty()", /function calcQty\([\s\S]*?\n\}/],
     ["alpaca()", /async function alpaca\([\s\S]*?\n\}/],
@@ -574,6 +582,26 @@ console.log("\n── 7) مناطق المرحلة A المثبّتة لم تُ�
     check(`${label} مطابق لـ ${BASE_SHA.slice(0, 8)}`,
       grab(src, re, label) === grab(base, re, `${label} base`), "changed", "identical");
   }
+  // getQuoteLegs() also left that list, for ONE additive thing: `t`, the
+  // quote's own feed timestamp on the returned object. NARROWED the same
+  // way — that return line goes back to the base wording and every other
+  // byte must match.
+  {
+    const RE_LEGS = /async function getQuoteLegs\(optSym\) \{[\s\S]*?\n\}/;
+    const now = grab(src, RE_LEGS, "getQuoteLegs");
+    const normLegs = t => t
+      .replace(/^ *\/\/ `t` is ADDITIVE[\s\S]*?never a guess\.\n/m, "")
+      .replace("    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2, t: quoteStamp(q.t) };",
+               "    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2 };");
+    check(`getQuoteLegs() مطابق لـ ${BASE_SHA.slice(0, 8)} بعد تطبيع حقل t وحده`,
+      normLegs(now) === grab(base, RE_LEGS, "getQuoteLegs base"),
+      "changed beyond the added timestamp", "identical");
+    check("الفرق الوحيد هو t: quoteStamp(q.t)",
+      (now.match(/q\.t/g) || []).length === 1
+      && /mid: \(q\.ap \+ q\.bp\) \/ 2, t: quoteStamp\(q\.t\) \}/.test(now),
+      "more than t", "t only");
+  }
+
   // computeSignal() left the byte-identity list above because ONE line in
   // it switched from `bars.slice(0, -1)` to `closedBarsOnly(bars)`: the
   // last bar is now judged closed by the clock instead of by its position
@@ -667,11 +695,11 @@ console.log("\n── 8) شكل السجل وحجمه ──");
 // ── 9) outcomes record stays additive ─────────────────────
 console.log("\n── 9) سجل outcomes يبقى إضافياً فقط ──");
 {
-  const RE_LT = /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null\) \{[\s\S]*?\n\}/;
+  const RE_LT = /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null(?:, exitLegs = null)?\) \{[\s\S]*?\n\}/;
   const mk = text => {
     const written = [];
     const fsStub = { readFileSync: () => "", appendFileSync: (_f, l) => written.push(l) };
-    return { fn: new Function("fs", "getToday", `${grab(text, RE_LT, "logTrade")}\nreturn logTrade;`)(fsStub, () => "2026-10-29"), written };
+    return { fn: new Function("fs", "getToday", `${LAB_LT_HELPERS()}\n${grab(text, RE_LT, "logTrade")}\nreturn logTrade;`)(fsStub, () => "2026-10-29"), written };
   };
   const POS = { signal: "PUT", optionSymbol: "QQQ261029P00730000", strike: 730,
     entryPremium: 1.0, qty: 3, entryTime: 1792000000000, ladder1: true, ladder2: false,

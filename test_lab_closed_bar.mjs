@@ -409,9 +409,13 @@ console.log("\n── 6) records are marked barClock: true ──");
   check("the follow-up record carries it too",
     /barClock: true,\n        \}\) \+ "\\n"\);/.test(SRC)
     || /elapsedSec[\s\S]{0,200}?barClock: true,/.test(SRC), "absent", "present");
-  check("the outcomes record carries it, appended LAST",
-    /entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n    \};/.test(SRC),
-    "not appended last", "appended last");
+  // barClock is no longer the final field: the exit-quote observation
+  // block was appended after it on obs/quote-timestamps. Both are still
+  // required to sit after entrySpreadPct, and in that order, so earlier
+  // records stay a literal prefix of the shape.
+  check("the outcomes record carries it, after entrySpreadPct",
+    /entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n/.test(SRC),
+    "not appended after entrySpreadPct", "appended after it");
   check("barClock appears in exactly four records (signal, follow-up, outcome, bar_revised)",
     (CODE.match(/barClock: true,/g) || []).length === 4,
     (CODE.match(/barClock: true,/g) || []).length, 4);
@@ -654,10 +658,14 @@ console.log("\n── 8) scope ──");
 {
   const changed = branchOwnFiles();
   const allowed = new Set(["scan_lab.js", "test_lab_closed_bar.mjs"]);
-  // Suites that pinned scan_lab.js or lift scanEntry, narrowed or given
-  // the new collaborator on this branch. Test-only.
-  const narrowed = new Set(["test_shadow_b.mjs", "test_effective_pnl.mjs",
-    "test_entry_fill.mjs", "test_signal_shadow.mjs"]);
+  // Suites extended or narrowed on this branch, all test-only: six carry
+  // logTrade's signature in a regex, four of those execute it and lift
+  // the new helpers, two narrow the getQuoteLegs pin, one narrows
+  // logTrade, and two carry this branch-scope list itself.
+  const narrowed = new Set(["test_exit_quote.mjs", "test_daily_stop.mjs",
+    "test_effective_pnl.mjs", "test_entry_fill.mjs", "test_signal_shadow.mjs",
+    "test_stop_detect.mjs", "test_stop_retry.mjs", "test_shadow_b.mjs",
+    "test_lab_closed_bar.mjs"]);
   const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
   check("scan_lab.js is the only production file touched", stray.length === 0, stray, []);
   check("v21, WVAD and shadow_b.js are untouched",

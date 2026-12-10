@@ -64,7 +64,7 @@ const RE = {
   dllLab: /const MAX_DAILY_LOSS\s+=\s*\d+;[^\n]*/,
   pfFn: /function profitFloor\(_peakTotal\) \{ return PROFIT_FLOOR; \}/,
   ctx: /const realizedDay = getTodayRealizedDay\(\);\n  const dayTotal[\s\S]*?\n  \};/,
-  logTrade: /\nfunction logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null\) \{[\s\S]*?\n\}/,
+  logTrade: /\nfunction logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null(?:, exitLegs = null)?\) \{[\s\S]*?\n\}/,
   // LAB-only learner regions. v21 has no self-tuner.
   tuningBucket: /function tuningBucket\(r\) \{[\s\S]*?\n\}/,
   computeMetric: /function computeMetric\(metricName, records\) \{[\s\S]*?\n\}/,
@@ -89,7 +89,17 @@ const normaliseLogTradeLab = text => text
   .replace(/^.*written before this change stay a literal prefix of this shape\..*\n/m, "")
   .replace(/^.*true means the entry was decided on a clock-closed bar; the field.*\n/m, "")
   .replace(/^.*is ABSENT on earlier trades and absent must be read as false\..*\n/m, "")
-  .replace(/^ *barClock: true,\n/m, "");
+  .replace(/^ *barClock: true,\n/m, "")
+  // The exit-observation block, stripped the same way: a comment header,
+  // four quote fields and worstCasePnl, all appended after barClock.
+  .replace(/^ *\/\/ ── THE EXIT'S OWN BID\/ASK, OBSERVATION ONLY ──\n(?: *\/\/[^\n]*\n)*/m, "")
+  .replace(/^ *exitBid: exitLegs[^\n]*\n/m, "")
+  .replace(/^ *exitAsk: exitLegs[^\n]*\n/m, "")
+  .replace(/^ *exitSpreadPct: exitLegs[\s\S]*?toFixed\(3\) : null,\n/m, "")
+  .replace(/^(?: *\/\/[^\n]*\n)* *exitQuoteAgeSec: exitLegs[^\n]*\n/m, "")
+  .replace(/^ *\/\/ ── WORST-CASE P&L, FOR THE EVALUATION ONLY ──\n(?: *\/\/[^\n]*\n)* *worstCasePnl: worstCasePnlOrNull[^\n]*\n/m, "")
+  // and the parameter the exit legs arrive on
+  .replace("exitFill = null, exitLegs = null", "exitFill = null");
 
 // The comment block the change added, stripped so the FUNCTION BODY can be
 // compared byte for byte against BASE_SHA. Only the one accumulation line
@@ -290,11 +300,19 @@ for (const bot of ["v21", "lab"]) {
       norm === grab(base[bot], RE.logTrade, "logTrade@base"),
       bot === "lab" ? "changed beyond the one added field" : "changed", "identical");
     if (bot === "lab") {
-      check("lab: the added field is exactly barClock: true, appended last",
-        /\n      entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n    \};\n/.test(nowLT),
+      check("lab: the additive fields sit after entrySpreadPct, worstCasePnl last",
+        /\n      entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n(?:[^\n]*\n)*?      worstCasePnl: worstCasePnlOrNull\(pos, exitLegs, exitFill, reason\),\n    \};\n/.test(nowLT),
         "not appended last", "appended last");
-      check("lab: no other field was added to the outcomes record",
+      check("lab: barClock appears once in the outcomes record",
         (nowLT.match(/barClock/g) || []).length === 1, (nowLT.match(/barClock/g) || []).length, 1);
+      check("lab: the five exit-observation fields are all there, exactly once each",
+        ["exitBid:", "exitAsk:", "exitSpreadPct:", "exitQuoteAgeSec:", "worstCasePnl:"]
+          .every(f => (nowLT.split(f).length - 1) === 1),
+        ["exitBid:", "exitAsk:", "exitSpreadPct:", "exitQuoteAgeSec:", "worstCasePnl:"]
+          .map(f => [f, nowLT.split(f).length - 1]), "one each");
+      check("lab: none of them is read back — the record only writes them",
+        !/if \([^\n]*worstCasePnl|=\s*record\.(exitBid|exitAsk|worstCasePnl)/.test(src.lab),
+        "read somewhere", "write-only");
     }
     check(`${bot}: logTrade() still writes to the same log`,
       /outcomes_(v21|lab)\.jsonl/.test(nowLT), "changed", "same log");

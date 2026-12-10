@@ -237,6 +237,13 @@ console.log(`\n── 3) no bot file changed vs ${BASE_SHA.slice(0, 8)} ──`)
 for (const f of ["scan_lab.js", "scan_v21.js", "scan_wvad.js", "daily_report.js",
                  "strategy_lab.json", "runner.js"]) {
   if (f === "runner.js") continue;  // covered by its own narrowed check above
+  // scan_lab.js is THIS branch's file: it gains the exit-quote
+  // observation fields. Its real protection is not a whole-file pin
+  // against a moving main but the pinned-SHA regions in
+  // test_lab_closed_bar.mjs section 7 and the narrowed getQuoteLegs and
+  // logTrade pins in test_daily_stop / test_signal_shadow /
+  // test_effective_pnl, none of which move when main moves.
+  if (f === "scan_lab.js") continue;
   check(`${f} byte-identical`, lf(fs.readFileSync(f, "utf8")) === showAt(BASE_SHA, f), "changed", "identical");
 }
 
@@ -1149,9 +1156,15 @@ console.log("\n── 16) scope ──");
   // judges a bar closed by the clock. The suites below pinned scan_lab.js
   // or lifted scanEntry and had to be narrowed or given the new
   // collaborator on this same branch, which is test-only work.
-  const allowed = new Set(["scan_lab.js", "test_lab_closed_bar.mjs", "test_shadow_b.mjs"]);
-  const narrowed = new Set(["test_effective_pnl.mjs", "test_entry_fill.mjs",
-    "test_signal_shadow.mjs"]);
+  const allowed = new Set(["scan_lab.js", "test_shadow_b.mjs"]);
+  // Suites extended or narrowed on this branch, all test-only: six carry
+  // logTrade's signature in a regex, four of those execute it and lift
+  // the new helpers, two narrow the getQuoteLegs pin, one narrows
+  // logTrade, and two carry this branch-scope list itself.
+  const narrowed = new Set(["test_exit_quote.mjs", "test_daily_stop.mjs",
+    "test_effective_pnl.mjs", "test_entry_fill.mjs", "test_signal_shadow.mjs",
+    "test_stop_detect.mjs", "test_stop_retry.mjs", "test_shadow_b.mjs",
+    "test_lab_closed_bar.mjs"]);
   const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
   check("no production file but scan_lab.js changed", stray.length === 0, stray, []);
   check("the only other files touched are the narrowed scan_lab.js pins",
