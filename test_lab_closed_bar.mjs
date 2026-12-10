@@ -22,7 +22,15 @@ import { execFileSync } from "node:child_process";
 
 const lf = s => s.replace(/\r\n/g, "\n");
 const SRC = lf(fs.readFileSync("scan_lab.js", "utf8"));
-const BASE_SHA = execFileSync("git", ["rev-parse", "origin/main"], { encoding: "utf8" }).trim();
+// PINNED, not read from origin/main. This suite compares the clock-based
+// filter against the positional drop it replaced, so it needs the file as
+// it was BEFORE the change. Reading origin/main worked only while the
+// change was unmerged; the moment it landed, "the old code" became the
+// new code and every such comparison inverted. aae0b8f2 is the commit
+// this change was made against — the same treatment as the pinned
+// BASE_SHA in test_combo_policy, test_daily_stop, test_effective_pnl,
+// test_entry_fill and test_signal_shadow.
+const BASE_SHA = "aae0b8f23fa743302358a2a0346394686835a38c";
 const BASE = lf(execFileSync("git", ["show", `${BASE_SHA}:scan_lab.js`],
   { encoding: "utf8", maxBuffer: 1 << 28 }));
 const CODE = SRC.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
