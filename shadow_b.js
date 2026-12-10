@@ -388,6 +388,8 @@ function freshState(day) {
     // Measurement only: when the quote probe last ran, so five minutes
     // means five minutes across cycles and across process restarts.
     lastProbeMs: null,
+    // Measurement only: the same, for the bar feed compare's fifteen.
+    lastBarCmpMs: null,
   };
 }
 function loadState() {
@@ -816,6 +818,319 @@ async function runQuoteProbe(state, today, nowNy, nowMs = Date.now()) {
   return rec;
 }
 
+// ─── BAR FEED COMPARE — MEASUREMENT ONLY ─────────────────────────────
+// The quote probe answers "is the PRICE live". This answers the other
+// half: is the BAR the same bar on both feeds? Every level in this repo
+// is built from 5-minute bars fetched with no feed parameter, so if the
+// account resolves "default" to IEX then pdh, pml and or15h are IEX
+// highs — a materially different number from the consolidated one — and
+// nothing currently measures the gap. This does, with numbers.
+//
+// Hard contract, enforced by test_bar_compare.mjs:
+//   • reads only — no order, no Telegram, no alpaca(), no state but its
+//     own timestamp, and no decision, entry, exit or level consults it;
+//   • it does NOT touch FEED, so every other request in this file still
+//     asks for exactly what it asked for before;
+//   • 12 requests per run at most (6 symbols × 2 feeds), and those 12
+//     are ALSO charged to the shared budget, so it cannot crowd out
+//     LAB's real orders on the shared account;
+//   • once per 15 minutes, in the regular session only, and only once
+//     the first half hour is over (10:00 New York), so the opening
+//     range it reports on is already closed;
+//   • never logs a header, a key, or a response body — only counts,
+//     derived statistics, an HTTP status and a short error slug.
+//
+// WINDOW. The brief asks for the CURRENT day's bars, and also (item 4)
+// for the previous day's high and low on each feed. The second cannot
+// come from the first, so one request per feed covers the last
+// BARCMP_LOOKBACK_DAYS days — the same window computeLevels uses — and
+// both feeds are asked for the identical `start`, which is what makes
+// the two responses comparable. The request count is unchanged.
+const BARCMP_VERSION         = 1;
+const BARCMP_MAX_REQUESTS    = 12;               // 6 symbols × 2 feeds
+const BARCMP_MIN_INTERVAL_MS = 15 * 60 * 1000;
+const BARCMP_FEEDS           = [null, "iex"];
+const BARCMP_LOOKBACK_DAYS   = 5;
+// A bar is COMPLETE only once 20 minutes have passed since its own
+// close, which is 25 minutes after its stamp. The feed is measurably
+// released ~15 minutes after the stamp, so this clears the release lag
+// with five minutes to spare: a bar one feed simply has not published
+// yet must never be counted as a bar the two feeds DISAGREE about.
+const BARCMP_COMPLETE_AFTER_CLOSE_MS = 20 * 60 * 1000;
+const NY_BARCMP_START        = 10 * 60;          // 10:00 New York
+let barCmpRequests = 0;
+
+// Both ceilings in one place, the shared budget consulted FIRST, exactly
+// as the quote probe does it.
+function barCmpBudgetLeft() {
+  if (barCmpRequests >= BARCMP_MAX_REQUESTS) return false;
+  return budgetLeft();
+}
+
+// One bars request. Deliberately NOT paged: paging would make the
+// ceiling a guess instead of a number, and five days of 5-minute bars is
+// an order of magnitude inside the 10000 limit. `truncated` reports a
+// next_page_token rather than hiding it, so a silently cut window would
+// show up in the record instead of looking like missing bars.
+// Returns a flat result and NEVER throws. The error slug comes from the
+// probe's own slugger, which cannot emit a key or a body.
+async function barCmpGetBars(symbol, startISO, feed, nowMs = Date.now()) {
+  if (!barCmpBudgetLeft()) {
+    return { status: null, bars: null, truncated: null, error: "cmp_budget" };
+  }
+  barCmpRequests++;
+  budget.requests++;          // charged to the SHARED budget as well
+  let status = null;
+  try {
+    const q = [
+      `timeframe=5Min`, `start=${encodeURIComponent(startISO)}`,
+      `adjustment=raw`, `limit=10000`,
+    ];
+    if (feed) q.push(`feed=${feed}`);
+    const res = await fetchWithTimeout(
+      `${DATA_BASE}/stocks/${symbol}/bars?${q.join("&")}`, { headers: HEADERS });
+    status = res.status;
+    const text = await res.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    if (status < 200 || status >= 300) {
+      return { status, bars: null, truncated: null,
+               error: probeErrorSlug(body) || "http_error" };
+    }
+    const bars = body && Array.isArray(body.bars) ? body.bars : null;
+    if (!bars) return { status, bars: null, truncated: null, error: "no_bars" };
+    return { status, bars, truncated: !!(body && body.next_page_token), error: null };
+  } catch (e) {
+    const name = e && e.name === "AbortError" ? "timeout" : "fetch_failed";
+    return { status, bars: null, truncated: null, error: name };
+  }
+}
+
+// ── the arithmetic, all of it pure so it can be tested on fixtures ──
+const r4 = x => (Number.isFinite(x) ? +x.toFixed(4) : null);
+const r5 = x => (Number.isFinite(x) ? +x.toFixed(5) : null);
+const r3 = x => (Number.isFinite(x) ? +x.toFixed(3) : null);
+
+function barCmpMedian(xs) {
+  if (!Array.isArray(xs) || !xs.length) return null;
+  const s = [...xs].sort((p, q) => p - q);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+function barCmpStats(abs, pct) {
+  const mean = xs => (xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : null);
+  return {
+    n: abs.length,
+    meanAbs:    r4(mean(abs)),
+    medianAbs:  r4(barCmpMedian(abs)),
+    maxAbs:     abs.length ? r4(Math.max(...abs)) : null,
+    meanAbsPct:   r5(mean(pct)),
+    medianAbsPct: r5(barCmpMedian(pct)),
+    maxAbsPct:    pct.length ? r5(Math.max(...pct)) : null,
+  };
+}
+
+// A bar with an unparsable stamp is dropped, not guessed at: nyParts
+// throws on an Invalid Date, so the stamp is parsed before it is used.
+function barCmpTag(bars) {
+  const out = [];
+  for (const b of (Array.isArray(bars) ? bars : [])) {
+    const ms = Date.parse(b && b.t);
+    if (!Number.isFinite(ms)) continue;
+    const ny = nyParts(new Date(ms));
+    if (!Number.isFinite(ny.min)) continue;
+    out.push({ b, ms, ny });
+  }
+  return out;
+}
+
+const barCmpWindow = (tagged, day, from, to) =>
+  tagged.filter(x => x.ny.date === day && x.ny.min >= from && x.ny.min < to);
+
+// The previous session, by the SAME rule computeLevels uses, so the high
+// and low reported here are the pdh/pdl a level set would have taken
+// from this feed. Each feed is resolved independently: a feed with fewer
+// bars can land on a different date, and that is itself a finding.
+function barCmpPrevRth(tagged, day) {
+  const n = new Map();
+  for (const x of tagged) {
+    if (!(x.ny.date < day)) continue;
+    if (!n.has(x.ny.date)) n.set(x.ny.date, 0);
+    if (x.ny.min >= NY_RTH_OPEN && x.ny.min < NY_RTH_CLOSE) n.set(x.ny.date, n.get(x.ny.date) + 1);
+  }
+  const eligible = [...n.entries()]
+    .filter(([, c]) => c >= PREV_RTH_MIN_BARS).map(([d]) => d).sort();
+  const date = eligible[eligible.length - 1] || null;
+  const bars = date
+    ? tagged.filter(x => x.ny.date === date && x.ny.min >= NY_RTH_OPEN && x.ny.min < NY_RTH_CLOSE)
+    : [];
+  return { date, bars };
+}
+
+// One window's high and low on both feeds, and the signed gap. `differs`
+// is null — not false — when either side has no bars, because "no data"
+// is not "the same data".
+function barCmpRange(aTagged, bTagged, extra = {}) {
+  const A = hiLo(aTagged.map(x => x.b));
+  const B = hiLo(bTagged.map(x => x.b));
+  const gap = (p, q) => (Number.isFinite(p) && Number.isFinite(q) ? r4(p - q) : null);
+  const diffHigh = gap(A.high, B.high);
+  const diffLow  = gap(A.low,  B.low);
+  return {
+    default: { high: A.high, low: A.low, n: A.n,
+               ...(extra.aDate !== undefined ? { date: extra.aDate } : {}) },
+    iex:     { high: B.high, low: B.low, n: B.n,
+               ...(extra.bDate !== undefined ? { date: extra.bDate } : {}) },
+    diffHigh, diffLow,
+    differs: (diffHigh === null || diffLow === null) ? null
+      : (diffHigh !== 0 || diffLow !== 0),
+  };
+}
+
+// Bar-for-bar, matched on the stamp, over the day's COMPLETE bars only.
+// Percentages are taken against the default feed's own value, which is
+// the number every bot in this repo actually decides on.
+// `comparable` is false when either feed sent no usable bars array at
+// all. Without it, a feed that answered 403 would be recorded as a feed
+// that is MISSING every bar the other one has, which reads as a finding
+// about the feed instead of a failed request.
+function barCmpCommon(aTagged, bTagged, day, nowMs, comparable = true) {
+  const complete = x => nowMs - (x.ms + BAR_MS) > BARCMP_COMPLETE_AFTER_CLOSE_MS;
+  const inDay = x => x.ny.date === day
+    && x.ny.min >= NY_PREMARKET_START && x.ny.min < NY_RTH_CLOSE;
+  const pick = tagged => {
+    const m = new Map();
+    for (const x of tagged) if (inDay(x) && complete(x)) m.set(x.b.t, x.b);
+    return m;
+  };
+  const aMap = pick(aTagged), bMap = pick(bTagged);
+
+  const S = { h: [[], []], l: [[], []], c: [[], []] };
+  const volRatios = [];
+  let missing = 0;
+  for (const [t, a] of aMap) {
+    const b = bMap.get(t);
+    if (!b) { missing++; continue; }
+    for (const k of ["h", "l", "c"]) {
+      if (!Number.isFinite(a[k]) || !Number.isFinite(b[k])) continue;
+      const d = Math.abs(a[k] - b[k]);
+      S[k][0].push(d);
+      if (a[k] !== 0) S[k][1].push((d / Math.abs(a[k])) * 100);
+    }
+    if (Number.isFinite(a.v) && Number.isFinite(b.v) && a.v > 0) volRatios.push(b.v / a.v);
+  }
+  return {
+    rule: "closed_over_20min",
+    completeAfterCloseSec: BARCMP_COMPLETE_AFTER_CLOSE_MS / 1000,
+    comparable,
+    nDefault: aMap.size, nIex: bMap.size,
+    n: comparable ? aMap.size - missing : 0,
+    // Null, not a count, when one side never answered.
+    missingInIex: comparable ? missing : null,
+    h: barCmpStats(...S.h), l: barCmpStats(...S.l), c: barCmpStats(...S.c),
+    volRatioMedian: r3(barCmpMedian(volRatios)), volRatioN: volRatios.length,
+  };
+}
+
+// What a feed's response says on its own: how many bars it returned, how
+// many fall in each of the two windows the brief names, and how old its
+// newest bar is measured from that bar's CLOSE. That last number is the
+// one that says whether a feed publishes a bar when the bar ends.
+function barCmpSide(res, day, nowMs) {
+  const status = res && res.status !== undefined ? res.status : null;
+  if (!res || !Array.isArray(res.bars)) {
+    return {
+      status, error: (res && res.error) || "no_response",
+      bars: null, truncated: null,
+      windows: { premarket: null, rth: null }, latest: null,
+    };
+  }
+  const tagged = barCmpTag(res.bars);
+  const last = tagged.length
+    ? tagged.reduce((acc, x) => (x.ms > acc.ms ? x : acc), tagged[0]) : null;
+  return {
+    status, error: res.error || null,
+    bars: res.bars.length, truncated: !!res.truncated,
+    windows: {
+      premarket: barCmpWindow(tagged, day, NY_PREMARKET_START, NY_RTH_OPEN).length,
+      rth:       barCmpWindow(tagged, day, NY_RTH_OPEN, NY_RTH_CLOSE).length,
+    },
+    latest: last
+      ? { t: last.b.t, ageSecFromClose: Math.round((nowMs - (last.ms + BAR_MS)) / 1000) }
+      : null,
+  };
+}
+
+// Everything the record says about one symbol, from the two responses.
+// Pure: no clock, no network, no state — so every number below is tested
+// on fixtures rather than asserted by eye.
+function compareBars(symbol, day, aRes, bRes, nowMs = Date.now()) {
+  const aT = barCmpTag(aRes && aRes.bars);
+  const bT = barCmpTag(bRes && bRes.bars);
+  const aPrev = barCmpPrevRth(aT, day), bPrev = barCmpPrevRth(bT, day);
+  const win = (t, from, to) => barCmpWindow(t, day, from, to);
+  // Both sides must actually have answered with a bars array before any
+  // difference between them means anything.
+  const comparable = !!(aRes && Array.isArray(aRes.bars)
+                     && bRes && Array.isArray(bRes.bars));
+  return {
+    symbol, barCmpVersion: BARCMP_VERSION,
+    feeds: {
+      default: barCmpSide(aRes, day, nowMs),
+      iex:     barCmpSide(bRes, day, nowMs),
+    },
+    common: barCmpCommon(aT, bT, day, nowMs, comparable),
+    ranges: {
+      or15:      barCmpRange(win(aT, NY_RTH_OPEN, NY_OR15_END),
+                             win(bT, NY_RTH_OPEN, NY_OR15_END)),
+      premarket: barCmpRange(win(aT, NY_PREMARKET_START, NY_RTH_OPEN),
+                             win(bT, NY_PREMARKET_START, NY_RTH_OPEN)),
+      prevDay:   barCmpRange(aPrev.bars, bPrev.bars,
+                             { aDate: aPrev.date, bDate: bPrev.date }),
+    },
+    comparedAt: new Date(nowMs).toISOString(),
+  };
+}
+
+// The run: two requests per symbol, one bar_compare record per symbol.
+// Returns the records, or null when it did not run; no caller branches on
+// either. Every gate lives here, so there is exactly one place that
+// decides whether a compare happens.
+async function runBarCompare(state, today, nowNy, nowMs = Date.now()) {
+  // The regular session only, and only after the first half hour has
+  // closed: before 10:00 New York the opening range is still forming and
+  // a feed that simply has not published yet would read as a disagreement.
+  if (!(nowNy.min >= NY_BARCMP_START && nowNy.min < NY_RTH_CLOSE)) return null;
+  // At most once every fifteen minutes, across cycles and across process
+  // restarts, because the stamp lives in state.
+  const last = Number(state.lastBarCmpMs);
+  if (Number.isFinite(last) && nowMs - last < BARCMP_MIN_INTERVAL_MS) return null;
+  if (!barCmpBudgetLeft()) return null;
+
+  state.lastBarCmpMs = nowMs;     // claimed BEFORE the requests, so a run
+                                  // that dies mid-compare cannot restart
+                                  // it on the next cycle
+  const startISO = new Date(nowMs - BARCMP_LOOKBACK_DAYS * 86400000).toISOString();
+  const out = [];
+  for (const sym of SYMBOLS) {
+    const res = {};
+    // The SAME start for both feeds. Anything else would compare two
+    // different windows and call the difference a feed difference.
+    for (const feed of BARCMP_FEEDS) {
+      res[feed || "default"] = await barCmpGetBars(sym, startISO, feed, nowMs);
+    }
+    const rec = {
+      day: today, seq: `barcmp_${nowNy.min}`, nyMin: nowNy.min, start: startISO,
+      ...compareBars(sym, today, res.default, res.iex, nowMs),
+      barCmpRequests, requestCount: budget.requests,
+    };
+    logRecord(state, "bar_compare", rec);
+    out.push(rec);
+  }
+  return out;
+}
+
 // ─── PER-SYMBOL WORK ─────────────────────────────────────────────────
 async function processSymbol(state, symbol, today, gates) {
   const L = state.levels[symbol];
@@ -1197,6 +1512,13 @@ async function closeShadow(state, symbol, pos, ex, legsIn, bar, today) {
     // gates (market hours, five minutes, both ceilings) live inside it.
     try { await runQuoteProbe(state, today, nowNy); }
     catch (e) { warn(`quote probe failed (non-fatal): ${e.message}`); }
+
+    // The bar feed compare, after the probe and so last of all, for the
+    // same reason: its twelve requests can only come out of what the
+    // shadow itself had left. Its own gates (10:00 New York, the regular
+    // session, fifteen minutes, both ceilings) live inside it.
+    try { await runBarCompare(state, today, nowNy); }
+    catch (e) { warn(`bar compare failed (non-fatal): ${e.message}`); }
 
     if (budget.exhausted) warn(`budget exhausted (${budget.exhausted}) after ${budget.requests} requests`);
     saveState(state);

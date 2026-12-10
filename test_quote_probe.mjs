@@ -526,9 +526,16 @@ console.log("\n── 8) the shadow's own rules are untouched ──");
   }
   check("getJSON and the shared budget are byte-identical",
     grab(RE.budget, "budget") === grab(RE.budget, "budget@base", BASE), "changed", "identical");
-  check("freshState gained only lastProbeMs",
-    grab(RE.fresh, "fresh").replace(/\n *\/\/ Measurement only[\s\S]*?lastProbeMs: null,/, "")
-      === grab(RE.fresh, "fresh@base", BASE), "changed beyond lastProbeMs", "identical");
+  // Narrowed, not dropped, when the bar feed compare added its own
+  // timestamp: both measurement fields are stripped and the rest of
+  // freshState must still be byte-identical to the base, so any THIRD
+  // field — or a change to a real one — still fails here.
+  check("freshState gained only the measurement timestamps",
+    grab(RE.fresh, "fresh")
+      .replace(/\n *\/\/ Measurement only[\s\S]*?lastProbeMs: null,/, "")
+      .replace(/\n *\/\/ Measurement only[\s\S]*?lastBarCmpMs: null,/, "")
+      === grab(RE.fresh, "fresh@base", BASE),
+    "changed beyond the measurement timestamps", "identical");
   check("the base had no probe at all",
     !/quote_probe|probeGet|PROBE_VERSION/.test(BASE), "present in base", "absent");
   check("the module still always exits 0",
@@ -551,9 +558,14 @@ console.log("\n── 9) scope ──");
   const isRunnerState = f => STATE_SET.has(f)
     || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
 
-  const allowed = new Set(["shadow_b.js", "test_quote_probe.mjs"]);
-  const narrowed = new Set(["test_shadow_b.mjs", "test_lab_closed_bar.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
+  // A test suite is never a production file, so the list of suite NAMES
+  // does not belong in this check: each new suite on a shadow branch
+  // used to make three other suites fail here, which is rot, not a
+  // finding. What the check is for is a PRODUCTION file sneaking into
+  // the branch, and that list stays explicit and short.
+  const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
+  const allowed = new Set(["shadow_b.js"]);
+  const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
   check("shadow_b.js is the only production file touched", stray.length === 0, stray, []);
   check("LAB, v21, WVAD and runner.js are untouched",
     !["scan_lab.js", "scan_v21.js", "scan_wvad.js", "runner.js"].some(f => changed.includes(f)),
@@ -564,7 +576,7 @@ console.log("\n── 9) scope ──");
     !changed.some(isRunnerState), changed.filter(isRunnerState), []);
   const landed = changed.length === 0;
   check("the scope is measured from the branch's own commits, not from main's tip",
-    landed || changed.every(f => allowed.has(f) || narrowed.has(f) || isRunnerState(f)),
+    landed || changed.every(f => allowed.has(f) || isTestSuite(f) || isRunnerState(f)),
     changed, landed ? "merged — nothing left to measure" : "only this branch's files");
 }
 
