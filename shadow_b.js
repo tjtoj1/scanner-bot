@@ -195,6 +195,115 @@ async function getJSON(url) {
   } catch { return null; }
 }
 
+// ─── QUOTE PROBE — MEASUREMENT ONLY ──────────────────────────────────
+// Answers one question with numbers instead of inference: are the stock
+// and option quotes LIVE or delayed, and does this account's plan admit
+// iex / sip / indicative / opra at all?
+//
+// It exists because the bars are measurably released 15 minutes after
+// their stamp, every quote reader in the repo throws the quote's own `t`
+// away, and so the staleness of every PRICE a bot decides on is
+// currently unknown. The probe reads the one field that settles it.
+//
+// Hard contract, enforced by test_quote_probe.mjs:
+//   • reads only — no order, no Telegram, no alpaca(), no state but its
+//     own timestamp, and no decision, entry or exit consults it;
+//   • SPY only, six requests per run at most, and those six are ALSO
+//     charged to the shared budget, so it cannot crowd out LAB's real
+//     orders on the shared account;
+//   • once per 5 minutes, during market hours only;
+//   • never logs a header, a key, or a response body — only an HTTP
+//     status, the quote's own t/ap/bp, the derived age, and a short
+//     error slug.
+const PROBE_VERSION          = 1;
+const PROBE_MAX_REQUESTS     = 6;                 // its own ceiling
+const PROBE_MIN_INTERVAL_MS  = 5 * 60 * 1000;
+const PROBE_SYMBOL           = "SPY";
+const PROBE_STOCK_FEEDS      = [null, "iex", "sip"];
+const PROBE_OPTION_FEEDS     = [null, "indicative", "opra"];
+const PROBE_ERROR_MAX        = 60;
+let probeRequests = 0;
+
+// Both ceilings, in one place. The shared budget is consulted FIRST so a
+// run that is already near LAB's limit never starts a probe request.
+function probeBudgetLeft() {
+  if (probeRequests >= PROBE_MAX_REQUESTS) return false;
+  return budgetLeft();
+}
+
+// A short, safe name for whatever went wrong — never the body itself.
+// Only the `message`/`error` string of a parsed JSON error is considered,
+// lowercased, non-alphanumerics collapsed, and capped. A long unbroken
+// alphanumeric run is dropped rather than recorded: that shape is what a
+// key or token looks like, and no error name needs it.
+function probeErrorSlug(body) {
+  const raw = body && typeof body === "object"
+    ? (typeof body.message === "string" ? body.message
+      : typeof body.error === "string" ? body.error : null)
+    : null;
+  if (!raw) return null;
+  const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "").slice(0, PROBE_ERROR_MAX);
+  if (!slug) return null;
+  if (/[a-z0-9]{20,}/.test(slug)) return "redacted_long_token";
+  return slug;
+}
+
+// One probe GET. Returns a flat, loggable result and NEVER throws.
+// `pick` pulls the quote object out of the parsed body, because the stock
+// and option endpoints nest it differently.
+async function probeGet(url, pick, nowMs = Date.now()) {
+  if (!probeBudgetLeft()) {
+    return { status: null, t: null, ap: null, bp: null, ageSec: null, error: "probe_budget" };
+  }
+  probeRequests++;
+  budget.requests++;          // charged to the SHARED budget as well
+  let status = null;
+  try {
+    const res = await fetchWithTimeout(url, { headers: HEADERS });
+    status = res.status;
+    const text = await res.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    if (status < 200 || status >= 300) {
+      return { status, t: null, ap: null, bp: null, ageSec: null,
+               error: probeErrorSlug(body) || "http_error" };
+    }
+    const q = pick(body);
+    if (!q) return { status, t: null, ap: null, bp: null, ageSec: null, error: "no_quote" };
+    const t = typeof q.t === "string" ? q.t : null;
+    const ms = Date.parse(t || "");
+    return {
+      status,
+      t,
+      ap: Number.isFinite(q.ap) ? q.ap : null,
+      bp: Number.isFinite(q.bp) ? q.bp : null,
+      // The whole point of the probe. Null when the feed sent no usable
+      // stamp, so "unknown" can never read as "fresh".
+      ageSec: Number.isFinite(ms) ? Math.round((nowMs - ms) / 1000) : null,
+      error: t === null ? "no_timestamp" : null,
+    };
+  } catch (e) {
+    // AbortError is the 6s cap in fetchWithTimeout firing.
+    const name = e && e.name === "AbortError" ? "timeout" : "fetch_failed";
+    return { status, t: null, ap: null, bp: null, ageSec: null, error: name };
+  }
+}
+
+// An at-the-money SPY contract expiring TODAY, built arithmetically so it
+// costs no request. SPY lists an expiry every trading day and the probe
+// only runs during market hours, so today is an available expiry; when it
+// is not, the quote comes back `no_quote`, which the record shows rather
+// than hides. Resolving the true nearest expiry would need a seventh
+// request and the ceiling is six.
+function probeOccSymbol(symbol, spot, nyDate) {
+  if (!Number.isFinite(spot) || spot <= 0) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(nyDate))) return null;
+  const yymmdd = nyDate.slice(2).replace(/-/g, "");
+  const strike = Math.round(spot);                       // SPY has $1 strikes ATM
+  return `${symbol}${yymmdd}C${String(strike * 1000).padStart(8, "0")}`;
+}
+
 // ─── TIME ────────────────────────────────────────────────────────────
 const CHI_HM = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hour12: false,
@@ -276,6 +385,9 @@ function freshState(day) {
     day, rev: 0,
     levels: {}, lastLevelAttempt: {}, lastBarSeen: {}, open: {}, pending: {},
     tradesToday: {}, contextLoggedFor: null, seen: [],
+    // Measurement only: when the quote probe last ran, so five minutes
+    // means five minutes across cycles and across process restarts.
+    lastProbeMs: null,
   };
 }
 function loadState() {
@@ -646,6 +758,62 @@ async function logMarketContext(state, today) {
     }) + "\n");
     state.contextLoggedFor = today;
   } catch (e) { warn(`market context append failed: ${e.message}`); }
+}
+
+// ─── THE PROBE RUN ───────────────────────────────────────────────────
+// Three stock quotes (default feed, iex, sip) then three option quotes
+// (default, indicative, opra) for one at-the-money SPY contract, and ONE
+// quote_probe record carrying all six. Returns the record, or null when
+// it did not run; no caller branches on either.
+//
+// The gates are checked here and not by the caller, so there is exactly
+// one place that decides whether a probe happens.
+async function runQuoteProbe(state, today, nowNy, nowMs = Date.now()) {
+  // Market hours only: the regular New York session. A quote's age
+  // outside it measures the length of the break, not the feed.
+  if (!(nowNy.min >= NY_RTH_OPEN && nowNy.min < NY_RTH_CLOSE)) return null;
+  // At most once every five minutes, across cycles and across process
+  // restarts, because the stamp lives in state.
+  const last = Number(state.lastProbeMs);
+  if (Number.isFinite(last) && nowMs - last < PROBE_MIN_INTERVAL_MS) return null;
+  if (!probeBudgetLeft()) return null;
+
+  state.lastProbeMs = nowMs;      // claimed BEFORE the requests, so a run
+                                  // that dies mid-probe cannot re-probe
+                                  // immediately on the next cycle
+  const stock = {};
+  for (const feed of PROBE_STOCK_FEEDS) {
+    const url = `${DATA_BASE}/stocks/${PROBE_SYMBOL}/quotes/latest`
+      + (feed ? `?feed=${feed}` : "");
+    stock[feed || "default"] = await probeGet(url, b => b?.quote, nowMs);
+  }
+
+  // The spot the contract is chosen from: the default-feed quote's mid if
+  // it answered, else whichever feed did. No extra request for it.
+  const mid = r => (r && Number.isFinite(r.ap) && Number.isFinite(r.bp))
+    ? (r.ap + r.bp) / 2 : null;
+  const spot = mid(stock.default) ?? mid(stock.iex) ?? mid(stock.sip) ?? null;
+  const occ = probeOccSymbol(PROBE_SYMBOL, spot, nowNy.date);
+
+  const option = {};
+  for (const feed of PROBE_OPTION_FEEDS) {
+    const key = feed || "default";
+    if (!occ) { option[key] = { status: null, t: null, ap: null, bp: null, ageSec: null, error: "no_contract" }; continue; }
+    const url = `https://data.alpaca.markets/v1beta1/options/quotes/latest?symbols=${occ}`
+      + (feed ? `&feed=${feed}` : "");
+    option[key] = await probeGet(url, b => b?.quotes?.[occ], nowMs);
+  }
+
+  const rec = {
+    day: today, seq: `probe_${nowNy.min}`, probeVersion: PROBE_VERSION,
+    symbol: PROBE_SYMBOL, nyMin: nowNy.min, spot,
+    optionSymbol: occ, expirySource: "today_constructed",
+    stock, option,
+    probeRequests, requestCount: budget.requests,
+    probedAt: new Date(nowMs).toISOString(),
+  };
+  logRecord(state, "quote_probe", rec);
+  return rec;
 }
 
 // ─── PER-SYMBOL WORK ─────────────────────────────────────────────────
@@ -1022,6 +1190,13 @@ async function closeShadow(state, symbol, pos, ex, legsIn, bar, today) {
       try { await logMarketContext(state, today); }
       catch (e) { warn(`market context failed (non-fatal): ${e.message}`); }
     }
+
+    // The quote probe, LAST: every decision above has already been made
+    // and every order-shaped path is behind us, so its six requests can
+    // only ever come out of what the shadow itself had left. Its own
+    // gates (market hours, five minutes, both ceilings) live inside it.
+    try { await runQuoteProbe(state, today, nowNy); }
+    catch (e) { warn(`quote probe failed (non-fatal): ${e.message}`); }
 
     if (budget.exhausted) warn(`budget exhausted (${budget.exhausted}) after ${budget.requests} requests`);
     saveState(state);
