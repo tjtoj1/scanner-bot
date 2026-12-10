@@ -526,9 +526,16 @@ console.log("\n── 8) the shadow's own rules are untouched ──");
   }
   check("getJSON and the shared budget are byte-identical",
     grab(RE.budget, "budget") === grab(RE.budget, "budget@base", BASE), "changed", "identical");
-  check("freshState gained only lastProbeMs",
-    grab(RE.fresh, "fresh").replace(/\n *\/\/ Measurement only[\s\S]*?lastProbeMs: null,/, "")
-      === grab(RE.fresh, "fresh@base", BASE), "changed beyond lastProbeMs", "identical");
+  // Narrowed, not dropped, when the bar feed compare added its own
+  // timestamp: both measurement fields are stripped and the rest of
+  // freshState must still be byte-identical to the base, so any THIRD
+  // field — or a change to a real one — still fails here.
+  check("freshState gained only the measurement timestamps",
+    grab(RE.fresh, "fresh")
+      .replace(/\n *\/\/ Measurement only[\s\S]*?lastProbeMs: null,/, "")
+      .replace(/\n *\/\/ Measurement only[\s\S]*?lastBarCmpMs: null,/, "")
+      === grab(RE.fresh, "fresh@base", BASE),
+    "changed beyond the measurement timestamps", "identical");
   check("the base had no probe at all",
     !/quote_probe|probeGet|PROBE_VERSION/.test(BASE), "present in base", "absent");
   check("the module still always exits 0",
