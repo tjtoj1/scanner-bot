@@ -653,17 +653,17 @@ console.log("\n── 7) no threshold and no other rule moved ──");
 console.log("\n── 8) scope ──");
 {
   const changed = branchOwnFiles();
-  const allowed = new Set(["scan_lab.js", "test_lab_closed_bar.mjs"]);
-  // Suites that pinned scan_lab.js or lift scanEntry, narrowed or given
-  // the new collaborator on this branch. Test-only.
-  const narrowed = new Set(["test_shadow_b.mjs", "test_effective_pnl.mjs",
-    "test_entry_fill.mjs", "test_signal_shadow.mjs"]);
+  const allowed = new Set(["shadow_b.js", "test_quote_probe.mjs", "test_lab_closed_bar.mjs"]);
+  // Suites that carry this branch-scope list itself. Test-only: obs/quote-probe
+  // touches shadow_b.js and its new suite, nothing else in production.
+  const narrowed = new Set(["test_shadow_b.mjs", "test_lab_closed_bar.mjs"]);
   const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
-  check("scan_lab.js is the only production file touched", stray.length === 0, stray, []);
-  check("v21, WVAD and shadow_b.js are untouched",
-    !changed.includes("scan_v21.js") && !changed.includes("scan_wvad.js")
-    && !changed.includes("shadow_b.js"),
-    changed.filter(f => /^(scan_v21|scan_wvad|shadow_b)\./.test(f)), []);
+  check("shadow_b.js is the only production file touched", stray.length === 0, stray, []);
+  // obs/quote-probe's production file is shadow_b.js, so what must be
+  // untouched here is the three SCANNERS, LAB included.
+  check("scan_lab.js, v21 and WVAD are untouched",
+    !["scan_lab.js", "scan_v21.js", "scan_wvad.js"].some(f => changed.includes(f)),
+    changed.filter(f => /^scan_/.test(f)), []);
   check("runner.js and the workflows are untouched",
     !changed.includes("runner.js") && !changed.some(f => f.startsWith(".github/")),
     changed.filter(f => f === "runner.js" || f.startsWith(".github/")), []);

@@ -1149,12 +1149,13 @@ console.log("\n── 16) scope ──");
   // judges a bar closed by the clock. The suites below pinned scan_lab.js
   // or lifted scanEntry and had to be narrowed or given the new
   // collaborator on this same branch, which is test-only work.
-  const allowed = new Set(["scan_lab.js", "test_lab_closed_bar.mjs", "test_shadow_b.mjs"]);
-  const narrowed = new Set(["test_effective_pnl.mjs", "test_entry_fill.mjs",
-    "test_signal_shadow.mjs"]);
+  const allowed = new Set(["shadow_b.js", "test_quote_probe.mjs", "test_shadow_b.mjs"]);
+  // Suites that carry this branch-scope list itself. Test-only: obs/quote-probe
+  // touches shadow_b.js and its new suite, nothing else in production.
+  const narrowed = new Set(["test_shadow_b.mjs", "test_lab_closed_bar.mjs"]);
   const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
-  check("no production file but scan_lab.js changed", stray.length === 0, stray, []);
-  check("the only other files touched are the narrowed scan_lab.js pins",
+  check("no production file but shadow_b.js changed", stray.length === 0, stray, []);
+  check("the only other files touched are the narrowed branch-scope lists",
     changed.filter(f => !allowed.has(f) && !isRunnerState(f)).every(f => narrowed.has(f)),
     changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f)), []);
   check("the branch's own commits touched no state or outcomes file",
