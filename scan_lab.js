@@ -521,13 +521,59 @@ async function postEntryStop(body) {
   return second;
 }
 
+// ─── WHICH BARS ARE CLOSED ───────────────────────────────────────
+// A bar stamped T covers [T, T + timeframe), so it is closed once
+// now >= T + timeframe. This is the ONE place that decides it, and every
+// consumer of bars below goes through it, so the EMAs, the average
+// volume, the breakout window and the signal bar itself can never be
+// drawn from different sets.
+//
+// It replaces `bars.slice(0, -1)`, which assumed the response always ends
+// with a partial bar for the interval in progress. It does not: the feed
+// releases each bar 15 minutes after its stamp, which for a 15-minute bar
+// is the moment it closes, so the last bar in the response is already
+// closed. Dropping it discarded the newest closed bar and decided on one
+// 15-30 minutes old — measured over 558 signals in signals_lab.jsonl, the
+// gap from the used bar's close to loggedAt never once fell below 15.01
+// minutes (median 15.86, p90 22.14). Same rule as shadow_b.js's
+// fresh-bar filter (`nowMs >= t + BAR_MS`).
+const BAR_TF_MIN = 15;
+const BAR_MS     = BAR_TF_MIN * 60 * 1000;
+
+// Minutes per Alpaca timeframe string, so a caller that asks for another
+// timeframe is measured against its own bar length and not silently
+// against 15 minutes.
+function barDurationMs(tf = "15Min") {
+  const m = /^(\d+)(Min|Hour|Day)$/.exec(String(tf));
+  if (!m) return BAR_MS;
+  const n = +m[1];
+  if (m[2] === "Min")  return n * 60 * 1000;
+  if (m[2] === "Hour") return n * 60 * 60 * 1000;
+  return n * 24 * 60 * 60 * 1000;
+}
+
+// Closed bars only, oldest-first order preserved. Pure and idempotent: on
+// an already-filtered array it is a no-op, because a later `now` can only
+// admit more bars and there are none left to admit. That is what makes it
+// safe to apply both at the fetch and inside each consumer.
+function closedBarsOnly(bars, nowMs = Date.now(), tf = "15Min") {
+  if (!Array.isArray(bars)) return [];
+  const dur = barDurationMs(tf);
+  return bars.filter(b => {
+    const t = Date.parse(b && b.t);
+    return Number.isFinite(t) && nowMs >= t + dur;
+  });
+}
+
 async function getBars(symbol, tf = "15Min", daysBack = 5) {
   try {
     const start = new Date(Date.now() - daysBack * 24 * 60 * 60 * 1000).toISOString();
     const url = `${DATA_BASE}/stocks/${symbol}/bars?timeframe=${tf}&start=${start}&limit=300&adjustment=raw`;
     const res = await fetchWithTimeout(url, { headers: HEADERS });
     const text = await res.text();
-    try { return JSON.parse(text).bars || []; }
+    // Filtered here, once per fetch, so every consumer in this cycle sees
+    // the same set even if the clock crosses a bar boundary between them.
+    try { return closedBarsOnly(JSON.parse(text).bars || [], Date.now(), tf); }
     catch { console.error(`${symbol} getBars parse error:`, text.slice(0, 100)); return []; }
   } catch (e) { console.error(`${symbol} getBars error:`, e.message); return []; }
 }
@@ -791,6 +837,10 @@ function logSignal(state, snap, decision, reason) {
     fs.appendFileSync(SIGNALS_FILE, JSON.stringify({
       type: "signal", ...snap, decision, reason: reason ?? null,
       loggedAt: new Date().toISOString(),
+      // Marks a record decided on a clock-closed bar. Absent on every
+      // record written before this change, so the evaluation can split
+      // the two eras; readers must treat absent as false, not as true.
+      barClock: true,
     }) + "\n");
     return true;
   } catch (e) {
@@ -798,6 +848,84 @@ function logSignal(state, snap, decision, reason) {
     // line, never a trading cycle.
     try { console.error(`logSignal failed (non-fatal): ${e.message}`); } catch {}
     return false;
+  }
+}
+
+// ─── BAR REVISION WATCH — OBSERVATION ONLY ───────────────────────
+// A feed can restate a bar after first publishing it: a late print moves
+// the volume, or the high/low widens. Nothing here reads into a decision
+// — no gate, no threshold, no size consults it. It only records that it
+// happened, so the evaluation can tell a bad signal apart from a signal
+// made on numbers that were corrected afterwards.
+//
+// The snapshot lives in a process-memory Map, and is ALSO carried across
+// cycles under state._barSeen. It has to be: runner.js spawns a fresh
+// `node scan_lab.js` every 60 seconds, and within one run a symbol's bars
+// are fetched at most once (monitorPosition and scanEntry are mutually
+// exclusive per symbol), so the Map alone would never see the same stamp
+// twice and could never fire at all.
+const BAR_SEEN = new Map();   // symbol -> { t, h, l, c, v, firstSeenMs, revised }
+
+function barSeenLoad(state) {
+  BAR_SEEN.clear();
+  const today = getToday();
+  const box = state._barSeen;
+  if (!box || box.day !== today || !box.bars || typeof box.bars !== "object") {
+    state._barSeen = { day: today, bars: {} };
+    return;
+  }
+  for (const [sym, rec] of Object.entries(box.bars)) {
+    if (rec && typeof rec === "object" && typeof rec.t === "string") BAR_SEEN.set(sym, rec);
+  }
+}
+
+function barSeenFlush(state) {
+  const today = getToday();
+  if (!state._barSeen || state._barSeen.day !== today) state._barSeen = { day: today, bars: {} };
+  state._barSeen.bars = Object.fromEntries(BAR_SEEN);
+}
+
+// Called once per decision, with the bar that decision was made on.
+// Writes ONE bar_revised record per (symbol, stamp) if any of v/h/l/c
+// moved since that stamp was first used. Returns the record or null, for
+// the tests; no caller branches on it. Never throws.
+const BAR_REVISION_FIELDS = ["v", "h", "l", "c"];
+function noteDecisionBar(state, symbol, bar, nowMs = Date.now()) {
+  try {
+    if (!bar || typeof bar.t !== "string") return null;
+    const prev = BAR_SEEN.get(symbol);
+    if (!prev || prev.t !== bar.t) {
+      // First sight of this stamp: remember it and stop.
+      BAR_SEEN.set(symbol, {
+        t: bar.t, h: bar.h, l: bar.l, c: bar.c, v: bar.v,
+        firstSeenMs: nowMs, revised: false,
+      });
+      barSeenFlush(state);
+      return null;
+    }
+    const moved = BAR_REVISION_FIELDS.filter(k => prev[k] !== bar[k]);
+    // Already reported once for this stamp, or nothing moved.
+    if (prev.revised || !moved.length) { barSeenFlush(state); return null; }
+    prev.revised = true;                  // the no-repeat latch
+    BAR_SEEN.set(symbol, prev);           // first-seen values are kept as `was`
+    barSeenFlush(state);
+    const rec = {
+      type: "bar_revised", day: getToday(), symbol, barTime: bar.t,
+      fields: moved,
+      was: { h: prev.h, l: prev.l, c: prev.c, v: prev.v },
+      now: { h: bar.h, l: bar.l, c: bar.c, v: bar.v },
+      firstSeenAt: new Date(prev.firstSeenMs).toISOString(),
+      secondsSinceFirstSeen: Math.round((nowMs - prev.firstSeenMs) / 1000),
+      loggedAt: new Date().toISOString(),
+      barClock: true,
+    };
+    fs.appendFileSync(SIGNALS_FILE, JSON.stringify(rec) + "\n");
+    return rec;
+  } catch (e) {
+    // Deliberately swallowed, like logSignal: a full disk or a bad path
+    // must cost a log line, never a trading cycle.
+    try { console.error(`noteDecisionBar failed (non-fatal): ${e.message}`); } catch {}
+    return null;
   }
 }
 
@@ -873,6 +1001,7 @@ async function runShadowFollowups(state) {
           premiumAtSignal: it.premium, queuedAt: it.queuedAt,
           quote, elapsedSec: Math.round((Date.now() - Date.parse(it.queuedAt)) / 1000),
           loggedAt: new Date().toISOString(),
+          barClock: true,
         }) + "\n");
       } catch (e) {
         try { console.error(`shadow follow-up append failed (non-fatal): ${e.message}`); } catch {}
@@ -900,9 +1029,9 @@ function calcQty(premium, tradeBudget) {
 // point).
 function computeVWAP(bars) {
   const today = getToday();
-  const todayBars = bars.filter(b => new Date(b.t).toISOString().split("T")[0] === today);
+  const todayBars = closedBarsOnly(bars).filter(b => new Date(b.t).toISOString().split("T")[0] === today);
   if (!todayBars.length) return null;
-  const closedTodayBars = todayBars.length > 1 ? todayBars.slice(0, -1) : todayBars;
+  const closedTodayBars = todayBars;
   let cumPV = 0, cumV = 0;
   for (const b of closedTodayBars) {
     cumPV += (b.h + b.l + b.c) / 3 * b.v;
@@ -946,7 +1075,7 @@ function computeSignal(bars, params) {
   const minBars = params.emaSlow + Math.max(params.breakoutLookback, params.volAvgLookback) + 2;
   if (bars.length < minBars) return null;
 
-  const closedBars = bars.slice(0, -1); // drop the currently-forming bar
+  const closedBars = closedBarsOnly(bars); // closed by the clock, not by position
   if (closedBars.length < minBars - 1) return null;
   const lastClosed = closedBars[closedBars.length - 1];
 
@@ -976,7 +1105,7 @@ function computeSignal(bars, params) {
 }
 
 function computeRegime(bars, params) {
-  const closedBars = bars.slice(0, -1);
+  const closedBars = closedBarsOnly(bars);
   const closes = closedBars.map(b => b.c);
   const emaFast = computeEMA(closes, params.emaFast);
   const emaSlow = computeEMA(closes, params.emaSlow);
@@ -1226,6 +1355,11 @@ function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, 
       entryBid: pos.entryBid ?? null,
       entryAsk: pos.entryAsk ?? null,
       entrySpreadPct: pos.entrySpreadPct ?? null,
+      // Appended last, same as every additive field above, so records
+      // written before this change stay a literal prefix of this shape.
+      // true means the entry was decided on a clock-closed bar; the field
+      // is ABSENT on earlier trades and absent must be read as false.
+      barClock: true,
     };
     fs.appendFileSync("outcomes_lab.jsonl", JSON.stringify(record) + "\n");
     console.log(`logged: ${symbol} ${pos.signal} ${pnlPct.toFixed(1)}% (${reason})`);
@@ -1557,8 +1691,18 @@ async function scanEntry(state, strategy, symbol, liveInAlpaca, dayCtx) {
   // computed by the caller. A field still unknown when a gate fires stays
   // null, which is the honest record of what the bot knew at that moment.
   const snapDt = new Date();
+  // Observation only: has this bar been restated since it was first used?
+  // Called before the snapshot so the record's order in the log matches
+  // the order the bot saw things in. Nothing below reads its result.
+  noteDecisionBar(state, symbol, bars.find(b => b.t === sig.barTime), snapDt.getTime());
   const snap = {
     day: getToday(), symbol, signal: sig.signal, barTime: sig.barTime,
+    // Seconds from the signal bar's CLOSE to this decision. With a feed
+    // that releases a bar at its close this is the cycle latency; a large
+    // value means the decision was made on a stale bar.
+    barAgeSec: Number.isFinite(Date.parse(sig.barTime))
+      ? Math.round((snapDt.getTime() - (Date.parse(sig.barTime) + BAR_MS)) / 1000)
+      : null,
     hourCT: +CHI_HM.formatToParts(snapDt).find(p => p.type === "hour").value,
     dow: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][snapDt.getUTCDay()],
     regime: sig.regime,
@@ -1594,7 +1738,7 @@ async function scanEntry(state, strategy, symbol, liveInAlpaca, dayCtx) {
 
   // Entry-snapshot indicators for later analysis only (see
   // computeVWAP/computeRSI above) — reuses bars, no extra fetch.
-  const closedBars = bars.length > 1 ? bars.slice(0, -1) : bars;
+  const closedBars = closedBarsOnly(bars);
   const vwapAtEntry = computeVWAP(bars);
   const rsiAtEntry = computeRSI(closedBars.map(b => b.c));
   snap.vwapAtEntry = vwapAtEntry; snap.rsiAtEntry = rsiAtEntry;
@@ -2987,6 +3131,9 @@ async function runComboLearning(state, strategy) {
   const state = loadState();
   const strategy = loadStrategy();
   const today = getToday();
+
+  // Seed the bar-revision watch from the previous cycle. Observation only.
+  barSeenLoad(state);
 
   if (state._lastDay !== today) {
     state._lastDay = today;

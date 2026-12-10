@@ -237,18 +237,130 @@ console.log(`\n── 3) no bot file changed vs ${BASE_SHA.slice(0, 8)} ──`)
 for (const f of ["scan_lab.js", "scan_v21.js", "scan_wvad.js", "daily_report.js",
                  "strategy_lab.json", "runner.js"]) {
   if (f === "runner.js") continue;  // covered by its own narrowed check above
+  if (f === "scan_lab.js") continue; // covered by its own narrowed check below
   check(`${f} byte-identical`, lf(fs.readFileSync(f, "utf8")) === showAt(BASE_SHA, f), "changed", "identical");
+}
+
+// scan_lab.js left the whole-file byte-identity list because LAB now
+// judges a bar closed by the clock instead of by its position in the
+// response. The pin is NARROWED, not deleted: the approved change is
+// reversed line by line and the WHOLE FILE must then be byte-identical to
+// origin/main. So anything else that moved in scan_lab.js — a threshold,
+// the equity guard, the combo learner, a size, an order path — still
+// fails this check. Each reversal is asserted to have matched, so a
+// replacement that silently stops matching cannot quietly widen the pin.
+{
+  const LAB_CLOSED_BAR_CHANGE = [
+    // the shared helper block, added whole
+    [/\/\/ ─── WHICH BARS ARE CLOSED ─+\n[\s\S]*?\nfunction closedBarsOnly\([\s\S]*?\n\}\n\n/, ""],
+    // the fetch boundary
+    ["    // Filtered here, once per fetch, so every consumer in this cycle sees\n"
+     + "    // the same set even if the clock crosses a bar boundary between them.\n"
+     + "    try { return closedBarsOnly(JSON.parse(text).bars || [], Date.now(), tf); }",
+     "    try { return JSON.parse(text).bars || []; }"],
+    // the three log records
+    ["      // Marks a record decided on a clock-closed bar. Absent on every\n"
+     + "      // record written before this change, so the evaluation can split\n"
+     + "      // the two eras; readers must treat absent as false, not as true.\n"
+     + "      barClock: true,\n", ""],
+    ["          barClock: true,\n", ""],
+    ["      // Appended last, same as every additive field above, so records\n"
+     + "      // written before this change stay a literal prefix of this shape.\n"
+     + "      // true means the entry was decided on a clock-closed bar; the field\n"
+     + "      // is ABSENT on earlier trades and absent must be read as false.\n"
+     + "      barClock: true,\n", ""],
+    // the four consumers
+    ["  const todayBars = closedBarsOnly(bars).filter(b => new Date(b.t).toISOString().split(\"T\")[0] === today);",
+     "  const todayBars = bars.filter(b => new Date(b.t).toISOString().split(\"T\")[0] === today);"],
+    ["  const closedTodayBars = todayBars;",
+     "  const closedTodayBars = todayBars.length > 1 ? todayBars.slice(0, -1) : todayBars;"],
+    ["  const closedBars = closedBarsOnly(bars); // closed by the clock, not by position",
+     "  const closedBars = bars.slice(0, -1); // drop the currently-forming bar"],
+    ["function computeRegime(bars, params) {\n  const closedBars = closedBarsOnly(bars);",
+     "function computeRegime(bars, params) {\n  const closedBars = bars.slice(0, -1);"],
+    ["  const closedBars = closedBarsOnly(bars);\n  const vwapAtEntry = computeVWAP(bars);",
+     "  const closedBars = bars.length > 1 ? bars.slice(0, -1) : bars;\n  const vwapAtEntry = computeVWAP(bars);"],
+    // The bar-revision watch, added whole. Observation only: it writes a
+    // log line and nothing reads it back into a decision.
+    [/\/\/ ─── BAR REVISION WATCH — OBSERVATION ONLY ─+\n[\s\S]*?\nfunction noteDecisionBar\([\s\S]*?\n\}\n\n/, ""],
+    ["  // Observation only: has this bar been restated since it was first used?\n"
+     + "  // Called before the snapshot so the record's order in the log matches\n"
+     + "  // the order the bot saw things in. Nothing below reads its result.\n"
+     + "  noteDecisionBar(state, symbol, bars.find(b => b.t === sig.barTime), snapDt.getTime());\n", ""],
+    ["    // Seconds from the signal bar's CLOSE to this decision. With a feed\n"
+     + "    // that releases a bar at its close this is the cycle latency; a large\n"
+     + "    // value means the decision was made on a stale bar.\n"
+     + "    barAgeSec: Number.isFinite(Date.parse(sig.barTime))\n"
+     + "      ? Math.round((snapDt.getTime() - (Date.parse(sig.barTime) + BAR_MS)) / 1000)\n"
+     + "      : null,\n", ""],
+    ["  // Seed the bar-revision watch from the previous cycle. Observation only.\n"
+     + "  barSeenLoad(state);\n\n", ""],
+  ];
+  let text = LAB, missed = [];
+  for (const [from, to] of LAB_CLOSED_BAR_CHANGE) {
+    const next = text.replace(from, to);
+    if (next === text) missed.push(String(from).slice(0, 60));
+    text = next;
+  }
+  check("every approved closed-bar reversal still matches scan_lab.js",
+    missed.length === 0, missed, []);
+  check("scan_lab.js byte-identical after reversing the closed-bar change",
+    text === showAt(BASE_SHA, "scan_lab.js"), "changed beyond the closed-bar change", "identical");
+  // And the change itself is actually there, so the pin cannot pass on a
+  // file that silently reverted to the positional drop.
+  // Code lines only: the helper's own comment quotes `bars.slice(0, -1)`
+  // when it explains what it replaced, and a raw substring count reads
+  // that prose as a surviving drop.
+  const LAB_CODE = LAB.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+  check("scan_lab.js has no positional drop left but the breakout window",
+    (LAB_CODE.match(/\.slice\(0, -1\)/g) || []).length === 1
+    && /const priorBars = closedBars\.slice\(0, -1\);/.test(LAB_CODE),
+    (LAB_CODE.match(/\.slice\(0, -1\)/g) || []).length, 1);
+  check("scan_lab.js decides closedness by the clock",
+    /nowMs >= t \+ dur/.test(LAB) && /function closedBarsOnly\(/.test(LAB),
+    "absent", "present");
 }
 // Named explicitly because the owner named them.
 for (const [label, re] of [
   ["alpaca()", /async function alpaca\([\s\S]*?\n\}/],
-  ["scanEntry()", /async function scanEntry\([\s\S]*?\n\}\n/],
   ["monitorPosition()", /async function monitorPosition\([\s\S]*?\n\}\n/],
   ["calcQty()", /function calcQty\(premium, tradeBudget\) \{[\s\S]*?\n\}/],
   ["the equity guard merge", /function mergeEquityGuard\(a = \{\}, b = \{\}\) \{[\s\S]*?\n\}/],
 ]) {
   check(`LAB ${label} byte-identical`,
     grab(re, label, LAB) === grab(re, `${label}@base`, showAt(BASE_SHA, "scan_lab.js")), "changed", "identical");
+}
+// scanEntry() left that list because ONE line in it switched to the
+// clock-based filter for the entry-snapshot RSI. NARROWED, not deleted:
+// that line is put back and every other byte of scanEntry must match, so
+// the gates, the sizing, the order path, the stop and the logging in it
+// all stay pinned.
+{
+  const RE_SE = /async function scanEntry\([\s\S]*?\n\}\n/;
+  const now = grab(RE_SE, "scanEntry", LAB);
+  const normalised = now
+    .replace("  const closedBars = closedBarsOnly(bars);\n  const vwapAtEntry = computeVWAP(bars);",
+      "  const closedBars = bars.length > 1 ? bars.slice(0, -1) : bars;\n  const vwapAtEntry = computeVWAP(bars);")
+    // the bar-revision call and the barAgeSec field, both observation only
+    .replace("  // Observation only: has this bar been restated since it was first used?\n"
+      + "  // Called before the snapshot so the record's order in the log matches\n"
+      + "  // the order the bot saw things in. Nothing below reads its result.\n"
+      + "  noteDecisionBar(state, symbol, bars.find(b => b.t === sig.barTime), snapDt.getTime());\n", "")
+    .replace("    // Seconds from the signal bar's CLOSE to this decision. With a feed\n"
+      + "    // that releases a bar at its close this is the cycle latency; a large\n"
+      + "    // value means the decision was made on a stale bar.\n"
+      + "    barAgeSec: Number.isFinite(Date.parse(sig.barTime))\n"
+      + "      ? Math.round((snapDt.getTime() - (Date.parse(sig.barTime) + BAR_MS)) / 1000)\n"
+      + "      : null,\n", "");
+  check("LAB scanEntry() byte-identical after normalising the closed-bar and watch lines",
+    normalised === grab(RE_SE, "scanEntry@base", showAt(BASE_SHA, "scan_lab.js")),
+    "changed beyond the closed-bar and observation lines", "identical");
+  check("LAB scanEntry() takes no branch on the bar-revision watch",
+    /noteDecisionBar\(state, symbol, bars\.find\(b => b\.t === sig\.barTime\), snapDt\.getTime\(\)\);/.test(now)
+    && !/if \([^\n]*noteDecisionBar/.test(now)
+    && !/= *noteDecisionBar/.test(now), "result is consulted", "fire and forget");
+  check("LAB scanEntry() uses the shared filter, and only there",
+    (now.match(/closedBarsOnly\(/g) || []).length === 1, (now.match(/closedBarsOnly\(/g) || []).length, 1);
 }
 
 // ── 4) the option selection matches LAB's, read-only ──────────────────
@@ -1086,22 +1198,47 @@ console.log("\n── 15) running the module (no network, no credentials) ──
 // ── 16) scope ─────────────────────────────────────────────────────────
 console.log("\n── 16) scope ──");
 {
-  const changed = execFileSync("git", ["diff", "--name-only", BASE_SHA], { encoding: "utf8" })
-    .split("\n").filter(Boolean);
-  // runner.js is the one production file this branch touches. The five
-  // test suites below pinned runner.js byte-identical and had to be
-  // narrowed on this same branch, which is a test-only change.
-  const allowed = new Set(["runner.js", "shadow_b.js", "test_shadow_b.mjs"]);
-  const narrowed = new Set(["test_combo_policy.mjs", "test_combo_replay.mjs",
-    "test_effective_pnl.mjs", "test_equity_guard.mjs", "test_report_cumulative.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f));
-  check("no production file but runner.js changed", stray.length === 0, stray, []);
-  check("the only other files touched are the narrowed runner.js pins",
-    changed.filter(f => !allowed.has(f)).every(f => narrowed.has(f)),
-    changed.filter(f => !allowed.has(f) && !narrowed.has(f)), []);
-  check("no state or outcomes file was touched",
-    !changed.some(f => /^(state_|outcomes_|signals_|strategy_|daypeak|report_state)/.test(f)),
-    changed.filter(f => /^(state_|outcomes_)/.test(f)), []);
+  // The files this branch's OWN commits changed, from the point where it
+  // diverged from main. Diffing against origin/main's tip breaks the
+  // moment the runner pushes a state commit: those commits live on main
+  // and not here, so every state file they touch would read as "changed
+  // by us". --no-merges also means merging origin/main into this branch
+  // contributes nothing, so this keeps passing however far main moves.
+  const MERGE_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"],
+    { encoding: "utf8" }).trim();
+  const changed = [...new Set(
+    execFileSync("git", ["log", "--no-merges", "--name-only", "--pretty=format:",
+      `${MERGE_BASE}..HEAD`], { encoding: "utf8", maxBuffer: 1 << 28 })
+      .split("\n").map(s => s.trim()).filter(Boolean))].sort();
+  // runner.js's own STATE_FILES, read out of runner.js so the list cannot
+  // drift, plus a shape rule for a state or log file added later without
+  // this suite being updated.
+  const STATE_SET = new Set(
+    ((RUNNER.match(/const STATE_FILES = \[[\s\S]*?\n\];/) || [""])[0]
+      .match(/"([^"]+)"/g) || []).map(s => s.slice(1, -1)));
+  const isRunnerState = f => STATE_SET.has(f)
+    || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
+
+  // scan_lab.js is the one production file this branch touches: LAB now
+  // judges a bar closed by the clock. The suites below pinned scan_lab.js
+  // or lifted scanEntry and had to be narrowed or given the new
+  // collaborator on this same branch, which is test-only work.
+  const allowed = new Set(["scan_lab.js", "test_lab_closed_bar.mjs", "test_shadow_b.mjs"]);
+  const narrowed = new Set(["test_effective_pnl.mjs", "test_entry_fill.mjs",
+    "test_signal_shadow.mjs"]);
+  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
+  check("no production file but scan_lab.js changed", stray.length === 0, stray, []);
+  check("the only other files touched are the narrowed scan_lab.js pins",
+    changed.filter(f => !allowed.has(f) && !isRunnerState(f)).every(f => narrowed.has(f)),
+    changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f)), []);
+  check("the branch's own commits touched no state or outcomes file",
+    !changed.some(isRunnerState), changed.filter(isRunnerState), []);
+  check("the scope is measured from the branch's own commits, not from main's tip",
+    changed.length > 0 && changed.length <= allowed.size + narrowed.size,
+    changed, "only this branch's files");
+  check("the runner-pushed set was read from runner.js, not hardcoded",
+    STATE_SET.size >= 10 && STATE_SET.has("signals_lab.jsonl") && STATE_SET.has("state_lab.json"),
+    [...STATE_SET], "runner.js's STATE_FILES");
 }
 
 console.log("\n════════════════════════════════════════════════════════════");
