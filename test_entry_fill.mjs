@@ -648,6 +648,14 @@ const ENTRY_FILL = { price: 1.07, confirmed: true, source: "entry_order", filled
 // file. Nothing here touches the network; `alpaca` only ever answers the
 // entry POST. The stub list is explicit so a new dependency in scanEntry
 // makes this throw rather than silently skip.
+// scan_lab.js's clock-based closed-bar filter, LIFTED BY TEXT so the real
+// rule runs in this harness rather than a stand-in. scanEntry calls it for
+// the entry-snapshot RSI. v21 has no such function and does not call it;
+// the extra binding is simply unused there.
+const RE_CLOSED_LAB = /const BAR_TF_MIN = \d+;[\s\S]*?\nfunction closedBarsOnly\([\s\S]*?\n\}/;
+const { closedBarsOnly, BAR_MS } = new Function(
+  `${grab(src.lab, RE_CLOSED_LAB, "closedBarsOnly")}\nreturn { closedBarsOnly, BAR_MS };`)();
+
 function makeScanEntry(bot, { stateFile, entryFill = ENTRY_FILL, onLookup = null }) {
   const loadState = () => { try { return JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch { return {}; } };
   const saveState = s => fs.writeFileSync(stateFile, JSON.stringify(s, null, 2));
@@ -667,6 +675,9 @@ function makeScanEntry(bot, { stateFile, entryFill = ENTRY_FILL, onLookup = null
                             lastVolume: 100, barTime: "2026-10-23T14:00:00Z" }),
     computeHalfTrend: () => ({ atr2: 1.0 }),
     computeRSI: () => 44.1, computeVWAP: () => 731.4,
+    closedBarsOnly, BAR_MS,
+    // Observation only; the real one is exercised in test_lab_closed_bar.mjs.
+    noteDecisionBar: () => null,
     countOpenPositions: () => 0,
     findOption: async () => ({ symbol: "QQQ261023P00730000", strike: 730, premium: 1.00, expiry: "2026-10-23" }),
     getBars: async () => [{ t: "2026-10-23T14:00:00Z", o: 1, h: 2, l: 0.5, c: 1.5, v: 100 }],
