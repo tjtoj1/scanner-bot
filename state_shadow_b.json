@@ -1,6 +1,6 @@
 {
   "day": "2026-12-11",
-  "rev": 1836,
+  "rev": 1837,
   "levels": {
     "SPY": {
       "pdh": 725.58,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-11T19:25:00Z",
-    "QQQ": "2026-12-11T19:25:00Z",
-    "IWM": "2026-12-11T19:25:00Z",
-    "NVDA": "2026-12-11T19:25:00Z",
-    "TSLA": "2026-12-11T19:25:00Z",
-    "AMZN": "2026-12-11T19:25:00Z"
+    "SPY": "2026-12-11T19:30:00Z",
+    "QQQ": "2026-12-11T19:30:00Z",
+    "IWM": "2026-12-11T19:30:00Z",
+    "NVDA": "2026-12-11T19:30:00Z",
+    "TSLA": "2026-12-11T19:30:00Z",
+    "AMZN": "2026-12-11T19:30:00Z"
   },
   "open": {},
   "pending": {
@@ -317,6 +317,14 @@
       "levelKey": "pmh",
       "level": 349.2163,
       "armedAt": "2026-12-11T18:40:00Z",
+      "returned": false
+    },
+    "AMZN": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 252.2,
+      "armedAt": "2026-12-11T19:30:00Z",
       "returned": false
     }
   },
@@ -519,8 +527,10 @@
     "quote_probe|2026-12-11|SPY|-|probe_874",
     "quote_probe|2026-12-11|SPY|-|probe_879",
     "signal|2026-12-11|AMZN|2026-12-11T19:25:00Z|retest_confirmed",
-    "signal|2026-12-11|AMZN|2026-12-11T19:30:00.000Z|entry_window_expired"
+    "signal|2026-12-11|AMZN|2026-12-11T19:30:00.000Z|entry_window_expired",
+    "signal|2026-12-11|AMZN|2026-12-11T19:30:00Z|far",
+    "quote_probe|2026-12-11|SPY|-|probe_885"
   ],
-  "lastProbeMs": 1797017990016,
+  "lastProbeMs": 1797018335705,
   "lastBarCmpMs": 1797017573451
 }
