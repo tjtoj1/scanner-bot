@@ -1,6 +1,6 @@
 {
   "day": "2026-12-11",
-  "rev": 1567,
+  "rev": 1568,
   "levels": {},
   "lastLevelAttempt": {},
   "lastBarSeen": {},
@@ -11,5 +11,6 @@
   "seen": [
     "quote_probe|2026-12-11|SPY|-|probe_571"
   ],
-  "lastProbeMs": 1796999485069
+  "lastProbeMs": 1796999485069,
+  "lastBarCmpMs": null
 }
