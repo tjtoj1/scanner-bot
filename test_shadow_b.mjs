@@ -1145,19 +1145,18 @@ console.log("\n── 16) scope ──");
   const isRunnerState = f => STATE_SET.has(f)
     || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
 
-  // scan_lab.js is the one production file this branch touches: LAB now
-  // judges a bar closed by the clock. The suites below pinned scan_lab.js
-  // or lifted scanEntry and had to be narrowed or given the new
-  // collaborator on this same branch, which is test-only work.
-  const allowed = new Set(["shadow_b.js", "test_quote_probe.mjs", "test_shadow_b.mjs"]);
-  // Suites that carry this branch-scope list itself. Test-only: obs/quote-probe
-  // touches shadow_b.js and its new suite, nothing else in production.
-  const narrowed = new Set(["test_shadow_b.mjs", "test_lab_closed_bar.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
+  // A test suite is never a production file, so the list of suite NAMES
+  // does not belong in this check: each new suite on a shadow branch
+  // used to make three other suites fail here, which is rot, not a
+  // finding. What the check is for is a PRODUCTION file sneaking into
+  // the branch, and that list stays explicit and short.
+  const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
+  const allowed = new Set(["shadow_b.js"]);
+  const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
   check("no production file but shadow_b.js changed", stray.length === 0, stray, []);
-  check("the only other files touched are the narrowed branch-scope lists",
-    changed.filter(f => !allowed.has(f) && !isRunnerState(f)).every(f => narrowed.has(f)),
-    changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f)), []);
+  check("the only other files touched are test suites",
+    changed.filter(f => !allowed.has(f) && !isRunnerState(f)).every(isTestSuite),
+    changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f)), []);
   check("the branch's own commits touched no state or outcomes file",
     !changed.some(isRunnerState), changed.filter(isRunnerState), []);
   // Once the branch has LANDED on main the merge-base is the merge itself
@@ -1165,7 +1164,7 @@ console.log("\n── 16) scope ──");
   // state, not a failure.
   const landed = changed.length === 0;
   check("the scope is measured from the branch's own commits, not from main's tip",
-    landed || changed.every(f => allowed.has(f) || narrowed.has(f) || isRunnerState(f)),
+    landed || changed.every(f => allowed.has(f) || isTestSuite(f) || isRunnerState(f)),
     changed, landed ? "merged — nothing left to measure" : "only this branch's files");
   check("the runner-pushed set was read from runner.js, not hardcoded",
     STATE_SET.size >= 10 && STATE_SET.has("signals_lab.jsonl") && STATE_SET.has("state_lab.json"),

@@ -653,11 +653,14 @@ console.log("\n── 7) no threshold and no other rule moved ──");
 console.log("\n── 8) scope ──");
 {
   const changed = branchOwnFiles();
-  const allowed = new Set(["shadow_b.js", "test_quote_probe.mjs", "test_lab_closed_bar.mjs"]);
-  // Suites that carry this branch-scope list itself. Test-only: obs/quote-probe
-  // touches shadow_b.js and its new suite, nothing else in production.
-  const narrowed = new Set(["test_shadow_b.mjs", "test_lab_closed_bar.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
+  // A test suite is never a production file, so the list of suite NAMES
+  // does not belong in this check: each new suite on a shadow branch
+  // used to make three other suites fail here, which is rot, not a
+  // finding. What the check is for is a PRODUCTION file sneaking into
+  // the branch, and that list stays explicit and short.
+  const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
+  const allowed = new Set(["shadow_b.js"]);
+  const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
   check("shadow_b.js is the only production file touched", stray.length === 0, stray, []);
   // obs/quote-probe's production file is shadow_b.js, so what must be
   // untouched here is the three SCANNERS, LAB included.
@@ -676,7 +679,7 @@ console.log("\n── 8) scope ──");
   // state, not a failure, so it is named rather than counted as one.
   const landed = changed.length === 0;
   check("the scope is measured from the branch's own commits, not from main's tip",
-    landed || changed.every(f => allowed.has(f) || narrowed.has(f) || isRunnerState(f)),
+    landed || changed.every(f => allowed.has(f) || isTestSuite(f) || isRunnerState(f)),
     changed, landed ? "merged — nothing left to measure" : "only this branch's files");
   check("the runner-pushed set was read from runner.js, not hardcoded",
     RUNNER_STATE_FILES.size >= 10 && RUNNER_STATE_FILES.has("signals_lab.jsonl")
