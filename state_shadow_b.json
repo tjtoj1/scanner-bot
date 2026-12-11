@@ -1,6 +1,6 @@
 {
   "day": "2026-12-11",
-  "rev": 1793,
+  "rev": 1794,
   "levels": {
     "SPY": {
       "pdh": 725.58,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-11T18:35:00Z",
-    "QQQ": "2026-12-11T18:35:00Z",
-    "IWM": "2026-12-11T18:35:00Z",
-    "NVDA": "2026-12-11T18:35:00Z",
-    "TSLA": "2026-12-11T18:35:00Z",
-    "AMZN": "2026-12-11T18:35:00Z"
+    "SPY": "2026-12-11T18:40:00Z",
+    "QQQ": "2026-12-11T18:40:00Z",
+    "IWM": "2026-12-11T18:40:00Z",
+    "NVDA": "2026-12-11T18:40:00Z",
+    "TSLA": "2026-12-11T18:40:00Z",
+    "AMZN": "2026-12-11T18:40:00Z"
   },
   "open": {},
   "pending": {
@@ -317,6 +317,14 @@
       "levelKey": "pmh",
       "level": 637.39,
       "armedAt": "2026-12-11T15:50:00Z",
+      "returned": false
+    },
+    "TSLA": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 349.2163,
+      "armedAt": "2026-12-11T18:40:00Z",
       "returned": false
     }
   },
@@ -490,7 +498,8 @@
     "bar_compare|2026-12-11|NVDA|-|barcmp_827",
     "bar_compare|2026-12-11|TSLA|-|barcmp_827",
     "bar_compare|2026-12-11|AMZN|-|barcmp_827",
-    "quote_probe|2026-12-11|SPY|-|probe_833"
+    "quote_probe|2026-12-11|SPY|-|probe_833",
+    "signal|2026-12-11|TSLA|2026-12-11T18:40:00Z|far"
   ],
   "lastProbeMs": 1797015213887,
   "lastBarCmpMs": 1797014865545
