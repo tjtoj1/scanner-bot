@@ -47,7 +47,12 @@ import fs from "fs";
 const ENABLED = process.env.SHADOW_B_ENABLED === "true";
 
 // ─── SPEC CONSTANTS (frozen — do not tune) ───────────────────────────
-const SPEC_VERSION   = "2026-11-30";
+// Bumped from "2026-11-30" when the decision bars moved to the signal
+// feed on 2026-12-14. Every record carries it, so everything logged
+// under the old string — when a decision bar reached this process about
+// eleven minutes after it closed — can be excluded from any evaluation
+// of Strategy B by one filter and without guesswork.
+const SPEC_VERSION   = "2026-12-14";
 const SCHEMA_VERSION = 1;
 
 const SYMBOLS = ["SPY", "QQQ", "IWM", "NVDA", "TSLA", "AMZN"];
@@ -157,6 +162,28 @@ const TRADING_BASE = "https://paper-api.alpaca.markets/v2";
 // Recorded in every levels record because a pre-market high on IEX is a
 // materially different number from the same high on SIP.
 const FEED = process.env.SHADOW_B_FEED || "";
+
+// ── THE SIGNAL FEED (hybrid, from 2026-12-14) ────────────────────────
+// Measured on Friday 2026-12-11 by bar_compare, 144 records over the six
+// symbols: an iex bar appears about 58 seconds after its own close,
+// against about 658 seconds for the default feed, and inside the regular
+// session the two feeds' h/l/c agree to a median 0.006-0.02%. The
+// pre-market is the opposite story: iex carried 0 to 9 of the default
+// feed's 66 pre-market bars, at 1-5% of its volume.
+//
+// So the two jobs are split, and only along that measured line:
+//   * LEVELS (pdh/pdl, pmh/pml, or15) keep coming from FEED, because
+//     they depend on the pre-market and on whole previous sessions,
+//     which iex does not carry. computeLevels and getBars are untouched.
+//   * The DECISION bars — signal detection, the retest, the exit check
+//     and the next bar's open at entry — come from SIGNAL_FEED, because
+//     a decision eleven minutes late is a different decision.
+// FEED itself is deliberately NOT changed: every request that asked for
+// the default feed yesterday still asks for it today.
+const SIGNAL_FEED = process.env.SHADOW_B_SIGNAL_FEED || "iex";
+// The one string every record carries, so a reader never has to infer
+// which bars a decision was made from.
+const FEED_MODE = "hybrid_iex_signal";
 
 // ─── REQUEST BUDGET ──────────────────────────────────────────────────
 // Hard ceilings. The shadow shares one Alpaca account with LAB's REAL
@@ -361,6 +388,30 @@ const PREMARKET_MIN_BARS = 1;
 const NY_LEVELS_CUTOFF   = 10 * 60 + 30; // 10:30 New York
 const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
+// The instant today's REGULAR session opened, 09:30 New York, as an ISO
+// string Alpaca will take as a `start`.
+//
+// Why it exists: avgRange5 averages the trailing completed RTH bars of
+// the SAME day, and needs OPS.avgRangeMinBars of them. The default-feed
+// request used to start at lastBarSeen — the newest bar the SIGNAL feed
+// had sent — which on a 60-second cycle is a window of one or two bars.
+// So avgRange5 returned null on 305 of 305 signals from 12-08 to 12-14,
+// every one of them fell into OPS.insufficientRangeMeansFar, and not one
+// `near` entry could ever be armed. The fix is the WINDOW, not the rule:
+// ask for the session, and avgRange5 gets what it always asked for.
+//
+// Before 09:30 the start is in the future and the feed returns nothing,
+// which reads as "no range yet" — the same conservative answer as
+// before, and no signal is evaluated before 09:45 in any case.
+function sessionStartISO(nowMs = Date.now()) {
+  const ny = nyParts(new Date(nowMs));
+  if (!Number.isFinite(ny.min)) return null;
+  // Floor to the minute first: the offset is a whole number of minutes,
+  // and keeping the seconds would move the start inside the 09:30 bar.
+  const minute = Math.floor(nowMs / 60000) * 60000;
+  return new Date(minute - (ny.min - NY_RTH_OPEN) * 60 * 1000).toISOString();
+}
+
 // Both gates, derived from that day's close by one formula. A normal day
 // and a half day differ only in the close they are measured from, so
 // there is no branch here that could drift between the two.
@@ -432,6 +483,11 @@ function logRecord(state, type, body) {
       schemaVersion: SCHEMA_VERSION,
       specVersion: SPEC_VERSION,
       suggestionVersion: SUGGESTION_VERSION,
+      // Which build wrote this line: the levels from the default feed,
+      // the decision bars from the signal feed. Stamped HERE, centrally,
+      // so no record type can be added later and forget it, and so no
+      // line in this file can be attributed to the wrong split.
+      feedMode: FEED_MODE,
       ...body,
       loggedAt: new Date().toISOString(),
     }) + "\n");
@@ -460,6 +516,28 @@ async function getBars(symbol, startISO, endISO) {
     if (!pageToken) break;
   }
   return out;
+}
+
+// The DECISION bars, from SIGNAL_FEED. A separate function rather than a
+// feed argument on getBars, so getBars stays byte-identical and the
+// levels' feed is provably untouched: there is no code path by which a
+// level could be read from iex. test_live_signal_bars.mjs pins the two
+// query strings against each other, so the pair cannot drift apart —
+// they differ in the feed token and in nothing else.
+//
+// One page only. getBars pages because it fetches five days at once for
+// the levels; this fetches a few hours of one symbol, which is two
+// orders of magnitude inside the 10000 limit, and an unpaged request
+// keeps the per-cycle request count exactly one per symbol.
+async function getSignalBars(symbol, startISO, endISO) {
+  const q = [
+    `timeframe=5Min`, `start=${encodeURIComponent(startISO)}`,
+    `adjustment=raw`, `limit=10000`,
+  ];
+  if (endISO) q.push(`end=${encodeURIComponent(endISO)}`);
+  if (SIGNAL_FEED) q.push(`feed=${SIGNAL_FEED}`);
+  const d = await getJSON(`${DATA_BASE}/stocks/${symbol}/bars?${q.join("&")}`);
+  return (d && Array.isArray(d.bars)) ? d.bars : [];
 }
 
 const barHigh = b => b.h, barLow = b => b.l;
@@ -753,6 +831,7 @@ async function logMarketContext(state, today) {
       schemaVersion: SCHEMA_VERSION,
       specVersion: SPEC_VERSION,
       day: today,
+      feedMode: FEED_MODE,
       feedRequested: FEED || "default",
       spy: out.SPY ?? null,
       qqq: out.QQQ ?? null,
@@ -851,6 +930,12 @@ const BARCMP_MAX_REQUESTS    = 12;               // 6 symbols × 2 feeds
 const BARCMP_MIN_INTERVAL_MS = 15 * 60 * 1000;
 const BARCMP_FEEDS           = [null, "iex"];
 const BARCMP_LOOKBACK_DAYS   = 5;
+// The compare answered its question on 2026-12-11 and the answer is now
+// built into the code, so it stops paying for itself. After this New
+// York date it does not run at all — no request, no record, no entry in
+// state — and the twelve requests a cycle go back to the shadow. The
+// quote probe is a different measurement and is NOT affected.
+const BARCMP_LAST_DAY        = "2026-12-15";
 // A bar is COMPLETE only once 20 minutes have passed since its own
 // close, which is 25 minutes after its stamp. The feed is measurably
 // released ~15 minutes after the stamp, so this clears the release lag
@@ -1098,6 +1183,11 @@ function compareBars(symbol, day, aRes, bRes, nowMs = Date.now()) {
 // either. Every gate lives here, so there is exactly one place that
 // decides whether a compare happens.
 async function runBarCompare(state, today, nowNy, nowMs = Date.now()) {
+  // Retired after BARCMP_LAST_DAY. Checked first, before the clock and
+  // before either ceiling, so that from 2026-12-16 the compare costs
+  // exactly nothing. The New York date is compared as a string, which is
+  // what ISO dates are ordered by.
+  if (String(nowNy.date) > BARCMP_LAST_DAY) return null;
   // The regular session only, and only after the first half hour has
   // closed: before 10:00 New York the opening range is still forming and
   // a feed that simply has not published yet would read as a disagreement.
@@ -1131,6 +1221,46 @@ async function runBarCompare(state, today, nowNy, nowMs = Date.now()) {
   return out;
 }
 
+// ─── A BAR THE SIGNAL FEED DID NOT SEND ──────────────────────────────
+// Recorded, never substituted. Only stamps the DEFAULT feed has already
+// published are considered, and the default feed runs about ten minutes
+// behind the signal feed, so by the time a stamp appears here the signal
+// feed has had its chance and genuinely did not send it. Today's regular
+// session only, from 09:45 New York, because that is the only window a
+// signal is ever evaluated in — iex carries almost no pre-market bar and
+// counting those would report a gap the strategy never looks at.
+//
+// Returns the missing stamps. Nothing branches on the return value; it
+// exists so the test can read what was found without parsing the log.
+function noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs = Date.now()) {
+  const closed = t => nowMs >= t + BAR_MS;
+  const have = new Set((Array.isArray(sigBars) ? sigBars : []).map(b => String(b && b.t)));
+  const missing = [];
+  for (const b of (Array.isArray(rangeBars) ? rangeBars : [])) {
+    // The stamp is parsed FIRST and on its own: nyParts throws on an
+    // Invalid Date, so an unparsable stamp must be dropped here and not
+    // as a side effect of any later test.
+    const ms = Date.parse(b && b.t);
+    if (!Number.isFinite(ms)) continue;
+    if (!closed(ms)) continue;
+    if (have.has(String(b.t))) continue;
+    const ny = nyParts(new Date(ms));
+    if (ny.date !== today) continue;
+    if (ny.min < NY_OR15_END || ny.min >= NY_RTH_CLOSE) continue;
+    missing.push(b.t);
+    logRecord(state, "signal_bar_missing", {
+      day: today, symbol, barTime: b.t, seq: "iex_missing",
+      signalFeed: SIGNAL_FEED, defaultFeedRequested: FEED || "default",
+      nyMin: ny.min,
+      // The default feed's own bar, for scale only. It is NOT used for
+      // any decision and no signal is evaluated for this stamp.
+      defaultBar: { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v },
+      substituted: false,
+    });
+  }
+  return missing;
+}
+
 // ─── PER-SYMBOL WORK ─────────────────────────────────────────────────
 async function processSymbol(state, symbol, today, gates) {
   const L = state.levels[symbol];
@@ -1154,23 +1284,48 @@ async function processSymbol(state, symbol, today, gates) {
   }
 
   // 2) New completed 5-minute bars since the last one seen.
+  //
+  // TWO fetches, and which is which matters:
+  //   rangeBars — the DEFAULT feed, from TODAY'S SESSION OPEN. Its only
+  //     consumer is avgRange5 below, which averages the trailing
+  //     completed RTH bars of the same day and needs at least
+  //     OPS.avgRangeMinBars of them. Starting this request at sinceISO
+  //     gave it a one-bar window, so it returned null on all 305 signals
+  //     from 12-08 to 12-14 and every one of them was forced `far`.
+  //     Still ONE request: a whole session is 78 five-minute bars,
+  //     two orders of magnitude inside the 10000 limit, so getBars takes
+  //     a single page. The threshold must not be computed from iex,
+  //     whose 5-minute range is measurably narrower.
+  //   sigBars — SIGNAL_FEED, from sinceISO. It only ever needs the bars
+  //     that closed since the last one it saw.
   const sinceISO = state.lastBarSeen[symbol]
     || new Date(Date.now() - 3 * 3600 * 1000).toISOString();
-  const bars = await getBars(symbol, sinceISO, null);
+  const rangeStartISO = sessionStartISO() || sinceISO;
+  const rangeBars = await getBars(symbol, rangeStartISO, null);
+  const sigBars = await getSignalBars(symbol, sinceISO, null);
   // Only bars that are strictly newer AND fully closed (a bar stamped at
   // T covers [T, T+5m), so it is complete once now >= T+5m).
   const nowMs = Date.now();
-  const fresh = bars.filter(b => {
+  const fresh = sigBars.filter(b => {
     const t = new Date(b.t).getTime();
     return String(b.t) > String(state.lastBarSeen[symbol] || "") && nowMs >= t + BAR_MS;
   }).sort((a, b) => String(a.t).localeCompare(String(b.t)));
+
+  // A bar the default feed has and the signal feed does not is RECORDED
+  // and then left alone. It is never filled in from the default feed:
+  // substituting one would price a decision from a bar the signal feed
+  // never published, which is the whole thing this split is meant to
+  // avoid. The consequence is simply that no signal is evaluated for
+  // that stamp — lastBarSeen only ever advances over bars the signal
+  // feed actually sent.
+  noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs);
 
   // 2.5) A pending entry armed on an EARLIER cycle, due now. This runs
   //      before the loop and regardless of whether any new bar closed,
   //      because the entry is owed at the next bar's open and must not
   //      wait for that bar to close. It is the retry path for a quote
   //      that failed, and the expiry path once the window is gone.
-  await tryPendingEntry(state, symbol, today, gates, bars);
+  await tryPendingEntry(state, symbol, today, gates, sigBars);
 
   if (!fresh.length) return;
 
@@ -1212,6 +1367,7 @@ async function processSymbol(state, symbol, today, gates) {
         logRecord(state, "signal", {
           day: today, symbol, barTime: bar.t, seq: "retest_confirmed",
           direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
+          rangeBarsCount: rangeBars.length,
           close: bar.c, nextBarOpenAt: new Date(openMs).toISOString(),
           decision: "armed_entry", reason: "retest_confirmed",
         });
@@ -1227,6 +1383,7 @@ async function processSymbol(state, symbol, today, gates) {
       logRecord(state, "signal", {
         day: today, symbol, barTime: bar.t, seq: "degenerate",
         close: bar.c, levels: L, decision: "skipped", reason: sig.reason, crossed: sig.crossed,
+        rangeBarsCount: rangeBars.length,
       });
       continue;
     }
@@ -1235,11 +1392,17 @@ async function processSymbol(state, symbol, today, gates) {
         day: today, symbol, barTime: bar.t, seq: "late",
         direction: sig.direction, levelKey: sig.levelKey, level: sig.level, close: bar.c,
         decision: "skipped", reason: "past_last_entry",
+        rangeBarsCount: rangeBars.length,
       });
       continue;
     }
 
-    const rng = avgRange5(bars, today, bar.t);
+    // The far/near threshold, from the DEFAULT feed's bars. Never from
+    // sigBars: iex's 5-minute range is narrower, a narrower range is a
+    // lower threshold, and a lower threshold silently reclassifies `far`
+    // signals as `near` — an entry the spec would have made wait for a
+    // retest. The rule itself (avgRange5, FAR_MULTIPLE) is unchanged.
+    const rng = avgRange5(rangeBars, today, bar.t);
     const dist = classifyDistance(bar.c, sig.level, rng);
     const common = {
       day: today, symbol, barTime: bar.t,
@@ -1249,6 +1412,11 @@ async function processSymbol(state, symbol, today, gates) {
       avgRange5: dist.avgRange == null ? null : +dist.avgRange.toFixed(4),
       farThreshold: dist.threshold == null ? null : +dist.threshold.toFixed(4),
       farMultiple: FAR_MULTIPLE,
+      // How many DEFAULT-feed bars the range was averaged over. A null
+      // avgRange5 next to a count under OPS.avgRangeMinBars says the
+      // window was short; next to a healthy count it would mean
+      // something else entirely.
+      rangeBarsCount: rangeBars.length,
     };
     if (dist.far) {
       state.pending[symbol] = {
@@ -1274,7 +1442,7 @@ async function processSymbol(state, symbol, today, gates) {
   //      signal bar closed at exactly the next bar's open, so by the time
   //      we got here that bar has opened and the fill is owed now — in
   //      this same cycle, seconds after the close, not 5 minutes later.
-  await tryPendingEntry(state, symbol, today, gates, bars);
+  await tryPendingEntry(state, symbol, today, gates, sigBars);
 }
 
 // SUGGESTION (owner-flagged, not a frozen rule): one shadow trade per
