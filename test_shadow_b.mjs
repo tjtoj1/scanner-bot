@@ -315,7 +315,11 @@ console.log("\n── 4) option selection pinned against scan_lab.js ──");
 
 // ── 5) the frozen spec constants ──────────────────────────────────────
 console.log("\n── 5) frozen spec ──");
-check("specVersion is 2026-11-30", C.SPEC_VERSION === "2026-11-30", C.SPEC_VERSION, "2026-11-30");
+// Bumped on 2026-12-14 when the decision bars moved to the signal feed,
+// so that everything logged before it can be excluded from any
+// evaluation of Strategy B. Pinned to the NEW value, not dropped: a
+// silent bump is exactly what this check is here to catch.
+check("specVersion is 2026-12-14", C.SPEC_VERSION === "2026-12-14", C.SPEC_VERSION, "2026-12-14");
 check("the six symbols, in order",
   C.SYMBOLS.join(",") === "SPY,QQQ,IWM,NVDA,TSLA,AMZN", C.SYMBOLS, "SPY,QQQ,IWM,NVDA,TSLA,AMZN");
 check("three high levels and three low levels",
@@ -566,6 +570,7 @@ console.log("\n── 6b) previous session + opening range completeness ──")
               computeLevels, levelsComplete, budget,
               SPEC_VERSION, SCHEMA_VERSION, SUGGESTION_VERSION,
               NY_OR15_END, NY_LEVELS_CUTOFF } = DEPS;
+      const FEED_MODE = "hybrid_iex_signal";   // logRecord stamps it centrally
       ${grab(RE.seenCap, "seenCap")}
       const LOG_FILE = "shadow_b.jsonl";
       const fs = { appendFileSync: (p, s) => { LINES.push(s); } };
