@@ -441,6 +441,11 @@ function freshState(day) {
     lastProbeMs: null,
     // Measurement only: the same, for the bar feed compare's fifteen.
     lastBarCmpMs: null,
+    // Which signal-feed gaps have already been reported, per symbol, so
+    // one gap is one record however many cycles see it. Day-scoped, like
+    // every other store here, and deliberately NOT the shared `seen`
+    // ring, which this type overflowed.
+    missingLogged: {},
   };
 }
 function loadState() {
@@ -1232,9 +1237,56 @@ async function runBarCompare(state, today, nowNy, nowMs = Date.now()) {
 //
 // Returns the missing stamps. Nothing branches on the return value; it
 // exists so the test can read what was found without parsing the log.
-function noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs = Date.now()) {
+// Version 2. Version 1 compared the two feeds over two DIFFERENT
+// windows — rangeBars from the session open, sigBars from sinceISO —
+// and so reported every default bar older than sinceISO as missing: 75
+// bars a cycle instead of the 1-2 the signal window covers. It wrote
+// 2721 records for 426 (symbol, bar) pairs on 2026-12-14. The field is
+// in the record so the two generations can be told apart by a filter
+// instead of by a timestamp.
+const MISSING_VERSION = 2;
+// Its own dedupe store, per symbol, because the shared `seen` ring did
+// not hold: 426 keys against SEEN_CAP = 400 meant the oldest were
+// spliced off and re-logged on the next cycle (~7 times each), and
+// measuring the live state_shadow_b.json showed 399 of its 400 keys
+// taken by this one type — the ring had evicted every `levels` and
+// `signal` key as well. A whole session is 78 five-minute bars, so this
+// cap is one the day cannot reach; it exists to bound the state file,
+// not to do the deduping.
+const MISSING_SEEN_PER_SYMBOL = 200;
+
+function missingAlreadyLogged(state, symbol, stamp) {
+  const all = state.missingLogged && typeof state.missingLogged === "object"
+    ? state.missingLogged : (state.missingLogged = {});
+  const list = Array.isArray(all[symbol]) ? all[symbol] : (all[symbol] = []);
+  if (list.includes(stamp)) return true;
+  list.push(stamp);
+  if (list.length > MISSING_SEEN_PER_SYMBOL) {
+    list.splice(0, list.length - MISSING_SEEN_PER_SYMBOL);
+  }
+  return false;
+}
+
+function noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, sinceISO, nowMs = Date.now()) {
   const closed = t => nowMs >= t + BAR_MS;
-  const have = new Set((Array.isArray(sigBars) ? sigBars : []).map(b => String(b && b.t)));
+  // THE SAME WINDOW AS sigBars, exactly. rangeBars is fetched from the
+  // session open because avgRange5 needs the day's trailing bars; the
+  // signal feed is only ever asked from sinceISO. Comparing the two over
+  // their own windows reports everything before sinceISO as missing,
+  // which is what produced 2721 false records. Parsed, not compared as
+  // strings: the two feeds stamp the same instant as "…:00Z" and
+  // "…:00.000Z" and a string compare would read those as different.
+  const sinceMs = Date.parse(sinceISO);
+  const windowed = Number.isFinite(sinceMs);
+  // Membership is matched on the PARSED instant, for the same reason the
+  // window is: the two feeds need not spell the same instant the same
+  // way ("…:00Z" against "…:00.000Z"), and a string compare would read
+  // those as two different bars and call one of them a gap.
+  const have = new Set();
+  for (const b of (Array.isArray(sigBars) ? sigBars : [])) {
+    const t = Date.parse(b && b.t);
+    if (Number.isFinite(t)) have.add(t);
+  }
   const missing = [];
   for (const b of (Array.isArray(rangeBars) ? rangeBars : [])) {
     // The stamp is parsed FIRST and on its own: nyParts throws on an
@@ -1242,16 +1294,24 @@ function noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs =
     // as a side effect of any later test.
     const ms = Date.parse(b && b.t);
     if (!Number.isFinite(ms)) continue;
+    // No usable sinceISO means no comparable window, and a comparison
+    // without one is the bug. Report nothing rather than everything.
+    if (!windowed || ms < sinceMs) continue;
     if (!closed(ms)) continue;
-    if (have.has(String(b.t))) continue;
+    if (have.has(ms)) continue;
     const ny = nyParts(new Date(ms));
     if (ny.date !== today) continue;
     if (ny.min < NY_OR15_END || ny.min >= NY_RTH_CLOSE) continue;
     missing.push(b.t);
+    // One record per (symbol, bar) for the life of the day, whatever
+    // happens to the shared ring. Checked BEFORE logRecord, so a stamp
+    // already reported costs nothing at all.
+    if (missingAlreadyLogged(state, symbol, String(b.t))) continue;
     logRecord(state, "signal_bar_missing", {
       day: today, symbol, barTime: b.t, seq: "iex_missing",
+      missingVersion: MISSING_VERSION,
       signalFeed: SIGNAL_FEED, defaultFeedRequested: FEED || "default",
-      nyMin: ny.min,
+      nyMin: ny.min, windowStart: sinceISO,
       // The default feed's own bar, for scale only. It is NOT used for
       // any decision and no signal is evaluated for this stamp.
       defaultBar: { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v },
@@ -1318,7 +1378,7 @@ async function processSymbol(state, symbol, today, gates) {
   // avoid. The consequence is simply that no signal is evaluated for
   // that stamp — lastBarSeen only ever advances over bars the signal
   // feed actually sent.
-  noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs);
+  noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, sinceISO, nowMs);
 
   // 2.5) A pending entry armed on an EARLIER cycle, due now. This runs
   //      before the loop and regardless of whether any new bar closed,
