@@ -511,7 +511,7 @@ console.log("\n── 7) one quote_probe record per probe ──");
 console.log("\n── 8) the shadow's own rules are untouched ──");
 {
   for (const [label, re] of [
-        ["sessionGates()", /function sessionGates\(day\) \{[\s\S]*?\n\}/],
+    ["sessionGates()", /function sessionGates\(day\) \{[\s\S]*?\n\}/],
     ["computeLevels()", /function computeLevels\(bars, today\) \{[\s\S]*?\n\}/],
     ["levelsComplete()", /function levelsComplete\(L\) \{[\s\S]*?\n\}/],
     ["incompleteReasons()", /function incompleteReasons\(L\) \{[\s\S]*?\n\}/],
@@ -519,9 +519,9 @@ console.log("\n── 8) the shadow's own rules are untouched ──");
     ["ladderStopPct()", /function ladderStopPct\(peakPct\) \{[\s\S]*?\n\}/],
     ["decideExit()", /function decideExit\([\s\S]*?\n\}/],
     ["tryPendingEntry()", /async function tryPendingEntry\([\s\S]*?\n\}/],
-        ["getQuoteLegs()", /async function getQuoteLegs\(optSym\) \{[\s\S]*?\n\}/],
+    ["getQuoteLegs()", /async function getQuoteLegs\(optSym\) \{[\s\S]*?\n\}/],
     ["getBars()", /async function getBars\(symbol, startISO, endISO\) \{[\s\S]*?\n\}/],
-        ["the kill switch", /const ENABLED = process\.env\.SHADOW_B_ENABLED === "true";/],
+    ["the kill switch", /const ENABLED = process\.env\.SHADOW_B_ENABLED === "true";/],
   ]) {
     check(`${label} byte-identical to ${BASE_SHA.slice(0, 8)}`,
       grab(re, label) === grab(re, `${label}@base`, BASE), "changed", "identical");

@@ -974,7 +974,7 @@ console.log("\n── 10) one bar_compare record per symbol ──");
 console.log("\n── 11) the shadow's own rules are untouched ──");
 {
   for (const [label, re] of [
-        ["sessionGates()", /function sessionGates\(day\) \{[\s\S]*?\n\}/],
+    ["sessionGates()", /function sessionGates\(day\) \{[\s\S]*?\n\}/],
     ["computeLevels()", /function computeLevels\(bars, today\) \{[\s\S]*?\n\}/],
     ["levelsComplete()", /function levelsComplete\(L\) \{[\s\S]*?\n\}/],
     ["incompleteReasons()", /function incompleteReasons\(L\) \{[\s\S]*?\n\}/],
@@ -982,9 +982,9 @@ console.log("\n── 11) the shadow's own rules are untouched ──");
     ["ladderStopPct()", /function ladderStopPct\(peakPct\) \{[\s\S]*?\n\}/],
     ["decideExit()", /function decideExit\([\s\S]*?\n\}/],
     ["tryPendingEntry()", /async function tryPendingEntry\([\s\S]*?\n\}/],
-        ["getQuoteLegs()", /async function getQuoteLegs\(optSym\) \{[\s\S]*?\n\}/],
+    ["getQuoteLegs()", /async function getQuoteLegs\(optSym\) \{[\s\S]*?\n\}/],
     ["getBars()", /async function getBars\(symbol, startISO, endISO\) \{[\s\S]*?\n\}/],
-        ["hiLo()", /const barHigh = b => b\.h, barLow = b => b\.l;\nfunction hiLo\(bars\) \{[\s\S]*?\n\}/],
+    ["hiLo()", /const barHigh = b => b\.h, barLow = b => b\.l;\nfunction hiLo\(bars\) \{[\s\S]*?\n\}/],
     ["nyParts()", /function nyParts\(d\) \{[\s\S]*?\n\}/],
     ["the New York windows", /const NY_PREMARKET_START = 4 \* 60;[\s\S]*?const NY_RTH_CLOSE {7}= 16 \* 60;[^\n]*/],
     ["the quote probe", /const PROBE_VERSION {10}= \d+;[\s\S]*?\nfunction probeOccSymbol\(symbol, spot, nyDate\) \{[\s\S]*?\n\}/],
