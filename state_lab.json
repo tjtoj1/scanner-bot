@@ -2,9 +2,7 @@
   "_lastDay": "2026-12-14",
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-14",
-  "_cooldowns": {
-    "TSLA_CALL": 1796327968937
-  },
+  "_cooldowns": {},
   "_lastComboLearnedFinal": false,
   "_noStopAlerted": {
     "day": "2026-10-14",
@@ -14,30 +12,15 @@
   },
   "_sigCounts": {
     "day": "2026-12-14",
-    "no_signal": 132
+    "no_signal": 136
   },
   "_sigSeen": {
-    "day": "2026-12-09",
+    "day": "2026-12-14",
     "keys": [
-      "SPY|14:00|S|equity_drawdown_halt",
       "SPY|14:30|S|equity_drawdown_halt",
       "QQQ|14:30|S|equity_drawdown_halt",
       "IWM|14:30|S|equity_drawdown_halt",
-      "SPY|14:45|S|equity_drawdown_halt",
-      "QQQ|14:45|S|equity_drawdown_halt",
-      "IWM|14:45|S|equity_drawdown_halt",
-      "IWM|15:00|S|equity_drawdown_halt",
-      "QQQ|15:00|S|equity_drawdown_halt",
-      "TSLA|16:30|S|equity_drawdown_halt",
-      "SPY|19:00|S|equity_drawdown_halt",
-      "IWM|19:00|S|equity_drawdown_halt",
-      "TSLA|19:00|S|equity_drawdown_halt",
-      "AMZN|19:00|S|equity_drawdown_halt",
-      "SPY|19:15|S|equity_drawdown_halt",
-      "QQQ|19:15|S|equity_drawdown_halt",
-      "IWM|19:15|S|equity_drawdown_halt",
-      "TSLA|19:15|S|equity_drawdown_halt",
-      "AMZN|19:15|S|equity_drawdown_halt"
+      "TSLA|14:30|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
@@ -60,6 +43,43 @@
   },
   "_barSeen": {
     "day": "2026-12-14",
-    "bars": {}
+    "bars": {
+      "SPY": {
+        "t": "2026-12-14T14:30:00Z",
+        "h": 710.93,
+        "l": 706.74,
+        "c": 710.375,
+        "v": 2036013,
+        "firstSeenMs": 1797259506142,
+        "revised": false
+      },
+      "QQQ": {
+        "t": "2026-12-14T14:30:00Z",
+        "h": 649.45,
+        "l": 641.01,
+        "c": 648.49,
+        "v": 2693627,
+        "firstSeenMs": 1797259509275,
+        "revised": false
+      },
+      "IWM": {
+        "t": "2026-12-14T14:30:00Z",
+        "h": 265.8001,
+        "l": 264.27,
+        "c": 265.7205,
+        "v": 2235876,
+        "firstSeenMs": 1797259510947,
+        "revised": false
+      },
+      "TSLA": {
+        "t": "2026-12-14T14:30:00Z",
+        "h": 370.58,
+        "l": 355.5,
+        "c": 367.86,
+        "v": 6423162,
+        "firstSeenMs": 1797259513446,
+        "revised": false
+      }
+    }
   }
 }
