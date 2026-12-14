@@ -1,6 +1,6 @@
 {
   "day": "2026-12-14",
-  "rev": 2219,
+  "rev": 2220,
   "levels": {
     "SPY": {
       "pdh": 711.43,
@@ -294,14 +294,42 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-14T19:35:00Z",
-    "QQQ": "2026-12-14T19:35:00Z",
-    "IWM": "2026-12-14T19:35:00Z",
-    "NVDA": "2026-12-14T19:35:00Z",
-    "TSLA": "2026-12-14T19:35:00Z",
-    "AMZN": "2026-12-14T19:35:00Z"
+    "SPY": "2026-12-14T19:40:00Z",
+    "QQQ": "2026-12-14T19:40:00Z",
+    "IWM": "2026-12-14T19:40:00Z",
+    "NVDA": "2026-12-14T19:40:00Z",
+    "TSLA": "2026-12-14T19:40:00Z",
+    "AMZN": "2026-12-14T19:40:00Z"
   },
-  "open": {},
+  "open": {
+    "AMZN": {
+      "symbol": "AMZN",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 254.66,
+      "via": "retest",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-14T19:40:00Z",
+      "entryBarTime": "2026-12-14T19:45:00.000Z",
+      "nextBarOpenAt": "2026-12-14T19:45:00.000Z",
+      "entrySpot": 254.55,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-14T19:45:17.529Z",
+      "entryLagSec": 18,
+      "entryAttempts": 1,
+      "optionSymbol": "AMZN261214C00255000",
+      "strike": "255",
+      "expiry": "2026-12-14",
+      "entryBid": 0.29,
+      "entryAsk": 0.36,
+      "entryMid": 0.32499999999999996,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-14T19:45:17.529Z"
+    }
+  },
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -335,14 +363,6 @@
       "armedAt": "2026-12-14T16:20:00Z",
       "returned": true
     },
-    "AMZN": {
-      "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "pmh",
-      "level": 254.66,
-      "armedAt": "2026-12-14T16:20:00Z",
-      "returned": true
-    },
     "NVDA": {
       "kind": "retest",
       "direction": "PUT",
@@ -352,18 +372,11 @@
       "returned": false
     }
   },
-  "tradesToday": {},
+  "tradesToday": {
+    "AMZN": 1
+  },
   "contextLoggedFor": null,
   "seen": [
-    "bar_compare|2026-12-14|SPY|-|barcmp_787",
-    "bar_compare|2026-12-14|QQQ|-|barcmp_787",
-    "bar_compare|2026-12-14|IWM|-|barcmp_787",
-    "bar_compare|2026-12-14|NVDA|-|barcmp_787",
-    "bar_compare|2026-12-14|TSLA|-|barcmp_787",
-    "bar_compare|2026-12-14|AMZN|-|barcmp_787",
-    "quote_probe|2026-12-14|SPY|-|probe_789",
-    "quote_probe|2026-12-14|SPY|-|probe_795",
-    "quote_probe|2026-12-14|SPY|-|probe_801",
     "bar_compare|2026-12-14|SPY|-|barcmp_802",
     "bar_compare|2026-12-14|QQQ|-|barcmp_802",
     "bar_compare|2026-12-14|IWM|-|barcmp_802",
@@ -754,8 +767,17 @@
     "bar_compare|2026-12-14|IWM|-|barcmp_880",
     "bar_compare|2026-12-14|NVDA|-|barcmp_880",
     "bar_compare|2026-12-14|TSLA|-|barcmp_880",
-    "bar_compare|2026-12-14|AMZN|-|barcmp_880"
+    "bar_compare|2026-12-14|AMZN|-|barcmp_880",
+    "signal_bar_missing|2026-12-14|SPY|2026-12-14T19:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|QQQ|2026-12-14T19:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|IWM|2026-12-14T19:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|NVDA|2026-12-14T19:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|TSLA|2026-12-14T19:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|AMZN|2026-12-14T19:30:00Z|iex_missing",
+    "signal|2026-12-14|AMZN|2026-12-14T19:40:00Z|retest_confirmed",
+    "entry|2026-12-14|AMZN|2026-12-14T19:45:00.000Z|entry",
+    "quote_probe|2026-12-14|SPY|-|probe_885"
   ],
-  "lastProbeMs": 1797277158262,
+  "lastProbeMs": 1797277517530,
   "lastBarCmpMs": 1797277229794
 }
