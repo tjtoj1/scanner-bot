@@ -947,7 +947,6 @@ console.log("\n── 9) the rest of the shadow is untouched ──");
     ["the New York windows", /const NY_PREMARKET_START = 4 \* 60;[\s\S]*?const NY_RTH_CLOSE {7}= 16 \* 60;[^\n]*/],
     ["the quote probe", /const PROBE_VERSION {10}= \d+;[\s\S]*?\nfunction probeOccSymbol\(symbol, spot, nyDate\) \{[\s\S]*?\n\}/],
     ["the kill switch", /const ENABLED = process\.env\.SHADOW_B_ENABLED === "true";/],
-
     ["SEEN_CAP", /const SEEN_CAP = \d+;/],
   ]) {
     check(`${label} byte-identical to ${BASE_SHA.slice(0, 8)}`,
