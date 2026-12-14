@@ -1,6 +1,6 @@
 {
   "day": "2026-12-14",
-  "rev": 2223,
+  "rev": 2224,
   "levels": {
     "SPY": {
       "pdh": 711.43,
@@ -294,42 +294,14 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-14T19:40:00Z",
-    "QQQ": "2026-12-14T19:40:00Z",
-    "IWM": "2026-12-14T19:40:00Z",
-    "NVDA": "2026-12-14T19:40:00Z",
-    "TSLA": "2026-12-14T19:40:00Z",
-    "AMZN": "2026-12-14T19:40:00Z"
+    "SPY": "2026-12-14T19:45:00Z",
+    "QQQ": "2026-12-14T19:45:00Z",
+    "IWM": "2026-12-14T19:45:00Z",
+    "NVDA": "2026-12-14T19:45:00Z",
+    "TSLA": "2026-12-14T19:45:00Z",
+    "AMZN": "2026-12-14T19:45:00Z"
   },
-  "open": {
-    "AMZN": {
-      "symbol": "AMZN",
-      "direction": "CALL",
-      "levelKey": "pmh",
-      "level": 254.66,
-      "via": "retest",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-14T19:40:00Z",
-      "entryBarTime": "2026-12-14T19:45:00.000Z",
-      "nextBarOpenAt": "2026-12-14T19:45:00.000Z",
-      "entrySpot": 254.55,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-14T19:45:17.529Z",
-      "entryLagSec": 18,
-      "entryAttempts": 1,
-      "optionSymbol": "AMZN261214C00255000",
-      "strike": "255",
-      "expiry": "2026-12-14",
-      "entryBid": 0.29,
-      "entryAsk": 0.36,
-      "entryMid": 0.32499999999999996,
-      "qty": 1,
-      "peakPct": 0,
-      "lastPct": -10.77,
-      "samples": 3,
-      "openedAt": "2026-12-14T19:45:17.529Z"
-    }
-  },
+  "open": {},
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -377,13 +349,6 @@
   },
   "contextLoggedFor": null,
   "seen": [
-    "bar_compare|2026-12-14|SPY|-|barcmp_802",
-    "bar_compare|2026-12-14|QQQ|-|barcmp_802",
-    "bar_compare|2026-12-14|IWM|-|barcmp_802",
-    "bar_compare|2026-12-14|NVDA|-|barcmp_802",
-    "bar_compare|2026-12-14|TSLA|-|barcmp_802",
-    "bar_compare|2026-12-14|AMZN|-|barcmp_802",
-    "quote_probe|2026-12-14|SPY|-|probe_807",
     "quote_probe|2026-12-14|SPY|-|probe_813",
     "signal_bar_missing|2026-12-14|SPY|2026-12-14T14:45:00Z|iex_missing",
     "signal_bar_missing|2026-12-14|SPY|2026-12-14T14:50:00Z|iex_missing",
@@ -776,7 +741,14 @@
     "signal_bar_missing|2026-12-14|AMZN|2026-12-14T19:30:00Z|iex_missing",
     "signal|2026-12-14|AMZN|2026-12-14T19:40:00Z|retest_confirmed",
     "entry|2026-12-14|AMZN|2026-12-14T19:45:00.000Z|entry",
-    "quote_probe|2026-12-14|SPY|-|probe_885"
+    "quote_probe|2026-12-14|SPY|-|probe_885",
+    "signal_bar_missing|2026-12-14|SPY|2026-12-14T19:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|QQQ|2026-12-14T19:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|IWM|2026-12-14T19:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|NVDA|2026-12-14T19:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|TSLA|2026-12-14T19:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|AMZN|2026-12-14T19:35:00Z|iex_missing",
+    "exit|2026-12-14|AMZN|2026-12-14T19:45:00Z|exit_bar_close_against_level"
   ],
   "lastProbeMs": 1797277517530,
   "lastBarCmpMs": 1797277229794
