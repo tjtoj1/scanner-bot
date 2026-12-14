@@ -1,6 +1,6 @@
 {
   "day": "2026-12-14",
-  "rev": 2046,
+  "rev": 2047,
   "levels": {
     "SPY": {
       "pdh": 711.43,
@@ -405,8 +405,15 @@
     "quote_probe|2026-12-14|SPY|-|probe_671",
     "signal|2026-12-14|QQQ|2026-12-14T16:00:00Z|far",
     "signal|2026-12-14|AMZN|2026-12-14T16:00:00Z|retest_confirmed",
-    "signal|2026-12-14|AMZN|2026-12-14T16:05:00.000Z|entry_window_expired"
+    "signal|2026-12-14|AMZN|2026-12-14T16:05:00.000Z|entry_window_expired",
+    "quote_probe|2026-12-14|SPY|-|probe_677",
+    "bar_compare|2026-12-14|SPY|-|barcmp_677",
+    "bar_compare|2026-12-14|QQQ|-|barcmp_677",
+    "bar_compare|2026-12-14|IWM|-|barcmp_677",
+    "bar_compare|2026-12-14|NVDA|-|barcmp_677",
+    "bar_compare|2026-12-14|TSLA|-|barcmp_677",
+    "bar_compare|2026-12-14|AMZN|-|barcmp_677"
   ],
-  "lastProbeMs": 1797264703931,
-  "lastBarCmpMs": 1797264138156
+  "lastProbeMs": 1797265060167,
+  "lastBarCmpMs": 1797265060715
 }
