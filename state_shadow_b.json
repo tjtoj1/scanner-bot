@@ -1,6 +1,6 @@
 {
   "day": "2026-12-14",
-  "rev": 2186,
+  "rev": 2187,
   "levels": {
     "SPY": {
       "pdh": 711.43,
@@ -294,12 +294,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-14T18:55:00Z",
-    "QQQ": "2026-12-14T18:55:00Z",
-    "IWM": "2026-12-14T18:55:00Z",
-    "NVDA": "2026-12-14T18:55:00Z",
-    "TSLA": "2026-12-14T18:55:00Z",
-    "AMZN": "2026-12-14T18:55:00Z"
+    "SPY": "2026-12-14T19:00:00Z",
+    "QQQ": "2026-12-14T19:00:00Z",
+    "IWM": "2026-12-14T19:00:00Z",
+    "NVDA": "2026-12-14T19:00:00Z",
+    "TSLA": "2026-12-14T19:00:00Z",
+    "AMZN": "2026-12-14T19:00:00Z"
   },
   "open": {},
   "pending": {
@@ -355,12 +355,6 @@
   "tradesToday": {},
   "contextLoggedFor": null,
   "seen": [
-    "signal|2026-12-14|QQQ|2026-12-14T16:00:00Z|far",
-    "signal|2026-12-14|AMZN|2026-12-14T16:00:00Z|retest_confirmed",
-    "signal|2026-12-14|AMZN|2026-12-14T16:05:00.000Z|entry_window_expired",
-    "quote_probe|2026-12-14|SPY|-|probe_677",
-    "bar_compare|2026-12-14|SPY|-|barcmp_677",
-    "bar_compare|2026-12-14|QQQ|-|barcmp_677",
     "bar_compare|2026-12-14|IWM|-|barcmp_677",
     "bar_compare|2026-12-14|NVDA|-|barcmp_677",
     "bar_compare|2026-12-14|TSLA|-|barcmp_677",
@@ -754,7 +748,13 @@
     "signal_bar_missing|2026-12-14|NVDA|2026-12-14T18:45:00Z|iex_missing",
     "signal_bar_missing|2026-12-14|TSLA|2026-12-14T18:45:00Z|iex_missing",
     "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:45:00Z|iex_missing",
-    "quote_probe|2026-12-14|SPY|-|probe_843"
+    "quote_probe|2026-12-14|SPY|-|probe_843",
+    "signal_bar_missing|2026-12-14|SPY|2026-12-14T18:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|QQQ|2026-12-14T18:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|IWM|2026-12-14T18:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|NVDA|2026-12-14T18:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|TSLA|2026-12-14T18:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:50:00Z|iex_missing"
   ],
   "lastProbeMs": 1797275018769,
   "lastBarCmpMs": 1797274437506
