@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-14",
-    "no_signal": 180
+    "no_signal": 190
   },
   "_sigSeen": {
     "day": "2026-12-14",
@@ -20,7 +20,8 @@
       "SPY|14:30|S|equity_drawdown_halt",
       "QQQ|14:30|S|equity_drawdown_halt",
       "IWM|14:30|S|equity_drawdown_halt",
-      "TSLA|14:30|S|equity_drawdown_halt"
+      "TSLA|14:30|S|equity_drawdown_halt",
+      "AMZN|14:45|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
@@ -79,6 +80,15 @@
         "v": 6423162,
         "firstSeenMs": 1797259513446,
         "revised": true
+      },
+      "AMZN": {
+        "t": "2026-12-14T14:45:00Z",
+        "h": 256.2399,
+        "l": 254.12,
+        "c": 255.75,
+        "v": 2222068,
+        "firstSeenMs": 1797260420158,
+        "revised": false
       }
     }
   }
