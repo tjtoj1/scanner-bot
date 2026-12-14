@@ -1,6 +1,6 @@
 {
   "day": "2026-12-14",
-  "rev": 2190,
+  "rev": 2191,
   "levels": {
     "SPY": {
       "pdh": 711.43,
@@ -294,12 +294,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-14T19:00:00Z",
-    "QQQ": "2026-12-14T19:00:00Z",
-    "IWM": "2026-12-14T19:00:00Z",
-    "NVDA": "2026-12-14T19:00:00Z",
-    "TSLA": "2026-12-14T19:00:00Z",
-    "AMZN": "2026-12-14T19:00:00Z"
+    "SPY": "2026-12-14T19:05:00Z",
+    "QQQ": "2026-12-14T19:05:00Z",
+    "IWM": "2026-12-14T19:05:00Z",
+    "NVDA": "2026-12-14T19:05:00Z",
+    "TSLA": "2026-12-14T19:05:00Z",
+    "AMZN": "2026-12-14T19:05:00Z"
   },
   "open": {},
   "pending": {
@@ -355,12 +355,6 @@
   "tradesToday": {},
   "contextLoggedFor": null,
   "seen": [
-    "signal|2026-12-14|QQQ|2026-12-14T16:15:00Z|retest_confirmed",
-    "signal|2026-12-14|QQQ|2026-12-14T16:20:00.000Z|entry_window_expired",
-    "signal|2026-12-14|AMZN|2026-12-14T16:15:00Z|retest_confirmed",
-    "signal|2026-12-14|AMZN|2026-12-14T16:20:00.000Z|entry_window_expired",
-    "bar_compare|2026-12-14|SPY|-|barcmp_692",
-    "bar_compare|2026-12-14|QQQ|-|barcmp_692",
     "bar_compare|2026-12-14|IWM|-|barcmp_692",
     "bar_compare|2026-12-14|NVDA|-|barcmp_692",
     "bar_compare|2026-12-14|TSLA|-|barcmp_692",
@@ -754,7 +748,13 @@
     "bar_compare|2026-12-14|IWM|-|barcmp_849",
     "bar_compare|2026-12-14|NVDA|-|barcmp_849",
     "bar_compare|2026-12-14|TSLA|-|barcmp_849",
-    "bar_compare|2026-12-14|AMZN|-|barcmp_849"
+    "bar_compare|2026-12-14|AMZN|-|barcmp_849",
+    "signal_bar_missing|2026-12-14|SPY|2026-12-14T18:55:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|QQQ|2026-12-14T18:55:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|IWM|2026-12-14T18:55:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|NVDA|2026-12-14T18:55:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|TSLA|2026-12-14T18:55:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:55:00Z|iex_missing"
   ],
   "lastProbeMs": 1797275374038,
   "lastBarCmpMs": 1797275374819
