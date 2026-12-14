@@ -388,6 +388,30 @@ const PREMARKET_MIN_BARS = 1;
 const NY_LEVELS_CUTOFF   = 10 * 60 + 30; // 10:30 New York
 const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
+// The instant today's REGULAR session opened, 09:30 New York, as an ISO
+// string Alpaca will take as a `start`.
+//
+// Why it exists: avgRange5 averages the trailing completed RTH bars of
+// the SAME day, and needs OPS.avgRangeMinBars of them. The default-feed
+// request used to start at lastBarSeen — the newest bar the SIGNAL feed
+// had sent — which on a 60-second cycle is a window of one or two bars.
+// So avgRange5 returned null on 305 of 305 signals from 12-08 to 12-14,
+// every one of them fell into OPS.insufficientRangeMeansFar, and not one
+// `near` entry could ever be armed. The fix is the WINDOW, not the rule:
+// ask for the session, and avgRange5 gets what it always asked for.
+//
+// Before 09:30 the start is in the future and the feed returns nothing,
+// which reads as "no range yet" — the same conservative answer as
+// before, and no signal is evaluated before 09:45 in any case.
+function sessionStartISO(nowMs = Date.now()) {
+  const ny = nyParts(new Date(nowMs));
+  if (!Number.isFinite(ny.min)) return null;
+  // Floor to the minute first: the offset is a whole number of minutes,
+  // and keeping the seconds would move the start inside the 09:30 bar.
+  const minute = Math.floor(nowMs / 60000) * 60000;
+  return new Date(minute - (ny.min - NY_RTH_OPEN) * 60 * 1000).toISOString();
+}
+
 // Both gates, derived from that day's close by one formula. A normal day
 // and a half day differ only in the close they are measured from, so
 // there is no branch here that could drift between the two.
@@ -1262,17 +1286,22 @@ async function processSymbol(state, symbol, today, gates) {
   // 2) New completed 5-minute bars since the last one seen.
   //
   // TWO fetches, and which is which matters:
-  //   rangeBars — the DEFAULT feed, exactly the request this line made
-  //     before. Its ONLY consumer is avgRange5 below: the far/near
-  //     threshold must not be computed from iex, whose 5-minute range is
-  //     measurably narrower, because a narrower range lowers the
-  //     threshold and turns `far` signals into `near` ones.
-  //   sigBars — SIGNAL_FEED. Every bar that a DECISION reads: the signal
-  //     close, the retest, the exit check, and the next bar's open at
-  //     entry.
+  //   rangeBars — the DEFAULT feed, from TODAY'S SESSION OPEN. Its only
+  //     consumer is avgRange5 below, which averages the trailing
+  //     completed RTH bars of the same day and needs at least
+  //     OPS.avgRangeMinBars of them. Starting this request at sinceISO
+  //     gave it a one-bar window, so it returned null on all 305 signals
+  //     from 12-08 to 12-14 and every one of them was forced `far`.
+  //     Still ONE request: a whole session is 78 five-minute bars,
+  //     two orders of magnitude inside the 10000 limit, so getBars takes
+  //     a single page. The threshold must not be computed from iex,
+  //     whose 5-minute range is measurably narrower.
+  //   sigBars — SIGNAL_FEED, from sinceISO. It only ever needs the bars
+  //     that closed since the last one it saw.
   const sinceISO = state.lastBarSeen[symbol]
     || new Date(Date.now() - 3 * 3600 * 1000).toISOString();
-  const rangeBars = await getBars(symbol, sinceISO, null);
+  const rangeStartISO = sessionStartISO() || sinceISO;
+  const rangeBars = await getBars(symbol, rangeStartISO, null);
   const sigBars = await getSignalBars(symbol, sinceISO, null);
   // Only bars that are strictly newer AND fully closed (a bar stamped at
   // T covers [T, T+5m), so it is complete once now >= T+5m).
@@ -1338,6 +1367,7 @@ async function processSymbol(state, symbol, today, gates) {
         logRecord(state, "signal", {
           day: today, symbol, barTime: bar.t, seq: "retest_confirmed",
           direction: pend.direction, levelKey: pend.levelKey, level: pend.level,
+          rangeBarsCount: rangeBars.length,
           close: bar.c, nextBarOpenAt: new Date(openMs).toISOString(),
           decision: "armed_entry", reason: "retest_confirmed",
         });
@@ -1353,6 +1383,7 @@ async function processSymbol(state, symbol, today, gates) {
       logRecord(state, "signal", {
         day: today, symbol, barTime: bar.t, seq: "degenerate",
         close: bar.c, levels: L, decision: "skipped", reason: sig.reason, crossed: sig.crossed,
+        rangeBarsCount: rangeBars.length,
       });
       continue;
     }
@@ -1361,6 +1392,7 @@ async function processSymbol(state, symbol, today, gates) {
         day: today, symbol, barTime: bar.t, seq: "late",
         direction: sig.direction, levelKey: sig.levelKey, level: sig.level, close: bar.c,
         decision: "skipped", reason: "past_last_entry",
+        rangeBarsCount: rangeBars.length,
       });
       continue;
     }
@@ -1380,6 +1412,11 @@ async function processSymbol(state, symbol, today, gates) {
       avgRange5: dist.avgRange == null ? null : +dist.avgRange.toFixed(4),
       farThreshold: dist.threshold == null ? null : +dist.threshold.toFixed(4),
       farMultiple: FAR_MULTIPLE,
+      // How many DEFAULT-feed bars the range was averaged over. A null
+      // avgRange5 next to a count under OPS.avgRangeMinBars says the
+      // window was short; next to a healthy count it would mean
+      // something else entirely.
+      rangeBarsCount: rangeBars.length,
     };
     if (dist.far) {
       state.pending[symbol] = {

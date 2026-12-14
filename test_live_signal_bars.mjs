@@ -83,6 +83,7 @@ const RE = {
   nyConst:  /const NY_PREMARKET_START = 4 \* 60;[\s\S]*?const NY_RTH_CLOSE {7}= 16 \* 60;[^\n]*/,
   barMs:    /const BAR_MS = 5 \* 60 \* 1000;/,
   entryLate:/const ENTRY_MAX_BARS_LATE = \d+;/,
+  sessionStart:/function sessionStartISO\(nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
   barcmpDay:/const BARCMP_LAST_DAY {8}= "[0-9-]+";/,
   cmpRun:   /async function runBarCompare\(state, today, nowNy, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
   probeRun: /async function runQuoteProbe\(state, today, nowNy, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
@@ -162,6 +163,8 @@ ${grab(RE.logRec, "logRecord")}
 ${grab(RE.nyFmt, "nyFmt")}
 ${grab(RE.nyParts, "nyParts")}
 ${grab(RE.nyConst, "nyConst")}
+${grab(/const hhmm = m => [^\n]*;/, "hhmm")}
+${grab(RE.sessionStart, "sessionStartISO")}
 function utcMin() { const n = new Date(); return n.getUTCHours() * 60 + n.getUTCMinutes(); }
 ${grab(RE.getBars, "getBars")}
 ${grab(RE.getSig, "getSignalBars")}
@@ -178,6 +181,7 @@ ${grab(RE.missing, "noteMissingSignalBars")}
 ${grab(RE.pending, "tryPendingEntry")}
 ${grab(RE.process, "processSymbol")}
 return { processSymbol, getBars, getSignalBars, noteMissingSignalBars, avgRange5,
+         sessionStartISO,
          classifyDistance, detectSignal, tryPendingEntry, logRecord, budget,
          C: { FEED, SIGNAL_FEED, FEED_MODE, SPEC_VERSION, BAR_MS, ENTRY_MAX_BARS_LATE,
               FAR_MULTIPLE, NY_OR15_END, NY_RTH_CLOSE } };
@@ -319,10 +323,21 @@ console.log("\n── 2) a live iex bar: signal, then a fill at the next open �
     /[?&]feed=iex(&|$)/.test(a.calls[1] || ""), a.calls[1], "feed=iex");
   check("the default request carries no feed at all",
     !/feed=/.test(a.calls[0] || ""), a.calls[0], "no feed token");
-  check("both asked for the same start and timeframe",
-    (/start=([^&]+)/.exec(a.calls[0]) || [])[1] === (/start=([^&]+)/.exec(a.calls[1]) || [])[1]
-    && a.calls.every(u => u.includes("timeframe=5Min")),
-    a.calls, "same window");
+  // The two windows are deliberately DIFFERENT now. The default feed is
+  // asked for today's session, because avgRange5 averages the trailing
+  // completed RTH bars of the day; the signal feed only needs what has
+  // closed since the last bar it sent.
+  check("the default request starts at today's session open, 09:30 New York",
+    decodeURIComponent((/start=([^&]+)/.exec(a.calls[0]) || [])[1] || "")
+      === "2026-12-14T14:30:00.000Z",
+    decodeURIComponent((/start=([^&]+)/.exec(a.calls[0]) || [])[1] || ""),
+    "2026-12-14T14:30:00.000Z");
+  check("the signal request starts at sinceISO, not at the session open",
+    decodeURIComponent((/start=([^&]+)/.exec(a.calls[1]) || [])[1] || "")
+      !== "2026-12-14T14:30:00.000Z",
+    decodeURIComponent((/start=([^&]+)/.exec(a.calls[1]) || [])[1] || ""), "sinceISO");
+  check("both are 5-minute bars", a.calls.every(u => u.includes("timeframe=5Min")),
+    a.calls, "timeframe=5Min");
 
   const near = recsOf(a, "signal").find(r => r.seq === "near");
   check("a NEAR signal was raised from the iex bar",
@@ -512,6 +527,103 @@ console.log("\n── 4) feeds that differ: levels and range stay on default ─
     !!s && Math.abs(s.distance - 0.4) < 1e-9, s && s.distance, 0.4);
 }
 
+
+// ── 4b) THE RANGE WINDOW: avgRange5 MUST NOT BE NULL ────────────────
+console.log("\n── 4b) three published opening bars give a real range ──");
+{
+  // THE BUG THIS SECTION EXISTS FOR. avgRange5 was null on 305 of 305
+  // signals from 12-08 to 12-14, because the default-feed request
+  // started at lastBarSeen — one or two bars on a 60-second cycle — and
+  // OPS.avgRangeMinBars is 3. Every signal therefore fell into
+  // OPS.insufficientRangeMeansFar and no `near` entry was ever armed.
+  // The rule did not change; the WINDOW did.
+  check("the session start is 09:30 New York, to the minute",
+    mk(twoFeeds([], [])).sessionStartISO(NOW) === "2026-12-14T14:30:00.000Z",
+    mk(twoFeeds([], [])).sessionStartISO(NOW), "2026-12-14T14:30:00.000Z");
+  check("…and the seconds of `now` do not leak into it",
+    mk(twoFeeds([], [])).sessionStartISO(NOW + 37 * 1000) === "2026-12-14T14:30:00.000Z",
+    mk(twoFeeds([], [])).sessionStartISO(NOW + 37 * 1000), "2026-12-14T14:30:00.000Z");
+  check("the rule itself is untouched: 3 bars minimum, 12 of lookback, 0.5 far",
+    (() => { const C = mk(twoFeeds([], [])).C; return C.FAR_MULTIPLE === 0.5; })()
+    && /avgRangeLookbackBars: 12,/.test(CODE) && /avgRangeMinBars: 3,/.test(CODE),
+    "a range constant moved", "3 / 12 / 0.5");
+
+  // The default feed has published exactly the three opening bars —
+  // 09:30, 09:35 and 09:40 — which is what it has at ~09:56, the minute
+  // the levels complete. iex is current and its 10:50 bar closes just
+  // 0.10 above or15h, which is INSIDE a real threshold and would have
+  // been forced `far` by a null range.
+  const OPEN3 = mkBars("2026-12-14T14:30:00Z", "2026-12-14T14:45:00Z");   // 3 bars, h-l = 0.60
+  const SIG = mkBars("2026-12-14T14:45:00Z", "2026-12-14T15:55:00Z",
+    (i, ms) => (ms === Date.parse("2026-12-14T15:50:00Z")
+      ? { o: 501.95, h: 502.15, l: 501.90, c: 502.10, v: 90000 } : {}));
+  const a = mk(twoFeeds(OPEN3, SIG), { price: async () => 502.05 });
+  const st = freshState();
+  const err = await safe(a, st, "SPY", TODAY, GATES);
+  check("processSymbol did not throw", err === null, err, "no throw");
+  const s = recsOf(a, "signal").find(r => r.seq === "near" || r.seq === "far");
+  check("a signal was raised", !!s, recsOf(a, "signal").map(r => r.seq), "near or far");
+  check("avgRange5 is NOT null — three published bars are enough",
+    !!s && s.avgRange5 !== null, s && s.avgRange5, "a number");
+  check("…it is the three opening bars' own range, 0.60",
+    !!s && Math.abs(s.avgRange5 - 0.6) < 1e-9, s && s.avgRange5, 0.6);
+  check("…so the threshold is a number too, not null",
+    !!s && Math.abs(s.farThreshold - 0.3) < 1e-9, s && s.farThreshold, 0.3);
+  check("THE SIGNAL IS NEAR, which a null range made impossible",
+    !!s && s.seq === "near" && s.decision === "armed_entry",
+    s && { seq: s.seq, d: s.decision }, "near / armed_entry");
+  check("…and it armed an entry rather than a retest",
+    !!st.pending.SPY === false && !!st.open.SPY,
+    { pending: !!st.pending.SPY, open: !!st.open.SPY }, "filled, nothing left pending");
+  check("rangeBarsCount is recorded, and says three",
+    !!s && s.rangeBarsCount === 3, s && s.rangeBarsCount, 3);
+
+  // Two bars is still not enough — the rule is unchanged, so it still
+  // refuses rather than averaging what it has.
+  {
+    const OPEN2 = mkBars("2026-12-14T14:30:00Z", "2026-12-14T14:40:00Z");  // 2 bars
+    const b = mk(twoFeeds(OPEN2, SIG), { price: async () => 502.05 });
+    const stb = freshState();
+    await safe(b, stb, "SPY", TODAY, GATES);
+    const s2 = recsOf(b, "signal").find(r => r.seq === "near" || r.seq === "far");
+    check("two published bars are still not enough — the rule is unchanged",
+      !!s2 && s2.avgRange5 === null, s2 && s2.avgRange5, null);
+    check("…and the conservative branch still forces `far`",
+      !!s2 && s2.seq === "far", s2 && s2.seq, "far");
+    check("…with rangeBarsCount: 2, so the reason is readable from the log",
+      !!s2 && s2.rangeBarsCount === 2, s2 && s2.rangeBarsCount, 2);
+  }
+
+  // The whole session, which is what the window asks for once the day is
+  // under way: avgRange5 takes the trailing 12, exactly as before.
+  {
+    const FULL = mkBars("2026-12-14T14:30:00Z", "2026-12-14T15:45:00Z");   // 15 bars
+    const c = mk(twoFeeds(FULL, SIG), { price: async () => 502.05 });
+    const stc = freshState();
+    await safe(c, stc, "SPY", TODAY, GATES);
+    const s3 = recsOf(c, "signal").find(r => r.seq === "near" || r.seq === "far");
+    check("with a full session the range is still the trailing 12 bars' own",
+      !!s3 && Math.abs(s3.avgRange5 - 0.6) < 1e-9, s3 && s3.avgRange5, 0.6);
+    check("…and rangeBarsCount reports the whole window it was given",
+      !!s3 && s3.rangeBarsCount === 15, s3 && s3.rangeBarsCount, 15);
+    check("…still one default-feed request for it",
+      c.calls.filter(u => !isSig(u)).length === 1,
+      c.calls.filter(u => !isSig(u)).length, 1);
+  }
+
+  // rangeBarsCount reaches the other signal records too.
+  {
+    const DEGEN = mkBars("2026-12-14T14:45:00Z", "2026-12-14T15:55:00Z",
+      (i, ms) => (ms === Date.parse("2026-12-14T15:50:00Z") ? { c: 600 } : {}));
+    const d = mk(twoFeeds(OPEN3, DEGEN), { price: async () => 600 });
+    await safe(d, freshState(), "SPY", TODAY, GATES);
+    const any = recsOf(d, "signal")[0];
+    check("every signal record carries rangeBarsCount, not only near/far",
+      !!any && typeof any.rangeBarsCount === "number",
+      any && { seq: any.seq, n: any.rangeBarsCount }, "a number");
+  }
+}
+
 // ── 5) iex REFUSED (403) ────────────────────────────────────────────
 console.log("\n── 5) the signal feed refuses: nothing is invented ──");
 {
@@ -678,6 +790,9 @@ console.log("\n── 9) the rest of the shadow is untouched ──");
     (t => stripComments(t)
       .replace(/\n *const sigBars = await getSignalBars\(symbol, sinceISO, null\);/, "")
       .replace(/\n *noteMissingSignalBars\([^\n]*\);/, "")
+      .replace(/\n *const rangeStartISO = sessionStartISO\(\) \|\| sinceISO;/, "")
+      .replace(/getBars\(symbol, rangeStartISO, null\)/, "getBars(symbol, sinceISO, null)")
+      .replace(/\n *rangeBarsCount: rangeBars\.length,/g, "")
       .replace(/rangeBars/g, "bars").replace(/sigBars/g, "bars")
       .replace(/\n{3,}/g, "\n\n"))(grab(RE.process, "process"))
       === (t => stripComments(t).replace(/\n{3,}/g, "\n\n"))(grab(RE.process, "process@base", BASE)),

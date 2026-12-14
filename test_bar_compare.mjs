@@ -1027,6 +1027,13 @@ console.log("\n── 11) the shadow's own rules are untouched ──");
   const normProcess = t => stripComments(t)
     .replace(/\n *const sigBars = await getSignalBars\(symbol, sinceISO, null\);/, "")
     .replace(/\n *noteMissingSignalBars\([^\n]*\);/, "")
+    // The range window moved to the session open on 2026-12-14, after
+    // avgRange5 was found null on 305 of 305 signals, and every signal
+    // record gained rangeBarsCount. Undo those too, so what is compared
+    // is still "processSymbol apart from the feed split".
+    .replace(/\n *const rangeStartISO = sessionStartISO\(\) \|\| sinceISO;/, "")
+    .replace(/getBars\(symbol, rangeStartISO, null\)/, "getBars(symbol, sinceISO, null)")
+    .replace(/\n *rangeBarsCount: rangeBars\.length,/g, "")
     .replace(/rangeBars/g, "bars")
     .replace(/sigBars/g, "bars")
     // Removing a line that sat between two blank ones leaves a double
