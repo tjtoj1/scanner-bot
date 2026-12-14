@@ -190,7 +190,7 @@ return { processSymbol, getBars, getSignalBars, noteMissingSignalBars, avgRange5
   return { ...api, calls, lines, recs: () => lines.map(l => JSON.parse(l)) };
 }
 
-// Every lifted function therefore sees 2026-12-14T16:00:00Z — 11:00 New
+// Every lifted function therefore sees 2026-12-14T15:56:00Z — 10:56 New
 // York — whatever the wall clock says when the suite runs.
 
 const isSig = u => u.includes("feed=iex") || u.includes("feed=sip_test");
