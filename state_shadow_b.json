@@ -1,6 +1,6 @@
 {
   "day": "2026-12-14",
-  "rev": 2163,
+  "rev": 2164,
   "levels": {
     "SPY": {
       "pdh": 711.43,
@@ -355,18 +355,6 @@
   "tradesToday": {},
   "contextLoggedFor": null,
   "seen": [
-    "signal|2026-12-14|SPY|2026-12-14T14:45:00Z|far",
-    "signal|2026-12-14|QQQ|2026-12-14T14:45:00Z|far",
-    "signal|2026-12-14|IWM|2026-12-14T14:45:00Z|far",
-    "signal|2026-12-14|TSLA|2026-12-14T14:45:00Z|far",
-    "signal|2026-12-14|AMZN|2026-12-14T14:45:00Z|far",
-    "quote_probe|2026-12-14|SPY|-|probe_600",
-    "bar_compare|2026-12-14|SPY|-|barcmp_600",
-    "bar_compare|2026-12-14|QQQ|-|barcmp_600",
-    "bar_compare|2026-12-14|IWM|-|barcmp_600",
-    "bar_compare|2026-12-14|NVDA|-|barcmp_600",
-    "bar_compare|2026-12-14|TSLA|-|barcmp_600",
-    "bar_compare|2026-12-14|AMZN|-|barcmp_600",
     "quote_probe|2026-12-14|SPY|-|probe_606",
     "quote_probe|2026-12-14|SPY|-|probe_612",
     "bar_compare|2026-12-14|SPY|-|barcmp_616",
@@ -754,8 +742,20 @@
     "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:00:00Z|iex_missing",
     "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:05:00Z|iex_missing",
     "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:10:00Z|iex_missing",
-    "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:15:00Z|iex_missing"
+    "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:15:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|SPY|2026-12-14T18:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|QQQ|2026-12-14T18:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|IWM|2026-12-14T18:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|NVDA|2026-12-14T18:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|TSLA|2026-12-14T18:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-14|AMZN|2026-12-14T18:20:00Z|iex_missing",
+    "bar_compare|2026-12-14|SPY|-|barcmp_818",
+    "bar_compare|2026-12-14|QQQ|-|barcmp_818",
+    "bar_compare|2026-12-14|IWM|-|barcmp_818",
+    "bar_compare|2026-12-14|NVDA|-|barcmp_818",
+    "bar_compare|2026-12-14|TSLA|-|barcmp_818",
+    "bar_compare|2026-12-14|AMZN|-|barcmp_818"
   ],
   "lastProbeMs": 1797273211241,
-  "lastBarCmpMs": 1797272574849
+  "lastBarCmpMs": 1797273497231
 }
