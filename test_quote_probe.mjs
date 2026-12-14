@@ -55,6 +55,10 @@ const check = (name, ok, got, want) => {
 };
 
 const RE = {
+  // Used by the narrowed pins in the "nothing else moved" section.
+  spec:    /const SPEC_VERSION {3}= [\s\S]*?const HALF_DAYS = \{[^\n]*\};/,
+  process: /async function processSymbol\([\s\S]*?\n\}/,
+  getBars2:/async function getBars\(symbol, startISO, endISO\) \{[\s\S]*?\n\}/,
   probe:  /const PROBE_VERSION {10}= \d+;[\s\S]*?\nfunction probeOccSymbol\(symbol, spot, nyDate\) \{[\s\S]*?\n\}/,
   run:    /async function runQuoteProbe\(state, today, nowNy, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
   budget: /const MAX_REQUESTS_PER_RUN = \d+;[\s\S]*?\nasync function getJSON\(url\) \{[\s\S]*?\n\}/,
@@ -93,6 +97,7 @@ const HEADERS = { "APCA-API-KEY-ID": "SECRET-KEY-ID-VALUE", "APCA-API-SECRET-KEY
 const DATA_BASE = "https://data.alpaca.markets/v2";
 const warn = () => {};
 const SPEC_VERSION = "x", SCHEMA_VERSION = 1, SUGGESTION_VERSION = 1;
+const FEED_MODE = "hybrid_iex_signal";   // logRecord stamps it centrally
 const LOG_FILE = "shadow_b.jsonl";
 const fs = fsStub;
 ${grab(RE.seenCap, "seenCap")}
@@ -506,7 +511,6 @@ console.log("\n── 7) one quote_probe record per probe ──");
 console.log("\n── 8) the shadow's own rules are untouched ──");
 {
   for (const [label, re] of [
-    ["the spec constants", /const SPEC_VERSION {3}= [\s\S]*?const HALF_DAYS = \{[^\n]*\};/],
     ["sessionGates()", /function sessionGates\(day\) \{[\s\S]*?\n\}/],
     ["computeLevels()", /function computeLevels\(bars, today\) \{[\s\S]*?\n\}/],
     ["levelsComplete()", /function levelsComplete\(L\) \{[\s\S]*?\n\}/],
@@ -515,15 +519,73 @@ console.log("\n── 8) the shadow's own rules are untouched ──");
     ["ladderStopPct()", /function ladderStopPct\(peakPct\) \{[\s\S]*?\n\}/],
     ["decideExit()", /function decideExit\([\s\S]*?\n\}/],
     ["tryPendingEntry()", /async function tryPendingEntry\([\s\S]*?\n\}/],
-    ["processSymbol()", /async function processSymbol\([\s\S]*?\n\}/],
     ["getQuoteLegs()", /async function getQuoteLegs\(optSym\) \{[\s\S]*?\n\}/],
     ["getBars()", /async function getBars\(symbol, startISO, endISO\) \{[\s\S]*?\n\}/],
-    ["logRecord()", /function logRecord\(state, type, body\) \{[\s\S]*?\n\}/],
     ["the kill switch", /const ENABLED = process\.env\.SHADOW_B_ENABLED === "true";/],
   ]) {
     check(`${label} byte-identical to ${BASE_SHA.slice(0, 8)}`,
       grab(re, label) === grab(re, `${label}@base`, BASE), "changed", "identical");
   }
+
+  // ── THREE PINS NARROWED on 2026-12-14, none dropped ──
+  // The hybrid signal feed changed exactly three of the regions above,
+  // and each is narrowed to the invariant it was protecting rather than
+  // removed. Everything else in the list is still byte-identical.
+  //
+  // 1) The spec constants: only the SPEC_VERSION string moved. Every
+  //    threshold, gate, level name, ladder step and HALF_DAYS entry must
+  //    still match the base byte for byte.
+  const stripComments = t => t.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
+  const specBody = t => stripComments(t).replace(/const SPEC_VERSION   = "[0-9-]+";/, "<VERSION>");
+  check("the spec constants, apart from the version string, byte-identical",
+    specBody(grab(RE.spec, "spec")) === specBody(grab(RE.spec, "spec@base", BASE)),
+    "a threshold or a rule moved", "identical");
+  check("…and the version string itself is the bumped one",
+    /const SPEC_VERSION   = "2026-12-14";/.test(SRC), "not bumped", "2026-12-14");
+  // 2) logRecord: it gained the central feedMode stamp and nothing else.
+  check("logRecord gained only the feedMode stamp",
+    stripComments(grab(RE.logRec, "logRecord")).replace(/\n *feedMode: FEED_MODE,/, "")
+      === stripComments(grab(RE.logRec, "logRecord@base", BASE)),
+    "changed beyond feedMode", "identical");
+  check("…and feedMode is stamped centrally, so no record type can omit it",
+    (SRC.match(/feedMode: FEED_MODE,/g) || []).length >= 1
+    && /const FEED_MODE = "hybrid_iex_signal";/.test(SRC),
+    "not central", "stamped in logRecord");
+  // 3) processSymbol: the decision bars come from the signal feed and the
+  //    far/near range from the default feed. Undo exactly those edits and
+  //    the function must be the base again — so any OTHER change to it,
+  //    a threshold or an ordering included, still fails here.
+  const normProcess = t => stripComments(t)
+    .replace(/\n *const sigBars = await getSignalBars\(symbol, sinceISO, null\);/, "")
+    .replace(/\n *noteMissingSignalBars\([^\n]*\);/, "")
+    // The range window moved to the session open on 2026-12-14, after
+    // avgRange5 was found null on 305 of 305 signals, and every signal
+    // record gained rangeBarsCount. Undo those too, so what is compared
+    // is still "processSymbol apart from the feed split".
+    .replace(/\n *const rangeStartISO = sessionStartISO\(\) \|\| sinceISO;/, "")
+    .replace(/getBars\(symbol, rangeStartISO, null\)/, "getBars(symbol, sinceISO, null)")
+    .replace(/\n *rangeBarsCount: rangeBars\.length,/g, "")
+    .replace(/rangeBars/g, "bars")
+    .replace(/sigBars/g, "bars")
+    // Removing a line that sat between two blank ones leaves a double
+    // blank; both sides are collapsed the same way so the comparison is
+    // about the CODE, not about where a comment block used to be.
+    .replace(/\n{3,}/g, "\n\n");
+  check("processSymbol changed only where the two feeds are chosen",
+    normProcess(grab(RE.process, "processSymbol"))
+      === normProcess(grab(RE.process, "processSymbol@base", BASE)),
+    "changed beyond the feed split", "identical");
+  check("…and the decision paths really do read the signal feed",
+    /const fresh = sigBars\.filter/.test(SRC)
+    && (SRC.match(/tryPendingEntry\(state, symbol, today, gates, sigBars\)/g) || []).length === 2,
+    "a decision path still reads the default feed", "fresh + both entry paths");
+  check("…and the far/near range still reads the DEFAULT feed",
+    /avgRange5\(rangeBars, today, bar\.t\)/.test(SRC)
+    && !/avgRange5\(sigBars/.test(SRC), "the range moved to iex", "rangeBars");
+  check("getBars itself is still byte-identical — no level can come from iex",
+    grab(RE.getBars2, "getBars") === grab(RE.getBars2, "getBars@base", BASE),
+    "changed", "identical");
+
   check("getJSON and the shared budget are byte-identical",
     grab(RE.budget, "budget") === grab(RE.budget, "budget@base", BASE), "changed", "identical");
   // Narrowed, not dropped, when the bar feed compare added its own
