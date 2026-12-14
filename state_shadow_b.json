@@ -1,6 +1,6 @@
 {
   "day": "2026-12-14",
-  "rev": 1996,
+  "rev": 1997,
   "levels": {
     "SPY": {
       "pdh": 711.43,
@@ -377,8 +377,9 @@
     "bar_compare|2026-12-14|IWM|-|barcmp_616",
     "bar_compare|2026-12-14|NVDA|-|barcmp_616",
     "bar_compare|2026-12-14|TSLA|-|barcmp_616",
-    "bar_compare|2026-12-14|AMZN|-|barcmp_616"
+    "bar_compare|2026-12-14|AMZN|-|barcmp_616",
+    "quote_probe|2026-12-14|SPY|-|probe_618"
   ],
-  "lastProbeMs": 1797261153697,
+  "lastProbeMs": 1797261510369,
   "lastBarCmpMs": 1797261367846
 }
