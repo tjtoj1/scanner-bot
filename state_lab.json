@@ -12,13 +12,15 @@
   },
   "_sigCounts": {
     "day": "2026-12-15",
-    "no_signal": 96
+    "no_signal": 104
   },
   "_sigSeen": {
     "day": "2026-12-15",
     "keys": [
       "NVDA|14:15|S|equity_drawdown_halt",
-      "TSLA|14:15|S|equity_drawdown_halt"
+      "TSLA|14:15|S|equity_drawdown_halt",
+      "SPY|14:30|S|equity_drawdown_halt",
+      "TSLA|14:30|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
@@ -52,12 +54,21 @@
         "revised": false
       },
       "TSLA": {
-        "t": "2026-12-15T14:15:00Z",
-        "h": 376.19,
-        "l": 372.2911,
-        "c": 375.69,
-        "v": 343124,
-        "firstSeenMs": 1797345052686,
+        "t": "2026-12-15T14:30:00Z",
+        "h": 379.02,
+        "l": 369.6,
+        "c": 377.58,
+        "v": 5293157,
+        "firstSeenMs": 1797345928696,
+        "revised": false
+      },
+      "SPY": {
+        "t": "2026-12-15T14:30:00Z",
+        "h": 701.89,
+        "l": 699.63,
+        "c": 700.63,
+        "v": 2553687,
+        "firstSeenMs": 1797345926577,
         "revised": false
       }
     }
