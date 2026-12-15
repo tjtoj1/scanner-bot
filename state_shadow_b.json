@@ -1,6 +1,6 @@
 {
   "day": "2026-12-15",
-  "rev": 2369,
+  "rev": 2370,
   "levels": {
     "SPY": {
       "pdh": 711.64,
@@ -301,8 +301,8 @@
       "entryMid": 2.525,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -3.76,
-      "samples": 5,
+      "lastPct": -13.86,
+      "samples": 6,
       "openedAt": "2026-12-15T15:00:27.414Z"
     },
     "IWM": {
@@ -328,8 +328,8 @@
       "entryMid": 0.805,
       "qty": 1,
       "peakPct": 36.02,
-      "lastPct": 36.02,
-      "samples": 5,
+      "lastPct": 19.88,
+      "samples": 6,
       "openedAt": "2026-12-15T15:00:28.609Z"
     },
     "NVDA": {
@@ -355,8 +355,8 @@
       "entryMid": 1.86,
       "qty": 1,
       "peakPct": 3.49,
-      "lastPct": 0.27,
-      "samples": 5,
+      "lastPct": -3.76,
+      "samples": 6,
       "openedAt": "2026-12-15T15:00:29.757Z"
     },
     "AMZN": {
@@ -382,8 +382,8 @@
       "entryMid": 2.7,
       "qty": 1,
       "peakPct": 5.19,
-      "lastPct": 5.19,
-      "samples": 5,
+      "lastPct": 1.48,
+      "samples": 6,
       "openedAt": "2026-12-15T15:00:31.436Z"
     }
   },
