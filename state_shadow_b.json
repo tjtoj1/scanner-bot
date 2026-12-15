@@ -1,6 +1,6 @@
 {
   "day": "2026-12-15",
-  "rev": 2630,
+  "rev": 2631,
   "levels": {
     "SPY": {
       "pdh": 711.64,
@@ -297,20 +297,6 @@
   },
   "contextLoggedFor": null,
   "seen": [
-    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T19:25:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|IWM|2026-12-15T19:25:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T19:25:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T19:25:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T19:25:00Z|iex_missing",
-    "bar_compare|2026-12-15|SPY|-|barcmp_880",
-    "bar_compare|2026-12-15|QQQ|-|barcmp_880",
-    "bar_compare|2026-12-15|IWM|-|barcmp_880",
-    "bar_compare|2026-12-15|NVDA|-|barcmp_880",
-    "bar_compare|2026-12-15|TSLA|-|barcmp_880",
-    "bar_compare|2026-12-15|AMZN|-|barcmp_880",
-    "signal_bar_missing|2026-12-15|SPY|2026-12-15T17:25:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|SPY|2026-12-15T17:30:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T17:25:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|QQQ|2026-12-15T17:30:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|IWM|2026-12-15T17:25:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|IWM|2026-12-15T17:30:00Z|iex_missing",
@@ -696,8 +682,22 @@
     "signal_bar_missing|2026-12-15|TSLA|2026-12-15T19:20:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|AMZN|2026-12-15T17:10:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|AMZN|2026-12-15T17:15:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T17:20:00Z|iex_missing"
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T17:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T17:15:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T17:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T19:25:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T17:15:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T17:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T19:25:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|IWM|2026-12-15T17:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|IWM|2026-12-15T19:25:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T17:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T19:25:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T17:20:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T19:25:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T19:25:00Z|iex_missing",
+    "quote_probe|2026-12-15|SPY|-|probe_919"
   ],
-  "lastProbeMs": 1797365630917,
+  "lastProbeMs": 1797365985083,
   "lastBarCmpMs": 1797365488965
 }
