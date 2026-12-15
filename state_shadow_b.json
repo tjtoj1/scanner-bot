@@ -1,6 +1,6 @@
 {
   "day": "2026-12-15",
-  "rev": 2550,
+  "rev": 2551,
   "levels": {
     "SPY": {
       "pdh": 711.64,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-15T18:35:00Z",
-    "QQQ": "2026-12-15T18:35:00Z",
-    "IWM": "2026-12-15T18:35:00Z",
-    "NVDA": "2026-12-15T18:35:00Z",
-    "TSLA": "2026-12-15T18:35:00Z",
-    "AMZN": "2026-12-15T18:35:00Z"
+    "SPY": "2026-12-15T18:40:00Z",
+    "QQQ": "2026-12-15T18:40:00Z",
+    "IWM": "2026-12-15T18:40:00Z",
+    "NVDA": "2026-12-15T18:40:00Z",
+    "TSLA": "2026-12-15T18:40:00Z",
+    "AMZN": "2026-12-15T18:40:00Z"
   },
   "open": {},
   "pending": {
@@ -297,13 +297,6 @@
   },
   "contextLoggedFor": null,
   "seen": [
-    "bar_compare|2026-12-15|TSLA|-|barcmp_601",
-    "bar_compare|2026-12-15|AMZN|-|barcmp_601",
-    "signal_bar_missing|2026-12-15|SPY|2026-12-15T14:50:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T14:50:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|IWM|2026-12-15T14:50:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T14:50:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T14:50:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|AMZN|2026-12-15T14:50:00Z|iex_missing",
     "quote_probe|2026-12-15|SPY|-|probe_605",
     "signal_bar_missing|2026-12-15|SPY|2026-12-15T14:55:00Z|iex_missing",
@@ -696,8 +689,15 @@
     "signal_bar_missing|2026-12-15|TSLA|2026-12-15T14:45:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|TSLA|2026-12-15T18:25:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|AMZN|2026-12-15T14:45:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T18:25:00Z|iex_missing"
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T18:25:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T18:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T18:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|IWM|2026-12-15T18:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T18:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T18:30:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T18:30:00Z|iex_missing",
+    "quote_probe|2026-12-15|SPY|-|probe_825"
   ],
-  "lastProbeMs": 1797359967721,
+  "lastProbeMs": 1797360322649,
   "lastBarCmpMs": 1797359968484
 }
