@@ -1,5 +1,5 @@
 {
-  "_lastDay": "2026-12-14",
+  "_lastDay": "2026-12-15",
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-14",
   "_cooldowns": {},
@@ -11,31 +11,14 @@
     ]
   },
   "_sigCounts": {
-    "day": "2026-12-14",
-    "no_signal": 3169,
-    "past_last_entry": 314
+    "day": "2026-12-15",
+    "no_signal": 8
   },
   "_sigSeen": {
-    "day": "2026-12-14",
+    "day": "2026-12-15",
     "keys": [
-      "SPY|14:30|S|equity_drawdown_halt",
-      "QQQ|14:30|S|equity_drawdown_halt",
-      "IWM|14:30|S|equity_drawdown_halt",
-      "TSLA|14:30|S|equity_drawdown_halt",
-      "AMZN|14:45|S|equity_drawdown_halt",
-      "SPY|16:30|S|equity_drawdown_halt",
-      "IWM|16:30|S|equity_drawdown_halt",
-      "SPY|16:45|S|equity_drawdown_halt",
-      "IWM|16:45|S|equity_drawdown_halt",
-      "NVDA|16:45|S|equity_drawdown_halt",
-      "QQQ|17:00|S|equity_drawdown_halt",
-      "IWM|17:00|S|equity_drawdown_halt",
-      "SPY|17:15|S|equity_drawdown_halt",
-      "QQQ|17:15|S|equity_drawdown_halt",
-      "IWM|17:15|S|equity_drawdown_halt",
-      "NVDA|17:15|S|equity_drawdown_halt",
-      "AMZN|17:15|S|equity_drawdown_halt",
-      "TSLA|18:30|S|equity_drawdown_halt"
+      "NVDA|14:15|S|equity_drawdown_halt",
+      "TSLA|14:15|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
@@ -57,60 +40,24 @@
     "resumedAt": "2026-12-03T14:31:38.154Z"
   },
   "_barSeen": {
-    "day": "2026-12-14",
+    "day": "2026-12-15",
     "bars": {
-      "SPY": {
-        "t": "2026-12-14T17:15:00Z",
-        "h": 703.06,
-        "l": 699.49,
-        "c": 699.93,
-        "v": 1811045,
-        "firstSeenMs": 1797269466639,
-        "revised": false
-      },
-      "QQQ": {
-        "t": "2026-12-14T17:15:00Z",
-        "h": 638.8,
-        "l": 634.64,
-        "c": 635.19,
-        "v": 2018953,
-        "firstSeenMs": 1797269467724,
-        "revised": false
-      },
-      "IWM": {
-        "t": "2026-12-14T17:15:00Z",
-        "h": 262.33,
-        "l": 261.42,
-        "c": 261.54,
-        "v": 960272,
-        "firstSeenMs": 1797269468546,
+      "NVDA": {
+        "t": "2026-12-15T14:15:00Z",
+        "h": 124.26,
+        "l": 122.86,
+        "c": 123.2,
+        "v": 1088040,
+        "firstSeenMs": 1797345051872,
         "revised": false
       },
       "TSLA": {
-        "t": "2026-12-14T18:30:00Z",
-        "h": 368.03,
-        "l": 363.28,
-        "c": 367.2925,
-        "v": 1698149,
-        "firstSeenMs": 1797273921781,
-        "revised": false
-      },
-      "AMZN": {
-        "t": "2026-12-14T17:15:00Z",
-        "h": 253.08,
-        "l": 251.035,
-        "c": 251.04,
-        "v": 1052457,
-        "firstSeenMs": 1797269470053,
-        "revised": false
-      },
-      "NVDA": {
-        "t": "2026-12-14T17:15:00Z",
-        "h": 125.8701,
-        "l": 124.72,
-        "c": 125.01,
-        "v": 8775214,
-        "firstSeenMs": 1797269469251,
+        "t": "2026-12-15T14:15:00Z",
+        "h": 376.19,
+        "l": 372.2911,
+        "c": 375.69,
+        "v": 343124,
+        "firstSeenMs": 1797345052686,
         "revised": false
       }
     }

@@ -1,31 +1,6 @@
 {
-  "_lastDay": "2026-12-14",
-  "_dailyTrades": [
-    {
-      "day": "2026-12-14",
-      "symbol": "SPY",
-      "signal": "CALL",
-      "pnl": 0
-    },
-    {
-      "day": "2026-12-14",
-      "symbol": "QQQ",
-      "signal": "CALL",
-      "pnl": 0
-    },
-    {
-      "day": "2026-12-14",
-      "symbol": "SPY",
-      "signal": "PUT",
-      "pnl": 0
-    },
-    {
-      "day": "2026-12-14",
-      "symbol": "QQQ",
-      "signal": "PUT",
-      "pnl": 0
-    }
-  ],
+  "_lastDay": "2026-12-15",
+  "_dailyTrades": [],
   "_cooldowns": {
     "SPY_CALL": "2026-12-14T18:57:39.336Z",
     "QQQ_CALL": "2026-12-14T18:57:39.524Z",
