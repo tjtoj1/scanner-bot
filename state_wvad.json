@@ -45,25 +45,5 @@
     "atrAtEntry": 2.1981,
     "slStock": 696.48,
     "dte": 0
-  },
-  "QQQ": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "QQQ261215P00633000",
-    "strike": "633",
-    "entryPremium": 1.725,
-    "qty": 2,
-    "entryTime": 1797355847136,
-    "stopOrderId": "39ecc8b9-2653-4440-af0b-9ebf45065e7f",
-    "hardStopPrice": 1.12,
-    "entryStockPrice": 633.045,
-    "wvadSumAtEntry": -7558195.28,
-    "signalLineAtEntry": -7107384.76,
-    "atrAtEntry": 2.7746,
-    "slStock": 637.21,
-    "dte": 0,
-    "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 13.33333333333333
   }
 }
