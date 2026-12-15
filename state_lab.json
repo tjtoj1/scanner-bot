@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-15",
-    "no_signal": 288
+    "no_signal": 294
   },
   "_sigSeen": {
     "day": "2026-12-15",
@@ -22,7 +22,10 @@
       "SPY|14:30|S|equity_drawdown_halt",
       "TSLA|14:30|S|equity_drawdown_halt",
       "SPY|14:45|S|equity_drawdown_halt",
-      "IWM|14:45|S|equity_drawdown_halt"
+      "IWM|14:45|S|equity_drawdown_halt",
+      "SPY|15:00|S|equity_drawdown_halt",
+      "IWM|15:00|S|equity_drawdown_halt",
+      "NVDA|15:00|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
@@ -47,12 +50,12 @@
     "day": "2026-12-15",
     "bars": {
       "NVDA": {
-        "t": "2026-12-15T14:15:00Z",
-        "h": 124.26,
-        "l": 122.86,
-        "c": 123.2,
-        "v": 1088040,
-        "firstSeenMs": 1797345051872,
+        "t": "2026-12-15T15:00:00Z",
+        "h": 123.13,
+        "l": 120.28,
+        "c": 120.31,
+        "v": 17229495,
+        "firstSeenMs": 1797347725634,
         "revised": false
       },
       "TSLA": {
@@ -65,21 +68,21 @@
         "revised": false
       },
       "SPY": {
-        "t": "2026-12-15T14:45:00Z",
-        "h": 700.81,
-        "l": 697.52,
-        "c": 697.71,
-        "v": 2306432,
-        "firstSeenMs": 1797346814149,
-        "revised": true
+        "t": "2026-12-15T15:00:00Z",
+        "h": 698.74,
+        "l": 694.6,
+        "c": 694.615,
+        "v": 2429136,
+        "firstSeenMs": 1797347723555,
+        "revised": false
       },
       "IWM": {
-        "t": "2026-12-15T14:45:00Z",
-        "h": 261.11,
-        "l": 260.15,
-        "c": 260.39,
-        "v": 1009776,
-        "firstSeenMs": 1797346816524,
+        "t": "2026-12-15T15:00:00Z",
+        "h": 260.62,
+        "l": 259.13,
+        "c": 259.1301,
+        "v": 983806,
+        "firstSeenMs": 1797347724679,
         "revised": false
       }
     }
