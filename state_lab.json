@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-15",
-    "no_signal": 294
+    "no_signal": 300
   },
   "_sigSeen": {
     "day": "2026-12-15",
@@ -56,7 +56,7 @@
         "c": 120.31,
         "v": 17229495,
         "firstSeenMs": 1797347725634,
-        "revised": false
+        "revised": true
       },
       "TSLA": {
         "t": "2026-12-15T14:30:00Z",
