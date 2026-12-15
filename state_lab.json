@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-15",
-    "no_signal": 200
+    "no_signal": 208
   },
   "_sigSeen": {
     "day": "2026-12-15",
@@ -71,7 +71,7 @@
         "c": 697.71,
         "v": 2306432,
         "firstSeenMs": 1797346814149,
-        "revised": false
+        "revised": true
       },
       "IWM": {
         "t": "2026-12-15T14:45:00Z",
