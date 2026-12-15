@@ -1,6 +1,6 @@
 {
   "day": "2026-12-15",
-  "rev": 2372,
+  "rev": 2373,
   "levels": {
     "SPY": {
       "pdh": 711.64,
@@ -300,9 +300,9 @@
       "entryAsk": 2.53,
       "entryMid": 2.525,
       "qty": 1,
-      "peakPct": 0,
-      "lastPct": -1.58,
-      "samples": 8,
+      "peakPct": 17.03,
+      "lastPct": 17.03,
+      "samples": 9,
       "openedAt": "2026-12-15T15:00:27.414Z"
     },
     "IWM": {
@@ -327,9 +327,9 @@
       "entryAsk": 0.81,
       "entryMid": 0.805,
       "qty": 1,
-      "peakPct": 36.02,
-      "lastPct": 33.54,
-      "samples": 8,
+      "peakPct": 42.24,
+      "lastPct": 42.24,
+      "samples": 9,
       "openedAt": "2026-12-15T15:00:28.609Z"
     },
     "NVDA": {
@@ -354,9 +354,9 @@
       "entryAsk": 1.87,
       "entryMid": 1.86,
       "qty": 1,
-      "peakPct": 4.3,
-      "lastPct": 4.3,
-      "samples": 8,
+      "peakPct": 24.46,
+      "lastPct": 24.46,
+      "samples": 9,
       "openedAt": "2026-12-15T15:00:29.757Z"
     },
     "AMZN": {
@@ -382,8 +382,8 @@
       "entryMid": 2.7,
       "qty": 1,
       "peakPct": 10.93,
-      "lastPct": 10.93,
-      "samples": 8,
+      "lastPct": 10.37,
+      "samples": 9,
       "openedAt": "2026-12-15T15:00:31.436Z"
     }
   },
@@ -468,8 +468,9 @@
     "signal_bar_missing|2026-12-15|IWM|2026-12-15T14:55:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|NVDA|2026-12-15T14:55:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|TSLA|2026-12-15T14:55:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T14:55:00Z|iex_missing"
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T14:55:00Z|iex_missing",
+    "quote_probe|2026-12-15|SPY|-|probe_611"
   ],
-  "lastProbeMs": 1797347133652,
+  "lastProbeMs": 1797347505930,
   "lastBarCmpMs": 1797346907471
 }
