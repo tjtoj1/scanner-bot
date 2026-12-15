@@ -1,6 +1,6 @@
 {
   "day": "2026-12-15",
-  "rev": 2573,
+  "rev": 2574,
   "levels": {
     "SPY": {
       "pdh": 711.64,
@@ -297,15 +297,6 @@
   },
   "contextLoggedFor": null,
   "seen": [
-    "signal_bar_missing|2026-12-15|SPY|2026-12-15T16:10:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T16:10:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|IWM|2026-12-15T16:10:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T16:10:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T16:10:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T16:10:00Z|iex_missing",
-    "quote_probe|2026-12-15|SPY|-|probe_688",
-    "signal_bar_missing|2026-12-15|SPY|2026-12-15T16:15:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T16:15:00Z|iex_missing",
     "signal|2026-12-15|QQQ|2026-12-15T16:25:00Z|retest_confirmed",
     "entry|2026-12-15|QQQ|2026-12-15T16:30:00.000Z|entry",
     "signal_bar_missing|2026-12-15|IWM|2026-12-15T16:15:00Z|iex_missing",
@@ -696,7 +687,16 @@
     "signal_bar_missing|2026-12-15|AMZN|2026-12-15T15:50:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|AMZN|2026-12-15T15:55:00Z|iex_missing",
     "signal_bar_missing|2026-12-15|AMZN|2026-12-15T16:00:00Z|iex_missing",
-    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T16:05:00Z|iex_missing"
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T16:05:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T16:05:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T16:10:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T16:05:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T16:10:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|IWM|2026-12-15T16:05:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|IWM|2026-12-15T16:10:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T16:10:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T16:10:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T16:10:00Z|iex_missing"
   ],
   "lastProbeMs": 1797361735460,
   "lastBarCmpMs": 1797361809852
