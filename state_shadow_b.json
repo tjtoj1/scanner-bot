@@ -1,6 +1,6 @@
 {
   "day": "2026-12-15",
-  "rev": 2404,
+  "rev": 2405,
   "levels": {
     "SPY": {
       "pdh": 711.64,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-15T15:40:00Z",
-    "QQQ": "2026-12-15T15:40:00Z",
-    "IWM": "2026-12-15T15:40:00Z",
-    "NVDA": "2026-12-15T15:40:00Z",
-    "TSLA": "2026-12-15T15:40:00Z",
-    "AMZN": "2026-12-15T15:40:00Z"
+    "SPY": "2026-12-15T15:45:00Z",
+    "QQQ": "2026-12-15T15:45:00Z",
+    "IWM": "2026-12-15T15:45:00Z",
+    "NVDA": "2026-12-15T15:45:00Z",
+    "TSLA": "2026-12-15T15:45:00Z",
+    "AMZN": "2026-12-15T15:45:00Z"
   },
   "open": {},
   "pending": {
@@ -430,7 +430,13 @@
     "bar_compare|2026-12-15|IWM|-|barcmp_648",
     "bar_compare|2026-12-15|NVDA|-|barcmp_648",
     "bar_compare|2026-12-15|TSLA|-|barcmp_648",
-    "bar_compare|2026-12-15|AMZN|-|barcmp_648"
+    "bar_compare|2026-12-15|AMZN|-|barcmp_648",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T15:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T15:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|IWM|2026-12-15T15:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T15:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T15:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T15:35:00Z|iex_missing"
   ],
   "lastProbeMs": 1797349579248,
   "lastBarCmpMs": 1797349721540
