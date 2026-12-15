@@ -1,6 +1,6 @@
 {
   "day": "2026-12-15",
-  "rev": 2367,
+  "rev": 2368,
   "levels": {
     "SPY": {
       "pdh": 711.64,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-15T14:55:00Z",
-    "QQQ": "2026-12-15T14:55:00Z",
-    "IWM": "2026-12-15T14:55:00Z",
-    "NVDA": "2026-12-15T14:55:00Z",
-    "TSLA": "2026-12-15T14:55:00Z",
-    "AMZN": "2026-12-15T14:55:00Z"
+    "SPY": "2026-12-15T15:00:00Z",
+    "QQQ": "2026-12-15T15:00:00Z",
+    "IWM": "2026-12-15T15:00:00Z",
+    "NVDA": "2026-12-15T15:00:00Z",
+    "TSLA": "2026-12-15T15:00:00Z",
+    "AMZN": "2026-12-15T15:00:00Z"
   },
   "open": {
     "SPY": {
@@ -301,8 +301,8 @@
       "entryMid": 2.525,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -17.03,
-      "samples": 3,
+      "lastPct": -5.15,
+      "samples": 4,
       "openedAt": "2026-12-15T15:00:27.414Z"
     },
     "IWM": {
@@ -327,9 +327,9 @@
       "entryAsk": 0.81,
       "entryMid": 0.805,
       "qty": 1,
-      "peakPct": 5.59,
-      "lastPct": 5.59,
-      "samples": 3,
+      "peakPct": 32.3,
+      "lastPct": 32.3,
+      "samples": 4,
       "openedAt": "2026-12-15T15:00:28.609Z"
     },
     "NVDA": {
@@ -354,9 +354,9 @@
       "entryAsk": 1.87,
       "entryMid": 1.86,
       "qty": 1,
-      "peakPct": 1.88,
-      "lastPct": 1.88,
-      "samples": 3,
+      "peakPct": 3.49,
+      "lastPct": 3.49,
+      "samples": 4,
       "openedAt": "2026-12-15T15:00:29.757Z"
     },
     "AMZN": {
@@ -382,8 +382,8 @@
       "entryMid": 2.7,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -10.74,
-      "samples": 3,
+      "lastPct": -7.04,
+      "samples": 4,
       "openedAt": "2026-12-15T15:00:31.436Z"
     }
   },
@@ -455,8 +455,15 @@
     "bar_compare|2026-12-15|IWM|-|barcmp_601",
     "bar_compare|2026-12-15|NVDA|-|barcmp_601",
     "bar_compare|2026-12-15|TSLA|-|barcmp_601",
-    "bar_compare|2026-12-15|AMZN|-|barcmp_601"
+    "bar_compare|2026-12-15|AMZN|-|barcmp_601",
+    "signal_bar_missing|2026-12-15|SPY|2026-12-15T14:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|QQQ|2026-12-15T14:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|IWM|2026-12-15T14:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|NVDA|2026-12-15T14:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|TSLA|2026-12-15T14:50:00Z|iex_missing",
+    "signal_bar_missing|2026-12-15|AMZN|2026-12-15T14:50:00Z|iex_missing",
+    "quote_probe|2026-12-15|SPY|-|probe_605"
   ],
-  "lastProbeMs": 1797346831438,
+  "lastProbeMs": 1797347133652,
   "lastBarCmpMs": 1797346907471
 }
