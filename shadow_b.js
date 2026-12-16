@@ -1231,24 +1231,25 @@ async function runBarCompare(state, today, nowNy, nowMs = Date.now()) {
 }
 
 // ─── A BAR THE SIGNAL FEED DID NOT SEND ──────────────────────────────
-// Recorded, never substituted. Only stamps the DEFAULT feed has already
-// published are considered, and the default feed runs about ten minutes
-// behind the signal feed, so by the time a stamp appears here the signal
-// feed has had its chance and genuinely did not send it. Today's regular
-// session only, from 09:45 New York, because that is the only window a
-// signal is ever evaluated in — iex carries almost no pre-market bar and
-// counting those would report a gap the strategy never looks at.
+// Recorded, never substituted, in today's regular session only from
+// 09:45 New York — the only window a signal is ever evaluated in. iex
+// carries almost no pre-market bar and counting those would report a gap
+// the strategy never looks at.
 //
 // Returns the missing stamps. Nothing branches on the return value; it
 // exists so the test can read what was found without parsing the log.
-// Version 2. Version 1 compared the two feeds over two DIFFERENT
-// windows — rangeBars from the session open, sigBars from sinceISO —
-// and so reported every default bar older than sinceISO as missing: 75
-// bars a cycle instead of the 1-2 the signal window covers. It wrote
-// 2721 records for 426 (symbol, bar) pairs on 2026-12-14. The field is
-// in the record so the two generations can be told apart by a filter
-// instead of by a timestamp.
-// Version 3. The detector is no longer a comparison of two windows.
+//
+// ── how it got here, because the record carries the version ──
+// v1 compared the two feeds over two DIFFERENT windows: rangeBars from
+// the session open, sigBars from sinceISO. Every default bar older than
+// sinceISO therefore read as missing — 75 a cycle — and the shared
+// `seen` ring overflowed at 426 keys, so each stamp repeated about
+// seven times: 2721 records on 2026-12-14.
+// v2 narrowed rangeBars to the signal window, which fixed the flood and
+// was nearly blind, for the reason set out next.
+// v3 is this one.
+//
+// THE DETECTOR IS NO LONGER A COMPARISON OF TWO WINDOWS.
 //
 // Version 2 asked: is there a default bar, at or after sinceISO, that
 // the signal feed did not send? That question is nearly unanswerable,
