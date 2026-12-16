@@ -596,6 +596,7 @@ console.log("\n── 8) the shadow's own rules are untouched ──");
     grab(RE.fresh, "fresh")
       .replace(/\n *\/\/ Measurement only[\s\S]*?lastProbeMs: null,/, "")
       .replace(/\n *\/\/ Measurement only[\s\S]*?lastBarCmpMs: null,/, "")
+      .replace(/\n *\/\/ Which signal-feed gaps[\s\S]*?missingLogged: \{\},/, "")
       === grab(RE.fresh, "fresh@base", BASE),
     "changed beyond the measurement timestamps", "identical");
   check("the base had no probe at all",

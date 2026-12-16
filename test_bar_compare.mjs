@@ -1059,6 +1059,7 @@ console.log("\n── 11) the shadow's own rules are untouched ──");
     grab(RE.budget, "budget") === grab(RE.budget, "budget@base", BASE), "changed", "identical");
   check("freshState gained only lastBarCmpMs",
     grab(RE.fresh, "fresh").replace(/\n *\/\/ Measurement only: the same[\s\S]*?lastBarCmpMs: null,/, "")
+      .replace(/\n *\/\/ Which signal-feed gaps[\s\S]*?missingLogged: \{\},/, "")
       === grab(RE.fresh, "fresh@base", BASE), "changed beyond lastBarCmpMs", "identical");
   check("the base had no compare at all",
     !/bar_compare|barCmpGetBars|BARCMP_VERSION/.test(BASE), "present in base", "absent");
