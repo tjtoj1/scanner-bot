@@ -1,6 +1,6 @@
 {
   "day": "2026-12-16",
-  "rev": 2750,
+  "rev": 2751,
   "levels": {
     "SPY": {
       "pdh": 701.89,
@@ -301,8 +301,8 @@
       "entryMid": 0.895,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -13.41,
-      "samples": 5,
+      "lastPct": -18.99,
+      "samples": 6,
       "openedAt": "2026-12-16T15:01:03.812Z"
     },
     "NVDA": {
@@ -328,8 +328,8 @@
       "entryMid": 0.895,
       "qty": 1,
       "peakPct": 2.79,
-      "lastPct": -9.5,
-      "samples": 5,
+      "lastPct": -14.53,
+      "samples": 6,
       "openedAt": "2026-12-16T15:01:05.431Z"
     }
   },
@@ -395,9 +395,10 @@
     "entry|2026-12-16|IWM|2026-12-16T15:00:00.000Z|entry",
     "signal|2026-12-16|NVDA|2026-12-16T14:55:00Z|near",
     "entry|2026-12-16|NVDA|2026-12-16T15:00:00.000Z|entry",
-    "quote_probe|2026-12-16|SPY|-|probe_603"
+    "quote_probe|2026-12-16|SPY|-|probe_603",
+    "quote_probe|2026-12-16|SPY|-|probe_608"
   ],
-  "lastProbeMs": 1797433421174,
+  "lastProbeMs": 1797433727374,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
