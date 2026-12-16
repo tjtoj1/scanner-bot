@@ -1,6 +1,6 @@
 {
   "day": "2026-12-16",
-  "rev": 2744,
+  "rev": 2745,
   "levels": {
     "SPY": {
       "pdh": 701.89,
@@ -270,14 +270,69 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-16T14:50:00Z",
-    "QQQ": "2026-12-16T14:50:00Z",
-    "IWM": "2026-12-16T14:50:00Z",
-    "NVDA": "2026-12-16T14:50:00Z",
-    "TSLA": "2026-12-16T14:50:00Z",
-    "AMZN": "2026-12-16T14:50:00Z"
+    "SPY": "2026-12-16T14:55:00Z",
+    "QQQ": "2026-12-16T14:55:00Z",
+    "IWM": "2026-12-16T14:55:00Z",
+    "NVDA": "2026-12-16T14:55:00Z",
+    "TSLA": "2026-12-16T14:55:00Z",
+    "AMZN": "2026-12-16T14:55:00Z"
   },
-  "open": {},
+  "open": {
+    "IWM": {
+      "symbol": "IWM",
+      "direction": "PUT",
+      "levelKey": "pdl",
+      "level": 256.4,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-16T14:55:00Z",
+      "entryBarTime": "2026-12-16T15:00:00.000Z",
+      "nextBarOpenAt": "2026-12-16T15:00:00.000Z",
+      "entrySpot": 256.09,
+      "entrySpotSource": "new_bar_open",
+      "entryQuoteAt": "2026-12-16T15:01:03.812Z",
+      "entryLagSec": 64,
+      "entryAttempts": 1,
+      "optionSymbol": "IWM261216P00256000",
+      "strike": "256",
+      "expiry": "2026-12-16",
+      "entryBid": 0.89,
+      "entryAsk": 0.9,
+      "entryMid": 0.895,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-16T15:01:03.812Z"
+    },
+    "NVDA": {
+      "symbol": "NVDA",
+      "direction": "PUT",
+      "levelKey": "or15l",
+      "level": 121.48,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-16T14:55:00Z",
+      "entryBarTime": "2026-12-16T15:00:00.000Z",
+      "nextBarOpenAt": "2026-12-16T15:00:00.000Z",
+      "entrySpot": 121.37,
+      "entrySpotSource": "new_bar_open",
+      "entryQuoteAt": "2026-12-16T15:01:05.431Z",
+      "entryLagSec": 65,
+      "entryAttempts": 1,
+      "optionSymbol": "NVDA261216P00121000",
+      "strike": "121",
+      "expiry": "2026-12-16",
+      "entryBid": 0.89,
+      "entryAsk": 0.9,
+      "entryMid": 0.895,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-16T15:01:05.431Z"
+    }
+  },
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -312,7 +367,10 @@
       "returned": false
     }
   },
-  "tradesToday": {},
+  "tradesToday": {
+    "IWM": 1,
+    "NVDA": 1
+  },
   "contextLoggedFor": null,
   "seen": [
     "quote_probe|2026-12-16|SPY|-|probe_570",
@@ -332,7 +390,11 @@
     "signal|2026-12-16|IWM|2026-12-16T14:50:00.000Z|entry_window_expired",
     "signal|2026-12-16|TSLA|2026-12-16T14:45:00Z|far",
     "signal|2026-12-16|AMZN|2026-12-16T14:45:00Z|far",
-    "quote_probe|2026-12-16|SPY|-|probe_598"
+    "quote_probe|2026-12-16|SPY|-|probe_598",
+    "signal|2026-12-16|IWM|2026-12-16T14:55:00Z|near",
+    "entry|2026-12-16|IWM|2026-12-16T15:00:00.000Z|entry",
+    "signal|2026-12-16|NVDA|2026-12-16T14:55:00Z|near",
+    "entry|2026-12-16|NVDA|2026-12-16T15:00:00.000Z|entry"
   ],
   "lastProbeMs": 1797433104114,
   "lastBarCmpMs": null,
@@ -341,32 +403,38 @@
     "SPY": [
       "2026-12-16T14:45:00.000Z",
       "2026-12-16T14:50:00.000Z",
-      "2026-12-16T14:55:00.000Z"
+      "2026-12-16T14:55:00.000Z",
+      "2026-12-16T15:00:00.000Z"
     ],
     "QQQ": [
       "2026-12-16T14:45:00.000Z",
       "2026-12-16T14:50:00.000Z",
-      "2026-12-16T14:55:00.000Z"
+      "2026-12-16T14:55:00.000Z",
+      "2026-12-16T15:00:00.000Z"
     ],
     "IWM": [
       "2026-12-16T14:45:00.000Z",
       "2026-12-16T14:50:00.000Z",
-      "2026-12-16T14:55:00.000Z"
+      "2026-12-16T14:55:00.000Z",
+      "2026-12-16T15:00:00.000Z"
     ],
     "NVDA": [
       "2026-12-16T14:45:00.000Z",
       "2026-12-16T14:50:00.000Z",
-      "2026-12-16T14:55:00.000Z"
+      "2026-12-16T14:55:00.000Z",
+      "2026-12-16T15:00:00.000Z"
     ],
     "TSLA": [
       "2026-12-16T14:45:00.000Z",
       "2026-12-16T14:50:00.000Z",
-      "2026-12-16T14:55:00.000Z"
+      "2026-12-16T14:55:00.000Z",
+      "2026-12-16T15:00:00.000Z"
     ],
     "AMZN": [
       "2026-12-16T14:45:00.000Z",
       "2026-12-16T14:50:00.000Z",
-      "2026-12-16T14:55:00.000Z"
+      "2026-12-16T14:55:00.000Z",
+      "2026-12-16T15:00:00.000Z"
     ]
   }
 }

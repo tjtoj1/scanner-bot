@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-16",
-    "no_signal": 144
+    "no_signal": 148
   },
   "_sigSeen": {
     "day": "2026-12-16",
@@ -22,7 +22,11 @@
       "IWM|14:30|S|equity_drawdown_halt",
       "NVDA|14:30|S|equity_drawdown_halt",
       "TSLA|14:30|S|equity_drawdown_halt",
-      "AMZN|14:30|S|equity_drawdown_halt"
+      "AMZN|14:30|S|equity_drawdown_halt",
+      "SPY|14:45|S|equity_drawdown_halt",
+      "IWM|14:45|S|equity_drawdown_halt",
+      "TSLA|14:45|S|equity_drawdown_halt",
+      "AMZN|14:45|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
@@ -47,30 +51,30 @@
     "day": "2026-12-16",
     "bars": {
       "AMZN": {
-        "t": "2026-12-16T14:30:00Z",
-        "h": 250,
-        "l": 246.88,
-        "c": 247.785,
-        "v": 3128093,
-        "firstSeenMs": 1797432318687,
+        "t": "2026-12-16T14:45:00Z",
+        "h": 247.94,
+        "l": 246.0233,
+        "c": 246.17,
+        "v": 2079171,
+        "firstSeenMs": 1797433253965,
         "revised": false
       },
       "SPY": {
-        "t": "2026-12-16T14:30:00Z",
-        "h": 692.39,
-        "l": 690.81,
-        "c": 691.095,
-        "v": 3183297,
-        "firstSeenMs": 1797432311895,
-        "revised": true
+        "t": "2026-12-16T14:45:00Z",
+        "h": 691.865,
+        "l": 688.33,
+        "c": 689.21,
+        "v": 2740422,
+        "firstSeenMs": 1797433250358,
+        "revised": false
       },
       "IWM": {
-        "t": "2026-12-16T14:30:00Z",
-        "h": 257.5,
-        "l": 256.61,
-        "c": 256.685,
-        "v": 1690711,
-        "firstSeenMs": 1797432313783,
+        "t": "2026-12-16T14:45:00Z",
+        "h": 257.06,
+        "l": 255.59,
+        "c": 256.09,
+        "v": 1730416,
+        "firstSeenMs": 1797433251558,
         "revised": false
       },
       "NVDA": {
@@ -83,12 +87,12 @@
         "revised": false
       },
       "TSLA": {
-        "t": "2026-12-16T14:30:00Z",
-        "h": 371.63,
-        "l": 363.06,
-        "c": 365.9,
-        "v": 2947200,
-        "firstSeenMs": 1797432317944,
+        "t": "2026-12-16T14:45:00Z",
+        "h": 366.69,
+        "l": 362.13,
+        "c": 362.86,
+        "v": 1529268,
+        "firstSeenMs": 1797433252431,
         "revised": false
       }
     }
