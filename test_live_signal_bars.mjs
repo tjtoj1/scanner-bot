@@ -65,7 +65,8 @@ const RE = {
   feedMode: /const FEED_MODE = "[^"]*";/,
   getBars:  /async function getBars\(symbol, startISO, endISO\) \{[\s\S]*?\n\}/,
   getSig:   /async function getSignalBars\(symbol, startISO, endISO\) \{[\s\S]*?\n\}/,
-  missing:  /function noteMissingSignalBars\(state, symbol, today, rangeBars, sigBars, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
+  missing:  /function noteMissingSignalBars\(state, symbol, today, rangeBars, sigBars, lastSeenISO, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
+  missingCap:/const MISSING_VERSION = \d+;[\s\S]*?\nfunction noteSignalBarsSeen\(state, symbol, today, sigBars\) \{[\s\S]*?\n\}/,
   process:  /async function processSymbol\(state, symbol, today, gates\) \{[\s\S]*?\n\}/,
   pending:  /async function tryPendingEntry\(state, symbol, today, gates, bars\) \{[\s\S]*?\n\}/,
   avgRange: /function avgRange5\(bars, today, uptoISO\) \{[\s\S]*?\n\}/,
@@ -177,11 +178,13 @@ ${grab(/function canEnter\(state, symbol, today\) \{[\s\S]*?\n\}/, "canEnter")}
 ${grab(/function decideExit\([\s\S]*?\n\}/, "decideExit")}
 ${grab(/function ladderStopPct\(peakPct\) \{[\s\S]*?\n\}/, "ladderStopPct")}
 ${grab(/async function closeShadow\([\s\S]*?\n\}/, "closeShadow")}
+${grab(RE.missingCap, "missingAlreadyLogged")}
 ${grab(RE.missing, "noteMissingSignalBars")}
 ${grab(RE.pending, "tryPendingEntry")}
 ${grab(RE.process, "processSymbol")}
 return { processSymbol, getBars, getSignalBars, noteMissingSignalBars, avgRange5,
-         sessionStartISO,
+         sessionStartISO, missingAlreadyLogged, noteSignalBarsSeen,
+         CMISS: { MISSING_VERSION, MISSING_SEEN_PER_SYMBOL, SIG_SEEN_PER_SYMBOL },
          classifyDistance, detectSignal, tryPendingEntry, logRecord, budget,
          C: { FEED, SIGNAL_FEED, FEED_MODE, SPEC_VERSION, BAR_MS, ENTRY_MAX_BARS_LATE,
               FAR_MULTIPLE, NY_OR15_END, NY_RTH_CLOSE } };
@@ -215,6 +218,10 @@ const freshState = () => ({
   day: TODAY, levels: { SPY: LEVELS() }, lastLevelAttempt: {}, lastBarSeen: {},
   open: {}, pending: {}, tradesToday: {}, contextLoggedFor: null, seen: [],
   lastProbeMs: null, lastBarCmpMs: null,
+  // The detector's two stores, as the shipped freshState has them. A
+  // regression that stopped creating either is caught by the byte
+  // comparison in section 9, not by this fixture.
+  missingLogged: {}, sigSeen: {},
 });
 const GATES = { halfDay: false, closeChiMin: 900, lastEntryUtc: 21 * 60 + 30, forceExitUtc: 21 * 60 + 55 };
 
@@ -421,11 +428,13 @@ console.log("\n── 2) a live iex bar: signal, then a fill at the next open �
 // ── 3) A BAR iex DID NOT SEND ───────────────────────────────────────
 console.log("\n── 3) a missing iex bar is recorded, never substituted ──");
 {
-  // The default feed has 10:00 through 10:40; iex is missing 10:20.
+  // The default feed has 10:00 through 10:40; iex is missing 10:20. The
+  // high-water mark is 10:40, so the feed has provably moved past 10:20.
   const DEF = mkBars("2026-12-14T15:00:00Z", "2026-12-14T15:45:00Z");
   const SIG = DEF.filter(b => b.t !== "2026-12-14T15:20:00.000Z");
   const a = mk(twoFeeds(DEF, SIG));
   const st = freshState();
+  st.lastBarSeen.SPY = "2026-12-14T15:40:00.000Z";
   const err = await safe(a, st, "SPY", TODAY, GATES);
   check("processSymbol did not throw", err === null, err, "no throw");
   const miss = recsOf(a, "signal_bar_missing");
@@ -456,35 +465,290 @@ console.log("\n── 3) a missing iex bar is recorded, never substituted ──
     // A helper that THROWS is itself a regression and must come out as a
     // failed check, not as a crash that skips every later section. The
     // sentinel is an impossible length, so every check below fails on a
-    // value instead of throwing again.
-    const look = (...args) => {
-      try { return b.noteMissingSignalBars(...args); }
+    // value instead of throwing again. The high-water mark defaults to
+    // the end of the session, so these checks are about the OTHER gates;
+    // section 3b is where the mark itself is tested.
+    const LATE_HWM = "2026-12-14T20:55:00Z";
+    const look = (st2, sym, day, range, sig, hwm = LATE_HWM, now = NOW) => {
+      try { return b.noteMissingSignalBars(st2, sym, day, range, sig, hwm, now); }
       catch (e) { return { length: -1, threw: String(e && e.message) }; }
     };
     const st2 = freshState();
     check("a pre-market stamp iex lacks is NOT reported — no signal looks there",
-      look(st2, "SPY", TODAY,
-        closed("2026-12-14T13:00:00Z"), [], NOW).length === 0,
+      look(st2, "SPY", TODAY, closed("2026-12-14T13:00:00Z"), []).length === 0,
       "reported", "ignored");
     check("a 09:40 stamp, before the levels are complete, is NOT reported",
-      look(st2, "SPY", TODAY,
-        closed("2026-12-14T14:40:00Z"), [], NOW).length === 0, "reported", "ignored");
-    check("a 09:45 stamp IS reported — that is the first actionable bar",
-      look(st2, "SPY", TODAY,
-        closed("2026-12-14T14:45:00Z"), [], NOW).length === 1, "ignored", "reported");
-    check("a bar that has not closed yet is NOT reported",
-      look(st2, "SPY", TODAY,
-        closed(iso(NOW - 60 * 1000)), [], NOW).length === 0, "reported", "ignored");
-    check("yesterday's stamp is NOT reported",
-      look(st2, "SPY", TODAY,
-        closed("2026-12-11T16:00:00Z"), [], NOW).length === 0, "reported", "ignored");
-    check("a stamp both feeds have is NOT reported",
-      look(st2, "SPY", TODAY,
-        closed("2026-12-14T15:00:00Z"), closed("2026-12-14T15:00:00Z"), NOW).length === 0,
+      look(st2, "SPY", TODAY, closed("2026-12-14T14:40:00Z"), []).length === 0,
       "reported", "ignored");
+    check("a 09:45 stamp IS reported — that is the first actionable bar",
+      look(st2, "SPY", TODAY, closed("2026-12-14T14:45:00Z"), []).length === 1,
+      "ignored", "reported");
+    check("a bar that has not closed yet is NOT reported",
+      look(st2, "SPY", TODAY, closed(iso(NOW - 60 * 1000)), []).length === 0,
+      "reported", "ignored");
+    check("yesterday's stamp is NOT reported",
+      look(st2, "SPY", TODAY, closed("2026-12-11T16:00:00Z"), []).length === 0,
+      "reported", "ignored");
+    check("a stamp both feeds have is NOT reported",
+      look(st2, "SPY", TODAY, closed("2026-12-14T15:00:00Z"),
+        closed("2026-12-14T15:00:00Z")).length === 0, "reported", "ignored");
     check("an unparsable stamp is dropped, not reported and not thrown on",
-      look(st2, "SPY", TODAY,
-        [{ t: "not a date", c: 1 }], [], NOW).length === 0, "reported", "ignored");
+      look(st2, "SPY", TODAY, [{ t: "not a date", c: 1 }], []).length === 0,
+      "reported", "ignored");
+  }
+}
+
+// ── 3b) THE DETECTOR: A HIGH-WATER MARK AND A MEMORY ────────────────
+console.log("\n── 3b) proving a skip, not guessing at a window ──");
+{
+  // THE BLINDNESS THIS SECTION EXISTS FOR. A default bar stamped T is
+  // published about eleven minutes after it closes, so it first appears
+  // around T+16 — by which time the signal feed has sent T+5, T+10 and
+  // T+15 and lastBarSeen sits at about T+15. Version 2 asked whether a
+  // default bar at or after sinceISO was missing, and sinceISO IS
+  // lastBarSeen: the bar was always older than the window, so the
+  // detector could never see it. Version 3 asks whether the feed moved
+  // PAST the stamp instead.
+  const GAP   = "2026-12-14T15:15:00.000Z";          // 10:15, never sent by iex
+  const HWM   = "2026-12-14T15:30:00.000Z";          // iex is three bars past it
+  // What the default feed shows at 10:46: everything up to 10:15.
+  const DEF   = mkBars("2026-12-14T14:45:00Z", "2026-12-14T15:20:00Z");
+  // What iex sent in THIS cycle: only the newest bars, as always.
+  const SIGNOW = mkBars("2026-12-14T15:25:00Z", "2026-12-14T15:35:00Z");
+  {
+    const b = mk(twoFeeds([], []));
+    const st = freshState();
+    // The earlier cycles delivered everything except the gap.
+    b.noteSignalBarsSeen(st, "SPY", TODAY,
+      mkBars("2026-12-14T14:45:00Z", "2026-12-14T15:25:00Z").filter(x => x.t !== GAP));
+    const got = b.noteMissingSignalBars(st, "SPY", TODAY, DEF, SIGNOW, HWM, NOW);
+    check("a gap the signal feed passed long ago IS now reported",
+      got.length === 1 && got[0] === GAP, got, [GAP]);
+    check("…and this is the case version 2 could never see",
+      Date.parse(GAP) < Date.parse(HWM), "the fixture does not model the lag",
+      "the gap is older than the mark");
+    const rec = recsOf(b, "signal_bar_missing")[0] || {};
+    check("…the record carries missingVersion: 3",
+      rec.missingVersion === 3, rec.missingVersion, 3);
+    check("…and the mark it was judged against",
+      rec.signalHighWater === HWM, rec.signalHighWater, HWM);
+    check("…and how many delivered stamps were remembered",
+      rec.sigSeenCount === 9, rec.sigSeenCount, 9);
+  }
+  {
+    // THE MEMORY IS THE POINT: a stamp delivered in an earlier cycle is
+    // not in THIS cycle's sigBars at all, and must still not be a gap.
+    const b = mk(twoFeeds([], []));
+    const st = freshState();
+    const EARLY = mkBars("2026-12-14T14:45:00Z", "2026-12-14T15:20:00Z");   // 7 bars
+    b.noteSignalBarsSeen(st, "SPY", TODAY, EARLY);                          // cycle 1
+    const got = b.noteMissingSignalBars(st, "SPY", TODAY, EARLY, SIGNOW, HWM, NOW);
+    check("stamps delivered in an EARLIER cycle are not gaps now",
+      got.length === 0, got, []);
+    check("…even though this cycle's sigBars holds none of them",
+      SIGNOW.every(x => !EARLY.some(y => y.t === x.t)), "the fixture overlaps", "disjoint");
+    check("…and the memory survives in state, per symbol",
+      // seven from the earlier cycle plus this cycle's two
+      (st.sigSeen.SPY || []).length === 9, (st.sigSeen.SPY || []).length, 9);
+  }
+  {
+    // Strictly past: the mark itself was delivered, so it is not a gap,
+    // and nothing newer than the mark can be judged yet.
+    const b = mk(twoFeeds([], []));
+    const one = t => [{ t, o: 1, h: 2, l: 0.5, c: 1.5, v: 10 }];
+    check("the bar AT the high-water mark is not a gap",
+      b.noteMissingSignalBars(freshState(), "SPY", TODAY, one(HWM), [], HWM, NOW).length === 0,
+      "reported", "ignored");
+    check("a bar NEWER than the mark is not a gap — the feed may be behind",
+      b.noteMissingSignalBars(freshState(), "SPY", TODAY,
+        one("2026-12-14T15:35:00Z"), [], HWM, NOW).length === 0, "reported", "ignored");
+    check("a bar one tick older than the mark IS a gap",
+      b.noteMissingSignalBars(freshState(), "SPY", TODAY,
+        one("2026-12-14T15:25:00Z"), [], HWM, NOW).length === 1, "ignored", "reported");
+  }
+  {
+    // No mark at all — the first cycle of a day — proves nothing.
+    const b = mk(twoFeeds([], []));
+    for (const bad of [undefined, null, "", "not a date", 12345]) {
+      const got = b.noteMissingSignalBars(freshState(), "SPY", TODAY, DEF, [], bad, NOW);
+      check(`an unusable high-water mark (${JSON.stringify(bad)}) reports NOTHING`,
+        got.length === 0, got.length, 0);
+    }
+    const st = freshState();
+    b.noteMissingSignalBars(st, "SPY", TODAY, DEF, SIGNOW, null, NOW);
+    check("…but the delivered stamps are still remembered",
+      (st.sigSeen.SPY || []).length === SIGNOW.length,
+      (st.sigSeen.SPY || []).length, SIGNOW.length);
+  }
+  {
+    // One instant, spelled two ways by the two feeds, is one entry.
+    const b = mk(twoFeeds([], []));
+    const got = b.noteMissingSignalBars(freshState(), "SPY", TODAY,
+      [{ t: "2026-12-14T15:15:00.000Z", o: 1, h: 2, l: 1, c: 1.5, v: 9 }],
+      [{ t: "2026-12-14T15:15:00Z", o: 1, h: 2, l: 1, c: 1.5, v: 9 }], HWM, NOW);
+    check("a stamp the two feeds spell differently is NOT a gap", got.length === 0, got, []);
+    const st = freshState();
+    b.noteSignalBarsSeen(st, "SPY", TODAY, [{ t: "2026-12-14T15:15:00Z" }]);
+    b.noteSignalBarsSeen(st, "SPY", TODAY, [{ t: "2026-12-14T15:15:00.000Z" }]);
+    check("…and the memory holds it once, not twice",
+      (st.sigSeen.SPY || []).length === 1, (st.sigSeen.SPY || []).length, 1);
+  }
+
+  // ── one record per (symbol, bar), across cycles ──
+  {
+    const b = mk(twoFeeds([], []));
+    const st = freshState();
+    st.sigSeen.SPY = [];
+    let returned = 0;
+    for (let cycle = 0; cycle < 10; cycle++) {
+      returned += b.noteMissingSignalBars(st, "SPY", TODAY,
+        [{ t: GAP, o: 1, h: 2, l: 0.5, c: 1.5, v: 10 }], [], HWM, NOW).length;
+    }
+    check("ten cycles over the same real gap write ONE record",
+      recsOf(b, "signal_bar_missing").length === 1,
+      recsOf(b, "signal_bar_missing").length, 1);
+    check("…and the return value still names it every cycle, for the caller",
+      returned === 10, returned, 10);
+    check("…the one record names the stamp iex skipped",
+      (recsOf(b, "signal_bar_missing")[0] || {}).barTime === GAP,
+      (recsOf(b, "signal_bar_missing")[0] || {}).barTime, GAP);
+    check("the store remembers exactly that one stamp, for that one symbol",
+      JSON.stringify(st.missingLogged) === JSON.stringify({ SPY: [GAP] }),
+      st.missingLogged, { SPY: [GAP] });
+  }
+  {
+    // The dedupe does NOT rely on the shared `seen` ring, which this type
+    // overflowed: 426 keys against SEEN_CAP 400 left 399 of the ring's
+    // 400 slots taken by signal_bar_missing in the live state file.
+    const b = mk(twoFeeds([], []));
+    const st = freshState();
+    for (let cycle = 0; cycle < 8; cycle++) {
+      st.seen = [];                       // the ring, emptied under it
+      b.noteMissingSignalBars(st, "SPY", TODAY,
+        [{ t: GAP, o: 1, h: 2, l: 0.5, c: 1.5, v: 10 }], [], HWM, NOW);
+    }
+    check("an emptied `seen` ring does not reopen the gap",
+      recsOf(b, "signal_bar_missing").length === 1,
+      recsOf(b, "signal_bar_missing").length, 1);
+    check("the check runs BEFORE logRecord, so a known gap costs nothing",
+      /if \(missingAlreadyLogged\(state, symbol, String\(b\.t\)\)\) continue;\n *logRecord\(state, "signal_bar_missing"/
+        .test(grab(RE.missing, "missing")),
+      "logRecord is called first", "gated before the write");
+  }
+  {
+    // Two symbols do not shadow each other, in either store.
+    const b = mk(twoFeeds([], []));
+    const st = freshState();
+    for (const sym of ["SPY", "QQQ", "SPY", "QQQ"]) {
+      b.noteMissingSignalBars(st, sym, TODAY,
+        [{ t: GAP, o: 1, h: 2, l: 0.5, c: 1.5, v: 10 }],
+        [{ t: "2026-12-14T15:25:00Z" }], HWM, NOW);
+    }
+    check("the same gap on two symbols is two records, one each",
+      recsOf(b, "signal_bar_missing").length === 2,
+      recsOf(b, "signal_bar_missing").map(r => r.symbol), ["SPY", "QQQ"]);
+    check("…kept per symbol in the reported store",
+      Object.keys(st.missingLogged || {}).sort().join(",") === "QQQ,SPY",
+      Object.keys(st.missingLogged || {}), ["QQQ", "SPY"]);
+    check("…and per symbol in the delivered store",
+      Object.keys(st.sigSeen || {}).sort().join(",") === "QQQ,SPY",
+      Object.keys(st.sigSeen || {}), ["QQQ", "SPY"]);
+  }
+  {
+    // Both stores are bounded, with caps a day cannot reach: a session
+    // is 78 five-minute bars and the detector only looks at 75 of them.
+    const b = mk(twoFeeds([], []));
+    check("the reported cap is above a session's bar count",
+      b.CMISS.MISSING_SEEN_PER_SYMBOL > 78, b.CMISS.MISSING_SEEN_PER_SYMBOL, "> 78");
+    check("the delivered cap is above a session's bar count",
+      b.CMISS.SIG_SEEN_PER_SYMBOL > 78, b.CMISS.SIG_SEEN_PER_SYMBOL, "> 78");
+    const st = freshState();
+    for (let i = 0; i < b.CMISS.MISSING_SEEN_PER_SYMBOL + 5; i++) {
+      b.missingAlreadyLogged(st, "SPY", `stamp-${i}`);
+    }
+    const kept = (((st.missingLogged || {}).SPY) || []).length;
+    check("…and the reported store still bounds the state file",
+      kept === b.CMISS.MISSING_SEEN_PER_SYMBOL, kept, b.CMISS.MISSING_SEEN_PER_SYMBOL);
+    const st2 = freshState();
+    st2.sigSeen.SPY = Array.from({ length: b.CMISS.SIG_SEEN_PER_SYMBOL + 9 },
+      (_, i) => iso(Date.parse("2026-12-14T14:45:00Z") + i * 60000));
+    b.noteSignalBarsSeen(st2, "SPY", TODAY, []);
+    check("…and the delivered store bounds itself too",
+      (st2.sigSeen.SPY || []).length === b.CMISS.SIG_SEEN_PER_SYMBOL,
+      (st2.sigSeen.SPY || []).length, b.CMISS.SIG_SEEN_PER_SYMBOL);
+    // And the bound must hold on the way OUT of the call too, not only
+    // on the way in: seeded one short of the cap, ten new stamps in the
+    // same call must not leave it over.
+    const st4 = freshState();
+    // Seeded on the :30 second, so none of them can collide with the
+    // five-minute marks added below and be deduped instead of counted.
+    st4.sigSeen.SPY = Array.from({ length: b.CMISS.SIG_SEEN_PER_SYMBOL - 1 },
+      (_, i) => iso(Date.parse("2026-12-14T14:45:30Z") + i * 60000));
+    b.noteSignalBarsSeen(st4, "SPY", TODAY,
+      Array.from({ length: 10 }, (_, i) =>
+        ({ t: iso(Date.parse("2026-12-14T15:00:00Z") + i * 300000) })));
+    check("…including the stamps added by the call itself",
+      (st4.sigSeen.SPY || []).length === b.CMISS.SIG_SEEN_PER_SYMBOL,
+      (st4.sigSeen.SPY || []).length, b.CMISS.SIG_SEEN_PER_SYMBOL);
+    for (const corrupt of ["nonsense", 7, [], null]) {
+      const bad = { ...freshState(), sigSeen: corrupt, missingLogged: corrupt };
+      let ok = true;
+      try { b.noteSignalBarsSeen(bad, "SPY", TODAY, [{ t: "2026-12-14T15:00:00Z" }]);
+            b.missingAlreadyLogged(bad, "SPY", "x"); }
+      catch { ok = false; }
+      check(`a corrupt store (${JSON.stringify(corrupt)}) is rebuilt, not thrown on`,
+        ok && Array.isArray((bad.sigSeen || {}).SPY), "threw", "rebuilt");
+    }
+  }
+  {
+    // Only the window the detector asks about is remembered, so the
+    // state file cannot grow by a whole extended day.
+    const b = mk(twoFeeds([], []));
+    const st = freshState();
+    b.noteSignalBarsSeen(st, "SPY", TODAY, [
+      { t: "2026-12-14T09:30:00Z" },   // 04:30 New York, pre-market
+      { t: "2026-12-14T14:40:00Z" },   // 09:40, before the levels
+      { t: "2026-12-14T15:00:00Z" },   // 10:00, in the window
+      { t: "2026-12-14T21:00:00Z" },   // 16:00, the close
+      { t: "2026-12-11T15:00:00Z" },   // another day
+      { t: "not a date" },
+    ]);
+    check("only the session stamps the detector asks about are remembered",
+      JSON.stringify(st.sigSeen.SPY) === JSON.stringify(["2026-12-14T15:00:00.000Z"]),
+      st.sigSeen.SPY, ["2026-12-14T15:00:00.000Z"]);
+  }
+  {
+    // No extra request: the detector reads the two arrays processSymbol
+    // already fetched and asks the network for nothing.
+    const region = grab(RE.missing, "missing") + "\n" + grab(RE.missingCap, "missingCap");
+    check("the detector makes no network call of its own",
+      !/getJSON|fetchWithTimeout|getBars|getSignalBars/.test(region),
+      "it fetches", "reads its arguments only");
+    const a2 = mk(twoFeeds(mkBars("2026-12-14T15:00:00Z", "2026-12-14T15:45:00Z"),
+                           mkBars("2026-12-14T15:00:00Z", "2026-12-14T15:45:00Z")));
+    const st3 = freshState();
+    st3.lastBarSeen.SPY = "2026-12-14T15:40:00.000Z";
+    await safe(a2, st3, "SPY", TODAY, GATES);
+    check("…and the cycle still costs exactly two bar requests",
+      a2.calls.length === 2, a2.calls.length, 2);
+    // The call site must pass the MARK, not the window. On any cycle
+    // that has a mark the two hold the same value, so no fixture can
+    // tell them apart — but on the FIRST cycle of a day sinceISO is
+    // "three hours ago" while the mark is unset, and passing the window
+    // would report gaps that nothing proves. Only the source says which
+    // one is passed.
+    check("processSymbol passes lastBarSeen, not sinceISO, as the mark",
+      /noteMissingSignalBars\(state, symbol, today, rangeBars, sigBars,\n *state\.lastBarSeen\[symbol\], nowMs\);/
+        .test(grab(RE.process, "process")),
+      "the window is passed as the mark", "state.lastBarSeen[symbol]");
+    check("…and an unset mark on the first cycle reports nothing",
+      (() => { const b2 = mk(twoFeeds([], []));
+        return b2.noteMissingSignalBars(freshState(), "SPY", TODAY,
+          mkBars("2026-12-14T14:45:00Z", "2026-12-14T15:20:00Z"), [], undefined, NOW)
+          .length === 0; })(), "reported", "nothing");
+    check("…and the guard that does it is in the source",
+      /if \(!Number\.isFinite\(hwm\)\) return \[\];/.test(grab(RE.missing, "missing")),
+      "the guard is gone", "present");
   }
 }
 
@@ -633,18 +897,23 @@ console.log("\n── 5) the signal feed refuses: nothing is invented ──");
     i => (i === 8 ? { c: 502.6 } : {}));
   const a = mk(url => (isSig(url) ? null : barsBody(DEF)));
   const st = freshState();
+  // An earlier cycle had delivered up to 10:40, so the feed's mark is
+  // known even though this cycle's request was refused.
+  st.lastBarSeen.SPY = "2026-12-14T15:40:00.000Z";
   const err = await safe(a, st, "SPY", TODAY, GATES);
   check("processSymbol did not throw", err === null, err, "no throw");
   check("no signal was raised from the default feed's bars",
     recsOf(a, "signal").length === 0, recsOf(a, "signal").map(r => r.seq), []);
   check("no entry was opened", !st.open.SPY, st.open.SPY, "none");
   check("lastBarSeen did not advance on bars the signal feed never sent",
-    st.lastBarSeen.SPY === undefined, st.lastBarSeen.SPY, "unset");
-  check("the gap is recorded, one record per closed default bar in session",
-    recsOf(a, "signal_bar_missing").length === DEF.filter(b => {
-      const ny = Date.parse(b.t); return ny <= NOW - 5 * 60 * 1000;
-    }).length,
-    recsOf(a, "signal_bar_missing").length, "every closed session bar");
+    st.lastBarSeen.SPY === "2026-12-14T15:40:00.000Z",
+    st.lastBarSeen.SPY, "the earlier cycle's mark, unmoved");
+  // Every default bar strictly older than the mark that iex never
+  // delivered — the mark is 10:40, so 09:45 through 10:35.
+  check("the gap is recorded, one record per bar the feed passed without sending",
+    recsOf(a, "signal_bar_missing").length
+      === DEF.filter(b => Date.parse(b.t) < Date.parse("2026-12-14T15:40:00.000Z")).length,
+    recsOf(a, "signal_bar_missing").length, "every bar older than the mark");
   check("…and every one of them says substituted: false",
     recsOf(a, "signal_bar_missing").every(r => r.substituted === false),
     "one claims a substitute", "all false");
@@ -673,7 +942,9 @@ console.log("\n── 6) every record says which bars it was made from ──");
   const SIG = DEF.filter(b => b.t !== "2026-12-14T15:20:00.000Z");
   SIG[SIG.length - 1] = { ...SIG[SIG.length - 1], c: 502.6 };
   const a = mk(twoFeeds(DEF, SIG));
-  await safe(a, freshState(), "SPY", TODAY, GATES);
+  const st6 = freshState();
+  st6.lastBarSeen.SPY = "2026-12-14T15:40:00.000Z";
+  await safe(a, st6, "SPY", TODAY, GATES);
   const recs = a.recs();
   check("records were written, so these checks are not vacuous",
     recs.length >= 2, recs.length, ">= 2");
@@ -775,12 +1046,24 @@ console.log("\n── 9) the rest of the shadow is untouched ──");
     ["the New York windows", /const NY_PREMARKET_START = 4 \* 60;[\s\S]*?const NY_RTH_CLOSE {7}= 16 \* 60;[^\n]*/],
     ["the quote probe", /const PROBE_VERSION {10}= \d+;[\s\S]*?\nfunction probeOccSymbol\(symbol, spot, nyDate\) \{[\s\S]*?\n\}/],
     ["the kill switch", /const ENABLED = process\.env\.SHADOW_B_ENABLED === "true";/],
-    ["freshState()", /function freshState\(day\) \{[\s\S]*?\n\}/],
     ["SEEN_CAP", /const SEEN_CAP = \d+;/],
   ]) {
     check(`${label} byte-identical to ${BASE_SHA.slice(0, 8)}`,
       grab(re, label) === grab(re, `${label}@base`, BASE), "changed", "identical");
   }
+  // freshState gained the per-symbol store that replaced the shared ring
+  // for signal_bar_missing. Narrowed, not dropped: strip that one field
+  // and the rest must still be the base byte for byte.
+  check("freshState gained only the detector's two stores",
+    stripComments(grab(/function freshState\(day\) \{[\s\S]*?\n\}/, "fresh"))
+      .replace(/\n *missingLogged: \{\},/, "")
+      .replace(/\n *sigSeen: \{\},/, "")
+      === stripComments(grab(/function freshState\(day\) \{[\s\S]*?\n\}/, "fresh@base", BASE)),
+    "changed beyond the two stores", "identical");
+  check("…and both are day-scoped, so a gap is re-reportable tomorrow",
+    /function freshState\(day\) \{[\s\S]*?missingLogged: \{\},[\s\S]*?sigSeen: \{\},[\s\S]*?\n\}/.test(SRC),
+    "not in freshState", "both reset each day");
+
   // tryPendingEntry takes the bars it is given; the caller chose the
   // feed, so the function itself must not have moved.
   check("tryPendingEntry is byte-identical to the base",
@@ -789,7 +1072,7 @@ console.log("\n── 9) the rest of the shadow is untouched ──");
   check("processSymbol changed only where the two feeds are chosen",
     (t => stripComments(t)
       .replace(/\n *const sigBars = await getSignalBars\(symbol, sinceISO, null\);/, "")
-      .replace(/\n *noteMissingSignalBars\([^\n]*\);/, "")
+      .replace(/\n *noteMissingSignalBars\([^;]*?\);/, "")
       .replace(/\n *const rangeStartISO = sessionStartISO\(\) \|\| sinceISO;/, "")
       .replace(/getBars\(symbol, rangeStartISO, null\)/, "getBars(symbol, sinceISO, null)")
       .replace(/\n *rangeBarsCount: rangeBars\.length,/g, "")

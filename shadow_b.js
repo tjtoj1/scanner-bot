@@ -441,6 +441,15 @@ function freshState(day) {
     lastProbeMs: null,
     // Measurement only: the same, for the bar feed compare's fifteen.
     lastBarCmpMs: null,
+    // Which signal-feed gaps have already been reported, per symbol, so
+    // one gap is one record however many cycles see it. Day-scoped, like
+    // every other store here, and deliberately NOT the shared `seen`
+    // ring, which this type overflowed.
+    missingLogged: {},
+    // Every stamp the signal feed delivered today, per symbol. The
+    // detector needs it because a default bar arrives about eleven
+    // minutes after the signal feed has already moved past it.
+    sigSeen: {},
   };
 }
 function loadState() {
@@ -1222,19 +1231,137 @@ async function runBarCompare(state, today, nowNy, nowMs = Date.now()) {
 }
 
 // ─── A BAR THE SIGNAL FEED DID NOT SEND ──────────────────────────────
-// Recorded, never substituted. Only stamps the DEFAULT feed has already
-// published are considered, and the default feed runs about ten minutes
-// behind the signal feed, so by the time a stamp appears here the signal
-// feed has had its chance and genuinely did not send it. Today's regular
-// session only, from 09:45 New York, because that is the only window a
-// signal is ever evaluated in — iex carries almost no pre-market bar and
-// counting those would report a gap the strategy never looks at.
+// Recorded, never substituted, in today's regular session only from
+// 09:45 New York — the only window a signal is ever evaluated in. iex
+// carries almost no pre-market bar and counting those would report a gap
+// the strategy never looks at.
 //
 // Returns the missing stamps. Nothing branches on the return value; it
 // exists so the test can read what was found without parsing the log.
-function noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs = Date.now()) {
+//
+// ── how it got here, because the record carries the version ──
+// v1 compared the two feeds over two DIFFERENT windows: rangeBars from
+// the session open, sigBars from sinceISO. Every default bar older than
+// sinceISO therefore read as missing — 75 a cycle — and the shared
+// `seen` ring overflowed at 426 keys, so each stamp repeated about
+// seven times: 2721 records on 2026-12-14.
+// v2 narrowed rangeBars to the signal window, which fixed the flood and
+// was nearly blind, for the reason set out next.
+// v3 is this one.
+//
+// THE DETECTOR IS NO LONGER A COMPARISON OF TWO WINDOWS.
+//
+// Version 2 asked: is there a default bar, at or after sinceISO, that
+// the signal feed did not send? That question is nearly unanswerable,
+// because of the very lag this whole split exists for. A default bar
+// stamped T is published about eleven minutes after it closes, so it
+// first appears around T+16. By then the signal feed, which publishes
+// about 58 seconds after a close, has sent T+5, T+10 and T+15, and
+// lastBarSeen — hence sinceISO — sits at about T+15. The default bar at
+// T is therefore ALWAYS older than the window and never examined. The
+// only case v2 could see was a signal feed that had stopped sending
+// anything newer at all, which is not the case anyone cares about.
+//
+// Version 3 asks the answerable question instead: has the signal feed
+// moved PAST this stamp without ever sending it? That needs memory, so
+// every stamp the signal feed delivers is kept in state (per symbol, per
+// day) as it arrives, and a default bar is a gap when
+//
+//     it is closed, and
+//     its stamp is strictly older than lastBarSeen — the newest bar the
+//       signal feed has actually delivered, which is the proof that the
+//       feed passed this stamp rather than merely being behind — and
+//       its stamp is not in that memory.
+//
+// Strictly older, not "or equal": only a NEWER delivered bar proves a
+// skip. A feed that has simply stopped sending leaves lastBarSeen where
+// it is and reports nothing, which is the honest answer — "behind" and
+// "skipped" are not the same thing and cannot be told apart.
+//
+// No extra request: both arrays are the ones processSymbol already
+// fetched for the range and the signal.
+const MISSING_VERSION = 3;
+// Its own dedupe store, per symbol, because the shared `seen` ring did
+// not hold: 426 keys against SEEN_CAP = 400 meant the oldest were
+// spliced off and re-logged on the next cycle (~7 times each), and
+// measuring the live state_shadow_b.json showed 399 of its 400 keys
+// taken by this one type — the ring had evicted every `levels` and
+// `signal` key as well. A whole session is 78 five-minute bars, so this
+// cap is one the day cannot reach; it exists to bound the state file,
+// not to do the deduping.
+const MISSING_SEEN_PER_SYMBOL = 200;
+// The delivered-stamp memory is bounded the same way. Only stamps in
+// the window the detector ever asks about are kept — today's session
+// from 09:45 New York — which is at most 75 five-minute bars a symbol,
+// so this cap cannot be reached either and the state file cannot grow
+// without limit.
+const SIG_SEEN_PER_SYMBOL = 400;
+
+// A per-symbol list in state, bounded, rebuilt if it was corrupted.
+function missingStateList(state, field, symbol, cap) {
+  const all = state[field] && typeof state[field] === "object" && !Array.isArray(state[field])
+    ? state[field] : (state[field] = {});
+  const list = Array.isArray(all[symbol]) ? all[symbol] : (all[symbol] = []);
+  if (list.length > cap) list.splice(0, list.length - cap);
+  return list;
+}
+
+function missingAlreadyLogged(state, symbol, stamp) {
+  const list = missingStateList(state, "missingLogged", symbol, MISSING_SEEN_PER_SYMBOL);
+  if (list.includes(stamp)) return true;
+  list.push(stamp);
+  if (list.length > MISSING_SEEN_PER_SYMBOL) {
+    list.splice(0, list.length - MISSING_SEEN_PER_SYMBOL);
+  }
+  return false;
+}
+
+// Remember every stamp the SIGNAL feed delivered, as it arrives. Stored
+// as the parsed instant, so one instant spelled "…:00Z" by one feed and
+// "…:00.000Z" by the other is one entry and not two.
+//
+// Only today's session from 09:45 New York is kept: that is the only
+// window the detector asks about, and bounding it there keeps the state
+// file to at most 75 entries a symbol instead of a whole extended day.
+// Returns the set, for the caller's own membership test.
+function noteSignalBarsSeen(state, symbol, today, sigBars) {
+  const list = missingStateList(state, "sigSeen", symbol, SIG_SEEN_PER_SYMBOL);
+  const seen = new Set();
+  for (const v of list) {
+    const t = Date.parse(v);
+    if (Number.isFinite(t)) seen.add(t);
+  }
+  for (const b of (Array.isArray(sigBars) ? sigBars : [])) {
+    const ms = Date.parse(b && b.t);
+    if (!Number.isFinite(ms)) continue;
+    if (seen.has(ms)) continue;
+    const ny = nyParts(new Date(ms));
+    if (ny.date !== today) continue;
+    if (ny.min < NY_OR15_END || ny.min >= NY_RTH_CLOSE) continue;
+    seen.add(ms);
+    list.push(new Date(ms).toISOString());
+  }
+  if (list.length > SIG_SEEN_PER_SYMBOL) {
+    list.splice(0, list.length - SIG_SEEN_PER_SYMBOL);
+  }
+  return seen;
+}
+
+function noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, lastSeenISO, nowMs = Date.now()) {
+  // Recorded FIRST and unconditionally: this cycle's delivered stamps
+  // are part of the memory before anything is judged against it.
+  const delivered = noteSignalBarsSeen(state, symbol, today, sigBars);
   const closed = t => nowMs >= t + BAR_MS;
-  const have = new Set((Array.isArray(sigBars) ? sigBars : []).map(b => String(b && b.t)));
+  // The high-water mark: the newest bar the signal feed has delivered.
+  // Without one — the first cycle of a day — nothing can be proven
+  // skipped, so nothing is reported.
+  // A STRING, parsed. Date.parse(12345) does not fail — it coerces to
+  // "12345" and reads it as the year 12345, which would put the mark
+  // far in the future and make every bar of the day a gap. A corrupt
+  // state file is exactly where such a value comes from.
+  const hwm = typeof lastSeenISO === "string" ? Date.parse(lastSeenISO) : NaN;
+  if (!Number.isFinite(hwm)) return [];
+
   const missing = [];
   for (const b of (Array.isArray(rangeBars) ? rangeBars : [])) {
     // The stamp is parsed FIRST and on its own: nyParts throws on an
@@ -1243,15 +1370,27 @@ function noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs =
     const ms = Date.parse(b && b.t);
     if (!Number.isFinite(ms)) continue;
     if (!closed(ms)) continue;
-    if (have.has(String(b.t))) continue;
+    // The signal feed must have moved PAST this stamp. Equal is not
+    // past: that bar is the high-water mark itself, and it was
+    // delivered.
+    if (!(ms < hwm)) continue;
+    if (delivered.has(ms)) continue;
     const ny = nyParts(new Date(ms));
     if (ny.date !== today) continue;
     if (ny.min < NY_OR15_END || ny.min >= NY_RTH_CLOSE) continue;
     missing.push(b.t);
+    // One record per (symbol, bar) for the life of the day, whatever
+    // happens to the shared ring. Checked BEFORE logRecord, so a stamp
+    // already reported costs nothing at all.
+    if (missingAlreadyLogged(state, symbol, String(b.t))) continue;
     logRecord(state, "signal_bar_missing", {
       day: today, symbol, barTime: b.t, seq: "iex_missing",
+      missingVersion: MISSING_VERSION,
       signalFeed: SIGNAL_FEED, defaultFeedRequested: FEED || "default",
       nyMin: ny.min,
+      // What the gap was judged against: the newest bar the signal feed
+      // had delivered, and how many of its stamps are remembered.
+      signalHighWater: lastSeenISO, sigSeenCount: delivered.size,
       // The default feed's own bar, for scale only. It is NOT used for
       // any decision and no signal is evaluated for this stamp.
       defaultBar: { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v },
@@ -1318,7 +1457,8 @@ async function processSymbol(state, symbol, today, gates) {
   // avoid. The consequence is simply that no signal is evaluated for
   // that stamp — lastBarSeen only ever advances over bars the signal
   // feed actually sent.
-  noteMissingSignalBars(state, symbol, today, rangeBars, sigBars, nowMs);
+  noteMissingSignalBars(state, symbol, today, rangeBars, sigBars,
+    state.lastBarSeen[symbol], nowMs);
 
   // 2.5) A pending entry armed on an EARLIER cycle, due now. This runs
   //      before the loop and regardless of whether any new bar closed,
