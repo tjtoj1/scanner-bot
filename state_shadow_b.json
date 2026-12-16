@@ -1,6 +1,6 @@
 {
   "day": "2026-12-16",
-  "rev": 2799,
+  "rev": 2800,
   "levels": {
     "SPY": {
       "pdh": 701.89,
@@ -277,35 +277,7 @@
     "TSLA": "2026-12-16T16:00:00Z",
     "AMZN": "2026-12-16T16:00:00Z"
   },
-  "open": {
-    "SPY": {
-      "symbol": "SPY",
-      "direction": "PUT",
-      "levelKey": "or15l",
-      "level": 690.81,
-      "via": "retest",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-16T15:30:00Z",
-      "entryBarTime": "2026-12-16T15:35:00.000Z",
-      "nextBarOpenAt": "2026-12-16T15:35:00.000Z",
-      "entrySpot": 690.22,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-16T15:35:10.560Z",
-      "entryLagSec": 11,
-      "entryAttempts": 1,
-      "optionSymbol": "SPY261216P00690000",
-      "strike": "690",
-      "expiry": "2026-12-16",
-      "entryBid": 2.16,
-      "entryAsk": 2.17,
-      "entryMid": 2.165,
-      "qty": 1,
-      "peakPct": 27.71,
-      "lastPct": 27.71,
-      "samples": 26,
-      "openedAt": "2026-12-16T15:35:10.560Z"
-    }
-  },
+  "open": {},
   "pending": {
     "TSLA": {
       "kind": "retest",
@@ -371,9 +343,11 @@
     "exit|2026-12-16|QQQ|-|exit_ladder_stop",
     "quote_probe|2026-12-16|SPY|-|probe_649",
     "quote_probe|2026-12-16|SPY|-|probe_655",
-    "quote_probe|2026-12-16|SPY|-|probe_661"
+    "quote_probe|2026-12-16|SPY|-|probe_661",
+    "exit|2026-12-16|SPY|-|exit_ladder_stop",
+    "quote_probe|2026-12-16|SPY|-|probe_667"
   ],
-  "lastProbeMs": 1797436893377,
+  "lastProbeMs": 1797437248115,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
