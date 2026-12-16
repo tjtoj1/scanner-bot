@@ -1,6 +1,6 @@
 {
   "day": "2026-12-16",
-  "rev": 2781,
+  "rev": 2782,
   "levels": {
     "SPY": {
       "pdh": 701.89,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-16T15:35:00Z",
+    "SPY": "2026-12-16T15:40:00Z",
     "QQQ": "2026-12-16T15:35:00Z",
-    "IWM": "2026-12-16T15:35:00Z",
-    "NVDA": "2026-12-16T15:35:00Z",
-    "TSLA": "2026-12-16T15:35:00Z",
-    "AMZN": "2026-12-16T15:35:00Z"
+    "IWM": "2026-12-16T15:40:00Z",
+    "NVDA": "2026-12-16T15:40:00Z",
+    "TSLA": "2026-12-16T15:40:00Z",
+    "AMZN": "2026-12-16T15:40:00Z"
   },
   "open": {
     "SPY": {
@@ -301,36 +301,9 @@
       "entryMid": 2.165,
       "qty": 1,
       "peakPct": 9.24,
-      "lastPct": 8.31,
-      "samples": 8,
+      "lastPct": -8.78,
+      "samples": 9,
       "openedAt": "2026-12-16T15:35:10.560Z"
-    },
-    "QQQ": {
-      "symbol": "QQQ",
-      "direction": "PUT",
-      "levelKey": "or15l",
-      "level": 633.4,
-      "via": "retest",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-16T15:30:00Z",
-      "entryBarTime": "2026-12-16T15:35:00.000Z",
-      "nextBarOpenAt": "2026-12-16T15:35:00.000Z",
-      "entrySpot": 632.075,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-16T15:35:11.641Z",
-      "entryLagSec": 12,
-      "entryAttempts": 1,
-      "optionSymbol": "QQQ261216P00632000",
-      "strike": "632",
-      "expiry": "2026-12-16",
-      "entryBid": 2.57,
-      "entryAsk": 2.58,
-      "entryMid": 2.575,
-      "qty": 1,
-      "peakPct": 17.48,
-      "lastPct": 17.48,
-      "samples": 8,
-      "openedAt": "2026-12-16T15:35:11.641Z"
     }
   },
   "pending": {
@@ -394,7 +367,8 @@
     "signal|2026-12-16|QQQ|2026-12-16T15:30:00Z|retest_confirmed",
     "entry|2026-12-16|QQQ|2026-12-16T15:35:00.000Z|entry",
     "quote_probe|2026-12-16|SPY|-|probe_637",
-    "quote_probe|2026-12-16|SPY|-|probe_643"
+    "quote_probe|2026-12-16|SPY|-|probe_643",
+    "exit|2026-12-16|QQQ|-|exit_ladder_stop"
   ],
   "lastProbeMs": 1797435808602,
   "lastBarCmpMs": null,
