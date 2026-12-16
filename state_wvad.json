@@ -37,7 +37,7 @@
     "ladder1": true,
     "stopPct": 10,
     "trailPct": 10,
-    "peakPct": 24.74645030425965
+    "peakPct": 43.00202839756593
   },
   "QQQ": {
     "active": true,
@@ -47,7 +47,7 @@
     "entryPremium": 2.59,
     "qty": 1,
     "entryTime": 1797432334779,
-    "stopOrderId": "dad1fcb9-dd40-40cf-b83c-2695756e36f0",
+    "stopOrderId": "10f5de8e-0c2c-4c40-8dc9-c9c73eab5939",
     "hardStopPrice": 1.68,
     "entryStockPrice": 634.145,
     "wvadSumAtEntry": -2302254.19,
@@ -56,7 +56,9 @@
     "slStock": 637.81,
     "dte": 0,
     "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 18.72586872586874
+    "stopPct": 10,
+    "peakPct": 36.1003861003861,
+    "ladder2": true,
+    "trailPct": 10
   }
 }
