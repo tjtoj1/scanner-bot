@@ -37,7 +37,7 @@
     "ladder1": true,
     "stopPct": 10,
     "trailPct": 10,
-    "peakPct": 43.00202839756593
+    "peakPct": 59.2292089249493
   },
   "QQQ": {
     "active": true,
@@ -57,7 +57,7 @@
     "dte": 0,
     "ladder1": true,
     "stopPct": 10,
-    "peakPct": 36.1003861003861,
+    "peakPct": 55.405405405405425,
     "ladder2": true,
     "trailPct": 10
   }
