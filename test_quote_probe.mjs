@@ -557,7 +557,9 @@ console.log("\n── 8) the shadow's own rules are untouched ──");
   //    a threshold or an ordering included, still fails here.
   const normProcess = t => stripComments(t)
     .replace(/\n *const sigBars = await getSignalBars\(symbol, sinceISO, null\);/, "")
-    .replace(/\n *noteMissingSignalBars\([^\n]*\);/, "")
+    // The call spans two lines since the detector took the high-water
+    // mark instead of the window.
+    .replace(/\n *noteMissingSignalBars\([^;]*?\);/, "")
     // The range window moved to the session open on 2026-12-14, after
     // avgRange5 was found null on 305 of 305 signals, and every signal
     // record gained rangeBarsCount. Undo those too, so what is compared
@@ -597,6 +599,7 @@ console.log("\n── 8) the shadow's own rules are untouched ──");
       .replace(/\n *\/\/ Measurement only[\s\S]*?lastProbeMs: null,/, "")
       .replace(/\n *\/\/ Measurement only[\s\S]*?lastBarCmpMs: null,/, "")
       .replace(/\n *\/\/ Which signal-feed gaps[\s\S]*?missingLogged: \{\},/, "")
+      .replace(/\n *\/\/ Every stamp the signal feed delivered[\s\S]*?sigSeen: \{\},/, "")
       === grab(RE.fresh, "fresh@base", BASE),
     "changed beyond the measurement timestamps", "identical");
   check("the base had no probe at all",
