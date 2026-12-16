@@ -25,14 +25,19 @@
     "entryPremium": 2.465,
     "qty": 2,
     "entryTime": 1797432332241,
-    "stopOrderId": "8adfa3bb-2ab1-4e6f-881f-da4a6f9a5d54",
+    "stopOrderId": "c0a21cfd-b617-4667-ba98-febba594c43d",
     "hardStopPrice": 1.6,
     "entryStockPrice": 691.595,
     "wvadSumAtEntry": -12480724.55,
     "signalLineAtEntry": -6451717.62,
     "atrAtEntry": 1.9547,
     "slStock": 694.53,
-    "dte": 0
+    "dte": 0,
+    "ladder2": true,
+    "ladder1": true,
+    "stopPct": 10,
+    "trailPct": 10,
+    "peakPct": 24.74645030425965
   },
   "QQQ": {
     "active": true,
@@ -42,13 +47,16 @@
     "entryPremium": 2.59,
     "qty": 1,
     "entryTime": 1797432334779,
-    "stopOrderId": "2c68912d-5a64-4bed-af3d-40cf90c09c6d",
+    "stopOrderId": "dad1fcb9-dd40-40cf-b83c-2695756e36f0",
     "hardStopPrice": 1.68,
     "entryStockPrice": 634.145,
     "wvadSumAtEntry": -2302254.19,
     "signalLineAtEntry": -1434410.61,
     "atrAtEntry": 2.4436,
     "slStock": 637.81,
-    "dte": 0
+    "dte": 0,
+    "ladder1": true,
+    "stopPct": 5,
+    "peakPct": 18.72586872586874
   }
 }
