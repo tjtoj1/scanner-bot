@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-16",
-    "no_signal": 2404
+    "no_signal": 2408
   },
   "_sigSeen": {
     "day": "2026-12-16",
@@ -29,7 +29,11 @@
       "AMZN|14:45|S|equity_drawdown_halt",
       "NVDA|15:30|S|equity_drawdown_halt",
       "NVDA|16:00|S|equity_drawdown_halt",
-      "TSLA|16:00|S|equity_drawdown_halt"
+      "TSLA|16:00|S|equity_drawdown_halt",
+      "SPY|18:45|S|equity_drawdown_halt",
+      "QQQ|18:45|S|equity_drawdown_halt",
+      "IWM|18:45|S|equity_drawdown_halt",
+      "NVDA|18:45|S|equity_drawdown_halt"
     ]
   },
   "_sigPending": {
@@ -63,30 +67,30 @@
         "revised": false
       },
       "SPY": {
-        "t": "2026-12-16T14:45:00Z",
-        "h": 691.865,
-        "l": 688.33,
-        "c": 689.21,
-        "v": 2740422,
-        "firstSeenMs": 1797433250358,
+        "t": "2026-12-16T18:45:00Z",
+        "h": 698.62,
+        "l": 694.29,
+        "c": 697.47,
+        "v": 2527074,
+        "firstSeenMs": 1797447638196,
         "revised": false
       },
       "IWM": {
-        "t": "2026-12-16T14:45:00Z",
-        "h": 257.06,
-        "l": 255.59,
-        "c": 256.09,
-        "v": 1730416,
-        "firstSeenMs": 1797433251558,
+        "t": "2026-12-16T18:45:00Z",
+        "h": 259.26,
+        "l": 257.86,
+        "c": 259,
+        "v": 1270066,
+        "firstSeenMs": 1797447640229,
         "revised": false
       },
       "NVDA": {
-        "t": "2026-12-16T16:00:00Z",
-        "h": 119.82,
-        "l": 118.25,
-        "c": 118.951,
-        "v": 12259707,
-        "firstSeenMs": 1797437738044,
+        "t": "2026-12-16T18:45:00Z",
+        "h": 123.15,
+        "l": 121.03,
+        "c": 122.42,
+        "v": 12252008,
+        "firstSeenMs": 1797447640990,
         "revised": false
       },
       "TSLA": {
@@ -96,6 +100,15 @@
         "c": 359.815,
         "v": 1140518,
         "firstSeenMs": 1797437738981,
+        "revised": false
+      },
+      "QQQ": {
+        "t": "2026-12-16T18:45:00Z",
+        "h": 641.04,
+        "l": 635.84,
+        "c": 639.64,
+        "v": 3094152,
+        "firstSeenMs": 1797447639496,
         "revised": false
       }
     }
