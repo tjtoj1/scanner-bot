@@ -37,6 +37,15 @@ const grab = (text, re, what) => {
   return m[0];
 };
 
+// scan_lab.js's logTrade now calls these two, so they are LIFTED BY TEXT
+// alongside it and the real code runs. Both are observation-only helpers
+// (quote age, worst-case P&L); v21's logTrade does not call them and the
+// extra definitions are simply unused there.
+const LAB_LT_HELPERS = () => [
+  /function quoteAgeSec\(t, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
+  /function worstCasePnlOrNull\(pos, exitLegs, exitFill, reason\) \{[\s\S]*?\n\}/,
+].map((re, i) => grab(src.lab, re, `lab helper ${i}`)).join("\n");
+
 let pass = 0, fail = 0;
 const check = (name, ok, got, want) => {
   ok ? pass++ : fail++;
@@ -104,8 +113,8 @@ function makeLogTrade(bot, text) {
     // head has 7. Everything else is still spelled out literally, so any
     // other signature change makes grab() throw rather than silently
     // extracting the wrong thing.
-    ? /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null\) \{[\s\S]*?\n\}/
-    : /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice(?:, exitFill = null)?\) \{[\s\S]*?\n\}/;
+    ? /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null(?:, exitLegs = null)?\) \{[\s\S]*?\n\}/
+    : /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice(?:, exitFill = null)?(?:, exitLegs = null)?\) \{[\s\S]*?\n\}/;
   const fn = grab(text, re, `logTrade/${bot}`);
   const written = [];
   const fsStub = {
@@ -113,7 +122,7 @@ function makeLogTrade(bot, text) {
     appendFileSync: (_f, line) => written.push(line),
   };
   const lt = new Function("fs", "getToday", "OUTCOMES_FILE",
-    `${fn}\nreturn logTrade;`)(fsStub, () => "2026-10-14", "outcomes_wvad.jsonl");
+    `${LAB_LT_HELPERS()}\n${fn}\nreturn logTrade;`)(fsStub, () => "2026-10-14", "outcomes_wvad.jsonl");
   return { logTrade: lt, written };
 }
 

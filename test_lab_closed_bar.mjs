@@ -409,9 +409,13 @@ console.log("\n── 6) records are marked barClock: true ──");
   check("the follow-up record carries it too",
     /barClock: true,\n        \}\) \+ "\\n"\);/.test(SRC)
     || /elapsedSec[\s\S]{0,200}?barClock: true,/.test(SRC), "absent", "present");
-  check("the outcomes record carries it, appended LAST",
-    /entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n    \};/.test(SRC),
-    "not appended last", "appended last");
+  // barClock is no longer the final field: the exit-quote observation
+  // block was appended after it on obs/quote-timestamps. Both are still
+  // required to sit after entrySpreadPct, and in that order, so earlier
+  // records stay a literal prefix of the shape.
+  check("the outcomes record carries it, after entrySpreadPct",
+    /entrySpreadPct: pos\.entrySpreadPct \?\? null,\n(?:[^\n]*\n)*?      barClock: true,\n/.test(SRC),
+    "not appended after entrySpreadPct", "appended after it");
   check("barClock appears in exactly four records (signal, follow-up, outcome, bar_revised)",
     (CODE.match(/barClock: true,/g) || []).length === 4,
     (CODE.match(/barClock: true,/g) || []).length, 4);
@@ -653,20 +657,23 @@ console.log("\n── 7) no threshold and no other rule moved ──");
 console.log("\n── 8) scope ──");
 {
   const changed = branchOwnFiles();
-  // A test suite is never a production file, so the list of suite NAMES
-  // does not belong in this check: each new suite on a shadow branch
+  // main's form, kept: a test suite is never a production file, so the
+  // list of suite NAMES does not belong in this check — each new suite
   // used to make three other suites fail here, which is rot, not a
-  // finding. What the check is for is a PRODUCTION file sneaking into
-  // the branch, and that list stays explicit and short.
+  // finding. What the check is for is a PRODUCTION file sneaking in, and
+  // that list stays explicit and short.
+  //
+  // On THIS merge the production file is scan_lab.js, not shadow_b.js:
+  // obs/quote-timestamps adds the exit-quote observation fields to LAB
+  // and touches nothing else outside the suites. So the predicate is
+  // main's and the one production name is this branch's.
   const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
-  const allowed = new Set(["shadow_b.js"]);
+  const allowed = new Set(["scan_lab.js"]);
   const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
-  check("shadow_b.js is the only production file touched", stray.length === 0, stray, []);
-  // obs/quote-probe's production file is shadow_b.js, so what must be
-  // untouched here is the three SCANNERS, LAB included.
-  check("scan_lab.js, v21 and WVAD are untouched",
-    !["scan_lab.js", "scan_v21.js", "scan_wvad.js"].some(f => changed.includes(f)),
-    changed.filter(f => /^scan_/.test(f)), []);
+  check("scan_lab.js is the only production file touched", stray.length === 0, stray, []);
+  check("v21, WVAD and shadow_b.js are untouched",
+    !["scan_v21.js", "scan_wvad.js", "shadow_b.js"].some(f => changed.includes(f)),
+    changed.filter(f => /^(scan_v21|scan_wvad|shadow_b)\./.test(f)), []);
   check("runner.js and the workflows are untouched",
     !changed.includes("runner.js") && !changed.some(f => f.startsWith(".github/")),
     changed.filter(f => f === "runner.js" || f.startsWith(".github/")), []);
