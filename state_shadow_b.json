@@ -1,6 +1,6 @@
 {
   "day": "2026-12-17",
-  "rev": 3170,
+  "rev": 3171,
   "levels": {
     "SPY": {
       "pdh": 698.62,
@@ -270,14 +270,42 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-17T15:40:00Z",
-    "QQQ": "2026-12-17T15:40:00Z",
-    "IWM": "2026-12-17T15:40:00Z",
-    "NVDA": "2026-12-17T15:40:00Z",
-    "TSLA": "2026-12-17T15:40:00Z",
-    "AMZN": "2026-12-17T15:40:00Z"
+    "SPY": "2026-12-17T15:45:00Z",
+    "QQQ": "2026-12-17T15:45:00Z",
+    "IWM": "2026-12-17T15:45:00Z",
+    "NVDA": "2026-12-17T15:45:00Z",
+    "TSLA": "2026-12-17T15:45:00Z",
+    "AMZN": "2026-12-17T15:45:00Z"
   },
-  "open": {},
+  "open": {
+    "TSLA": {
+      "symbol": "TSLA",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 376.76,
+      "via": "retest",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-17T15:45:00Z",
+      "entryBarTime": "2026-12-17T15:50:00.000Z",
+      "nextBarOpenAt": "2026-12-17T15:50:00.000Z",
+      "entrySpot": 378.19,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-17T15:50:06.790Z",
+      "entryLagSec": 7,
+      "entryAttempts": 1,
+      "optionSymbol": "TSLA261218C00377500",
+      "strike": "377.5",
+      "expiry": "2026-12-18",
+      "entryBid": 4.95,
+      "entryAsk": 5.05,
+      "entryMid": 5,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-17T15:50:06.790Z"
+    }
+  },
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -311,14 +339,6 @@
       "armedAt": "2026-12-17T14:55:00Z",
       "returned": false
     },
-    "TSLA": {
-      "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "pmh",
-      "level": 376.76,
-      "armedAt": "2026-12-17T14:55:00Z",
-      "returned": true
-    },
     "AMZN": {
       "kind": "retest",
       "direction": "CALL",
@@ -328,7 +348,9 @@
       "returned": false
     }
   },
-  "tradesToday": {},
+  "tradesToday": {
+    "TSLA": 1
+  },
   "contextLoggedFor": null,
   "seen": [
     "quote_probe|2026-12-17|SPY|-|probe_571",
@@ -362,7 +384,9 @@
     "quote_probe|2026-12-17|SPY|-|probe_631",
     "quote_probe|2026-12-17|SPY|-|probe_636",
     "quote_probe|2026-12-17|SPY|-|probe_642",
-    "quote_probe|2026-12-17|SPY|-|probe_648"
+    "quote_probe|2026-12-17|SPY|-|probe_648",
+    "signal|2026-12-17|TSLA|2026-12-17T15:45:00Z|retest_confirmed",
+    "entry|2026-12-17|TSLA|2026-12-17T15:50:00.000Z|entry"
   ],
   "lastProbeMs": 1797522533008,
   "lastBarCmpMs": null,
