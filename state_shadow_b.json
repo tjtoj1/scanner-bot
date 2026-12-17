@@ -1,7 +1,152 @@
 {
   "day": "2026-12-17",
-  "rev": 3124,
-  "levels": {},
+  "rev": 3125,
+  "levels": {
+    "SPY": {
+      "pdh": 698.62,
+      "pdl": 687.76,
+      "pmh": 705.73,
+      "pml": 702.34,
+      "or15h": 708.74,
+      "or15l": 704.86,
+      "prevDate": "2026-12-16",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-17T14:55:12.488Z",
+      "incomplete": []
+    },
+    "QQQ": {
+      "pdh": 641.92,
+      "pdl": 627.83,
+      "pmh": 652,
+      "pml": 638.461,
+      "or15h": 654.99,
+      "or15l": 650.19,
+      "prevDate": "2026-12-16",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-17T14:55:12.687Z",
+      "incomplete": []
+    },
+    "IWM": {
+      "pdh": 259.41,
+      "pdl": 255.45,
+      "pmh": 260.75,
+      "pml": 259.74,
+      "or15h": 261.86,
+      "or15l": 260.26,
+      "prevDate": "2026-12-16",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 63,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-17T14:55:12.812Z",
+      "incomplete": []
+    },
+    "NVDA": {
+      "pdh": 124.44,
+      "pdl": 118.25,
+      "pmh": 130.9,
+      "pml": 124.1,
+      "or15h": 134.2,
+      "or15l": 130.35,
+      "prevDate": "2026-12-16",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-17T14:55:12.927Z",
+      "incomplete": []
+    },
+    "TSLA": {
+      "pdh": 371.63,
+      "pdl": 358.93,
+      "pmh": 376.76,
+      "pml": 370.37,
+      "or15h": 376.08,
+      "or15l": 371.08,
+      "prevDate": "2026-12-16",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-17T14:55:13.055Z",
+      "incomplete": []
+    },
+    "AMZN": {
+      "pdh": 251.8,
+      "pdl": 245.56,
+      "pmh": 255.05,
+      "pml": 250.29,
+      "or15h": 256.475,
+      "or15l": 253.87,
+      "prevDate": "2026-12-16",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-17T14:55:13.187Z",
+      "incomplete": []
+    }
+  },
   "lastLevelAttempt": {
     "SPY": {
       "reason": [
@@ -124,19 +269,92 @@
       "attemptedAt": "2026-12-17T14:54:00.990Z"
     }
   },
-  "lastBarSeen": {},
+  "lastBarSeen": {
+    "SPY": "2026-12-17T14:50:00Z",
+    "QQQ": "2026-12-17T14:50:00Z",
+    "IWM": "2026-12-17T14:50:00Z",
+    "NVDA": "2026-12-17T14:50:00Z",
+    "TSLA": "2026-12-17T14:50:00Z",
+    "AMZN": "2026-12-17T14:50:00Z"
+  },
   "open": {},
-  "pending": {},
+  "pending": {
+    "SPY": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "or15h",
+      "level": 708.74,
+      "armedAt": "2026-12-17T14:45:00Z",
+      "returned": false
+    },
+    "QQQ": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "or15h",
+      "level": 654.99,
+      "armedAt": "2026-12-17T14:45:00Z",
+      "returned": false
+    },
+    "IWM": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "or15h",
+      "level": 261.86,
+      "armedAt": "2026-12-17T14:45:00Z",
+      "returned": false
+    }
+  },
   "tradesToday": {},
   "contextLoggedFor": null,
   "seen": [
     "quote_probe|2026-12-17|SPY|-|probe_571",
     "quote_probe|2026-12-17|SPY|-|probe_577",
     "quote_probe|2026-12-17|SPY|-|probe_583",
-    "quote_probe|2026-12-17|SPY|-|probe_589"
+    "quote_probe|2026-12-17|SPY|-|probe_589",
+    "levels|2026-12-17|SPY|-|-",
+    "levels|2026-12-17|QQQ|-|-",
+    "levels|2026-12-17|IWM|-|-",
+    "levels|2026-12-17|NVDA|-|-",
+    "levels|2026-12-17|TSLA|-|-",
+    "levels|2026-12-17|AMZN|-|-",
+    "signal|2026-12-17|SPY|2026-12-17T14:45:00Z|far",
+    "signal|2026-12-17|QQQ|2026-12-17T14:45:00Z|far",
+    "signal|2026-12-17|IWM|2026-12-17T14:45:00Z|far",
+    "signal|2026-12-17|NVDA|2026-12-17T14:45:00Z|near",
+    "signal|2026-12-17|NVDA|2026-12-17T14:50:00.000Z|entry_window_expired",
+    "signal|2026-12-17|TSLA|2026-12-17T14:45:00Z|near",
+    "signal|2026-12-17|TSLA|2026-12-17T14:50:00.000Z|entry_window_expired",
+    "signal|2026-12-17|AMZN|2026-12-17T14:45:00Z|near",
+    "signal|2026-12-17|AMZN|2026-12-17T14:50:00.000Z|entry_window_expired",
+    "quote_probe|2026-12-17|SPY|-|probe_595"
   ],
-  "lastProbeMs": 1797518955095,
+  "lastProbeMs": 1797519314380,
   "lastBarCmpMs": null,
   "missingLogged": {},
-  "sigSeen": {}
+  "sigSeen": {
+    "SPY": [
+      "2026-12-17T14:45:00.000Z",
+      "2026-12-17T14:50:00.000Z"
+    ],
+    "QQQ": [
+      "2026-12-17T14:45:00.000Z",
+      "2026-12-17T14:50:00.000Z"
+    ],
+    "IWM": [
+      "2026-12-17T14:45:00.000Z",
+      "2026-12-17T14:50:00.000Z"
+    ],
+    "NVDA": [
+      "2026-12-17T14:45:00.000Z",
+      "2026-12-17T14:50:00.000Z"
+    ],
+    "TSLA": [
+      "2026-12-17T14:45:00.000Z",
+      "2026-12-17T14:50:00.000Z"
+    ],
+    "AMZN": [
+      "2026-12-17T14:45:00.000Z",
+      "2026-12-17T14:50:00.000Z"
+    ]
+  }
 }
