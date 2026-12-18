@@ -12,6 +12,12 @@
       "symbol": "QQQ",
       "signal": "CALL",
       "pnl": 0
+    },
+    {
+      "day": "2026-12-18",
+      "symbol": "QQQ",
+      "signal": "CALL",
+      "pnl": 0
     }
   ],
   "_cooldowns": {
@@ -25,7 +31,7 @@
     "entryPremium": 2.2649999999999997,
     "qty": 2,
     "entryTime": 1797605110784,
-    "stopOrderId": "2755ea8b-3ada-4eca-9be4-9dce43e4d7bb",
+    "stopOrderId": "17d0cf5d-4298-4d27-bb2a-75ede2bf34a2",
     "hardStopPrice": 1.47,
     "entryStockPrice": 718.295,
     "wvadSumAtEntry": 14413602.43,
@@ -34,27 +40,26 @@
     "slStock": 716.15,
     "dte": 0,
     "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 11.920529801324525
+    "stopPct": 10,
+    "peakPct": 21.854304635761597,
+    "ladder2": true,
+    "trailPct": 10
   },
   "QQQ": {
     "active": true,
     "signal": "CALL",
     "optionSymbol": "QQQ261218C00668000",
     "strike": "668",
-    "entryPremium": 2.385,
-    "qty": 2,
-    "entryTime": 1797605113815,
-    "stopOrderId": "689211b9-0662-4b68-93c8-176ddfa9cf0c",
-    "hardStopPrice": 1.55,
-    "entryStockPrice": 667.8199999999999,
+    "entryPremium": 2.925,
+    "qty": 1,
+    "entryTime": 1797605331804,
+    "stopOrderId": "7b4f8fc2-5d21-40b7-82f8-1d6736cbe0e2",
+    "hardStopPrice": 1.9,
+    "entryStockPrice": 668.49,
     "wvadSumAtEntry": 11466269.39,
     "signalLineAtEntry": 8249213.7,
     "atrAtEntry": 1.8137,
-    "slStock": 665.1,
-    "dte": 0,
-    "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 11.111111111111136
+    "slStock": 665.77,
+    "dte": 0
   }
 }
