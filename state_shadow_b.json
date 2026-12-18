@@ -1,6 +1,6 @@
 {
   "day": "2026-12-18",
-  "rev": 3525,
+  "rev": 3526,
   "levels": {
     "SPY": {
       "pdh": 719.24,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-18T15:05:00Z",
-    "QQQ": "2026-12-18T15:05:00Z",
-    "IWM": "2026-12-18T15:05:00Z",
-    "NVDA": "2026-12-18T15:05:00Z",
-    "TSLA": "2026-12-18T15:05:00Z",
-    "AMZN": "2026-12-18T15:05:00Z"
+    "SPY": "2026-12-18T15:10:00Z",
+    "QQQ": "2026-12-18T15:10:00Z",
+    "IWM": "2026-12-18T15:10:00Z",
+    "NVDA": "2026-12-18T15:10:00Z",
+    "TSLA": "2026-12-18T15:10:00Z",
+    "AMZN": "2026-12-18T15:10:00Z"
   },
   "open": {
     "SPY": {
@@ -300,21 +300,67 @@
       "entryAsk": 2.18,
       "entryMid": 2.17,
       "qty": 1,
-      "peakPct": 14.75,
-      "lastPct": 13.13,
-      "samples": 11,
+      "peakPct": 25.12,
+      "lastPct": 25.12,
+      "samples": 12,
       "openedAt": "2026-12-18T15:01:05.350Z"
-    }
-  },
-  "pending": {
+    },
+    "NVDA": {
+      "symbol": "NVDA",
+      "direction": "PUT",
+      "levelKey": "or15l",
+      "level": 135.3,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-18T15:10:00Z",
+      "entryBarTime": "2026-12-18T15:15:00.000Z",
+      "nextBarOpenAt": "2026-12-18T15:15:00.000Z",
+      "entrySpot": 135.335,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-18T15:15:27.890Z",
+      "entryLagSec": 28,
+      "entryAttempts": 1,
+      "optionSymbol": "NVDA261218P00135000",
+      "strike": "135",
+      "expiry": "2026-12-18",
+      "entryBid": 1,
+      "entryAsk": 1.01,
+      "entryMid": 1.005,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-18T15:15:27.890Z"
+    },
     "TSLA": {
-      "kind": "retest",
+      "symbol": "TSLA",
       "direction": "CALL",
       "levelKey": "or15h",
       "level": 387.07,
-      "armedAt": "2026-12-18T14:45:00Z",
-      "returned": true
-    },
+      "via": "retest",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-18T15:10:00Z",
+      "entryBarTime": "2026-12-18T15:15:00.000Z",
+      "nextBarOpenAt": "2026-12-18T15:15:00.000Z",
+      "entrySpot": 389.375,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-18T15:15:29.708Z",
+      "entryLagSec": 30,
+      "entryAttempts": 1,
+      "optionSymbol": "TSLA261218C00390000",
+      "strike": "390",
+      "expiry": "2026-12-18",
+      "entryBid": 2.1,
+      "entryAsk": 2.11,
+      "entryMid": 2.105,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-18T15:15:29.708Z"
+    }
+  },
+  "pending": {
     "IWM": {
       "kind": "retest",
       "direction": "CALL",
@@ -333,7 +379,9 @@
     }
   },
   "tradesToday": {
-    "SPY": 1
+    "SPY": 1,
+    "NVDA": 1,
+    "TSLA": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -363,7 +411,11 @@
     "signal|2026-12-18|AMZN|2026-12-18T14:55:00Z|far",
     "quote_probe|2026-12-18|SPY|-|probe_601",
     "quote_probe|2026-12-18|SPY|-|probe_607",
-    "quote_probe|2026-12-18|SPY|-|probe_612"
+    "quote_probe|2026-12-18|SPY|-|probe_612",
+    "signal|2026-12-18|NVDA|2026-12-18T15:10:00Z|near",
+    "entry|2026-12-18|NVDA|2026-12-18T15:15:00.000Z|entry",
+    "signal|2026-12-18|TSLA|2026-12-18T15:10:00Z|retest_confirmed",
+    "entry|2026-12-18|TSLA|2026-12-18T15:15:00.000Z|entry"
   ],
   "lastProbeMs": 1797606779323,
   "lastBarCmpMs": null,
