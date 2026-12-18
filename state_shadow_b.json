@@ -1,6 +1,6 @@
 {
   "day": "2026-12-18",
-  "rev": 3548,
+  "rev": 3549,
   "levels": {
     "SPY": {
       "pdh": 719.24,
@@ -300,9 +300,9 @@
       "entryAsk": 1.9,
       "entryMid": 1.89,
       "qty": 1,
-      "peakPct": 0,
-      "lastPct": -10.32,
-      "samples": 1,
+      "peakPct": 3.97,
+      "lastPct": 3.97,
+      "samples": 2,
       "openedAt": "2026-12-18T15:40:30.837Z"
     }
   },
@@ -372,9 +372,10 @@
     "exit|2026-12-18|TSLA|-|exit_emergency_40",
     "quote_probe|2026-12-18|SPY|-|probe_636",
     "signal|2026-12-18|QQQ|2026-12-18T15:35:00Z|retest_confirmed",
-    "entry|2026-12-18|QQQ|2026-12-18T15:40:00.000Z|entry"
+    "entry|2026-12-18|QQQ|2026-12-18T15:40:00.000Z|entry",
+    "quote_probe|2026-12-18|SPY|-|probe_642"
   ],
-  "lastProbeMs": 1797608215917,
+  "lastProbeMs": 1797608574315,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
