@@ -1,6 +1,6 @@
 {
   "day": "2026-12-18",
-  "rev": 3513,
+  "rev": 3514,
   "levels": {
     "SPY": {
       "pdh": 719.24,
@@ -270,14 +270,42 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-18T14:50:00Z",
-    "QQQ": "2026-12-18T14:50:00Z",
-    "IWM": "2026-12-18T14:50:00Z",
-    "NVDA": "2026-12-18T14:50:00Z",
-    "TSLA": "2026-12-18T14:50:00Z",
-    "AMZN": "2026-12-18T14:50:00Z"
+    "SPY": "2026-12-18T14:55:00Z",
+    "QQQ": "2026-12-18T14:55:00Z",
+    "IWM": "2026-12-18T14:55:00Z",
+    "NVDA": "2026-12-18T14:55:00Z",
+    "TSLA": "2026-12-18T14:55:00Z",
+    "AMZN": "2026-12-18T14:55:00Z"
   },
-  "open": {},
+  "open": {
+    "SPY": {
+      "symbol": "SPY",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 717.7,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-18T14:55:00Z",
+      "entryBarTime": "2026-12-18T15:00:00.000Z",
+      "nextBarOpenAt": "2026-12-18T15:00:00.000Z",
+      "entrySpot": 718.19,
+      "entrySpotSource": "new_bar_open",
+      "entryQuoteAt": "2026-12-18T15:01:05.350Z",
+      "entryLagSec": 65,
+      "entryAttempts": 1,
+      "optionSymbol": "SPY261218C00718000",
+      "strike": "718",
+      "expiry": "2026-12-18",
+      "entryBid": 2.16,
+      "entryAsk": 2.18,
+      "entryMid": 2.17,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-18T15:01:05.350Z"
+    }
+  },
   "pending": {
     "TSLA": {
       "kind": "retest",
@@ -286,9 +314,27 @@
       "level": 387.07,
       "armedAt": "2026-12-18T14:45:00Z",
       "returned": false
+    },
+    "IWM": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 265.35,
+      "armedAt": "2026-12-18T14:55:00Z",
+      "returned": false
+    },
+    "AMZN": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "pdh",
+      "level": 260.3,
+      "armedAt": "2026-12-18T14:55:00Z",
+      "returned": false
     }
   },
-  "tradesToday": {},
+  "tradesToday": {
+    "SPY": 1
+  },
   "contextLoggedFor": null,
   "seen": [
     "quote_probe|2026-12-18|SPY|-|probe_570",
@@ -310,41 +356,52 @@
     "signal|2026-12-18|IWM|2026-12-18T14:50:00.000Z|entry_window_expired",
     "signal|2026-12-18|TSLA|2026-12-18T14:45:00Z|far",
     "signal|2026-12-18|AMZN|2026-12-18T14:45:00Z|near",
-    "signal|2026-12-18|AMZN|2026-12-18T14:50:00.000Z|entry_window_expired"
+    "signal|2026-12-18|AMZN|2026-12-18T14:50:00.000Z|entry_window_expired",
+    "signal|2026-12-18|SPY|2026-12-18T14:55:00Z|near",
+    "entry|2026-12-18|SPY|2026-12-18T15:00:00.000Z|entry",
+    "signal|2026-12-18|IWM|2026-12-18T14:55:00Z|far",
+    "signal|2026-12-18|AMZN|2026-12-18T14:55:00Z|far",
+    "quote_probe|2026-12-18|SPY|-|probe_601"
   ],
-  "lastProbeMs": 1797605693633,
+  "lastProbeMs": 1797606066523,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
     "SPY": [
       "2026-12-18T14:45:00.000Z",
       "2026-12-18T14:50:00.000Z",
-      "2026-12-18T14:55:00.000Z"
+      "2026-12-18T14:55:00.000Z",
+      "2026-12-18T15:00:00.000Z"
     ],
     "QQQ": [
       "2026-12-18T14:45:00.000Z",
       "2026-12-18T14:50:00.000Z",
-      "2026-12-18T14:55:00.000Z"
+      "2026-12-18T14:55:00.000Z",
+      "2026-12-18T15:00:00.000Z"
     ],
     "IWM": [
       "2026-12-18T14:45:00.000Z",
       "2026-12-18T14:50:00.000Z",
-      "2026-12-18T14:55:00.000Z"
+      "2026-12-18T14:55:00.000Z",
+      "2026-12-18T15:00:00.000Z"
     ],
     "NVDA": [
       "2026-12-18T14:45:00.000Z",
       "2026-12-18T14:50:00.000Z",
-      "2026-12-18T14:55:00.000Z"
+      "2026-12-18T14:55:00.000Z",
+      "2026-12-18T15:00:00.000Z"
     ],
     "TSLA": [
       "2026-12-18T14:45:00.000Z",
       "2026-12-18T14:50:00.000Z",
-      "2026-12-18T14:55:00.000Z"
+      "2026-12-18T14:55:00.000Z",
+      "2026-12-18T15:00:00.000Z"
     ],
     "AMZN": [
       "2026-12-18T14:45:00.000Z",
       "2026-12-18T14:50:00.000Z",
-      "2026-12-18T14:55:00.000Z"
+      "2026-12-18T14:55:00.000Z",
+      "2026-12-18T15:00:00.000Z"
     ]
   }
 }
