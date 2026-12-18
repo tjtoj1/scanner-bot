@@ -1,6 +1,6 @@
 {
   "day": "2026-12-18",
-  "rev": 3528,
+  "rev": 3529,
   "levels": {
     "SPY": {
       "pdh": 719.24,
@@ -278,33 +278,6 @@
     "AMZN": "2026-12-18T15:10:00Z"
   },
   "open": {
-    "SPY": {
-      "symbol": "SPY",
-      "direction": "CALL",
-      "levelKey": "pmh",
-      "level": 717.7,
-      "via": "near",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-18T14:55:00Z",
-      "entryBarTime": "2026-12-18T15:00:00.000Z",
-      "nextBarOpenAt": "2026-12-18T15:00:00.000Z",
-      "entrySpot": 718.19,
-      "entrySpotSource": "new_bar_open",
-      "entryQuoteAt": "2026-12-18T15:01:05.350Z",
-      "entryLagSec": 65,
-      "entryAttempts": 1,
-      "optionSymbol": "SPY261218C00718000",
-      "strike": "718",
-      "expiry": "2026-12-18",
-      "entryBid": 2.16,
-      "entryAsk": 2.18,
-      "entryMid": 2.17,
-      "qty": 1,
-      "peakPct": 25.12,
-      "lastPct": 12.67,
-      "samples": 14,
-      "openedAt": "2026-12-18T15:01:05.350Z"
-    },
     "NVDA": {
       "symbol": "NVDA",
       "direction": "PUT",
@@ -327,9 +300,9 @@
       "entryAsk": 1.01,
       "entryMid": 1.005,
       "qty": 1,
-      "peakPct": 12.94,
-      "lastPct": 9.95,
-      "samples": 2,
+      "peakPct": 17.91,
+      "lastPct": 17.91,
+      "samples": 3,
       "openedAt": "2026-12-18T15:15:27.890Z"
     },
     "TSLA": {
@@ -355,8 +328,8 @@
       "entryMid": 2.105,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -7.13,
-      "samples": 2,
+      "lastPct": -32.3,
+      "samples": 3,
       "openedAt": "2026-12-18T15:15:29.708Z"
     }
   },
@@ -415,9 +388,11 @@
     "signal|2026-12-18|NVDA|2026-12-18T15:10:00Z|near",
     "entry|2026-12-18|NVDA|2026-12-18T15:15:00.000Z|entry",
     "signal|2026-12-18|TSLA|2026-12-18T15:10:00Z|retest_confirmed",
-    "entry|2026-12-18|TSLA|2026-12-18T15:15:00.000Z|entry"
+    "entry|2026-12-18|TSLA|2026-12-18T15:15:00.000Z|entry",
+    "exit|2026-12-18|SPY|-|exit_ladder_stop",
+    "quote_probe|2026-12-18|SPY|-|probe_619"
   ],
-  "lastProbeMs": 1797606779323,
+  "lastProbeMs": 1797607144459,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
