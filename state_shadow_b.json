@@ -1,6 +1,6 @@
 {
   "day": "2026-12-18",
-  "rev": 3556,
+  "rev": 3557,
   "levels": {
     "SPY": {
       "pdh": 719.24,
@@ -277,35 +277,7 @@
     "TSLA": "2026-12-18T15:45:00Z",
     "AMZN": "2026-12-18T15:45:00Z"
   },
-  "open": {
-    "QQQ": {
-      "symbol": "QQQ",
-      "direction": "CALL",
-      "levelKey": "or15h",
-      "level": 667.86,
-      "via": "retest",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-18T15:35:00Z",
-      "entryBarTime": "2026-12-18T15:40:00.000Z",
-      "nextBarOpenAt": "2026-12-18T15:40:00.000Z",
-      "entrySpot": 669.56,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-18T15:40:30.837Z",
-      "entryLagSec": 31,
-      "entryAttempts": 1,
-      "optionSymbol": "QQQ261218C00670000",
-      "strike": "670",
-      "expiry": "2026-12-18",
-      "entryBid": 1.88,
-      "entryAsk": 1.9,
-      "entryMid": 1.89,
-      "qty": 1,
-      "peakPct": 73.28,
-      "lastPct": 70.63,
-      "samples": 9,
-      "openedAt": "2026-12-18T15:40:30.837Z"
-    }
-  },
+  "open": {},
   "pending": {
     "IWM": {
       "kind": "retest",
@@ -374,7 +346,8 @@
     "signal|2026-12-18|QQQ|2026-12-18T15:35:00Z|retest_confirmed",
     "entry|2026-12-18|QQQ|2026-12-18T15:40:00.000Z|entry",
     "quote_probe|2026-12-18|SPY|-|probe_642",
-    "quote_probe|2026-12-18|SPY|-|probe_648"
+    "quote_probe|2026-12-18|SPY|-|probe_648",
+    "exit|2026-12-18|QQQ|-|exit_ladder_stop"
   ],
   "lastProbeMs": 1797608936175,
   "lastBarCmpMs": null,
