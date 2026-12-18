@@ -45,27 +45,5 @@
     "atrAtEntry": 1.8137,
     "slStock": 665.77,
     "dte": 0
-  },
-  "SPY": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "SPY261218C00719000",
-    "strike": "719",
-    "entryPremium": 1.935,
-    "qty": 2,
-    "entryTime": 1797605409259,
-    "stopOrderId": "d61d17b6-2b19-45b7-8594-188d0dc3c89a",
-    "hardStopPrice": 1.26,
-    "entryStockPrice": 718.645,
-    "wvadSumAtEntry": 14413602.43,
-    "signalLineAtEntry": 12877050.2,
-    "atrAtEntry": 1.4311,
-    "slStock": 716.5,
-    "dte": 0,
-    "ladder1": true,
-    "stopPct": 10,
-    "peakPct": 20.155038759689926,
-    "ladder2": true,
-    "trailPct": 10
   }
 }
