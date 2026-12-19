@@ -638,8 +638,33 @@ async function getQuoteLegs(optSym) {
     const d = await res.json();
     const q = d.quotes?.[optSym];
     if (!q || !Number.isFinite(q.ap) || !Number.isFinite(q.bp) || q.ap <= 0) return null;
-    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2 };
+    // `t` is ADDITIVE: bid, ask and mid are byte-for-byte what they were,
+    // so every existing caller is unaffected. It is the quote's OWN
+    // timestamp as the feed reports it, which is the one thing that can
+    // tell a live quote from a delayed one. Nothing in this file reads it
+    // except the exit record. Null when the field is absent or unusable —
+    // never a guess.
+    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2, t: quoteStamp(q.t) };
   } catch { return null; }
+}
+
+// ─── QUOTE AGE — OBSERVATION ONLY ────────────────────────────────────
+// The feed stamps every quote with its own time. Keeping it is the only
+// way to answer "was this price live?" from the logs instead of by
+// inference: measured over 577 signal records, LAB's 15-minute BARS are
+// released 15 minutes after their stamp, and whether the quote endpoints
+// are delayed the same way is currently unknowable because the stamp was
+// thrown away. Nothing here feeds a decision, a gate or an order.
+function quoteStamp(t) {
+  if (typeof t !== "string") return null;
+  return Number.isFinite(Date.parse(t)) ? t : null;
+}
+// Seconds from the quote's own stamp to `nowMs`. Null on a missing or
+// unparsable stamp, so an absent field reads as unknown and never as 0.
+function quoteAgeSec(t, nowMs = Date.now()) {
+  const ms = Date.parse(typeof t === "string" ? t : "");
+  if (!Number.isFinite(ms)) return null;
+  return Math.round((nowMs - ms) / 1000);
 }
 
 // ─── REAL FILL PRICES — ADDITIVE ONLY ────────────────────────────────
@@ -1274,7 +1299,35 @@ function countOpenPositions(state) {
 // ─── LOG TRADE OUTCOME (with entry-condition snapshot) ──────────
 // exitStockPrice is optional (undefined for any call site that doesn't
 // have it) — falls back to null so old-style callers never break.
-function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null) {
+// ─── WORST-CASE P&L — RECORD ONLY ────────────────────────────────────
+// (exit − entry) × qty × 100 with both legs taken against us: the ASK
+// paid at entry, the BID received at exit. The real stop fill replaces
+// the bid when there is one, since on that path the fill is what actually
+// happened rather than what was quoted.
+//
+// All-or-nothing by the same rule pnlAtFill already uses: null unless
+// both legs are real prices, and null on any *_est reason whose
+// exitPremium is an invented 65% of entry. A half-real pairing would be
+// the same bias measured once instead of twice.
+//
+// Nothing in this file reads the result. It exists so the evaluation can
+// put a floor under a reported figure that is computed from mids.
+function worstCasePnlOrNull(pos, exitLegs, exitFill, reason) {
+  if (String(reason).endsWith("_est")) return null;
+  const entryAsk = typeof pos?.entryAsk === "number" && pos.entryAsk > 0 ? pos.entryAsk : null;
+  if (entryAsk === null) return null;
+  const stopFill = exitFill && exitFill.source === "stop_order" && exitFill.confirmed === true
+    && typeof exitFill.price === "number" && exitFill.price > 0 ? exitFill.price : null;
+  const exitPx = stopFill !== null
+    ? stopFill
+    : (exitLegs && typeof exitLegs.bid === "number" && exitLegs.bid > 0 ? exitLegs.bid : null);
+  if (exitPx === null) return null;
+  const qty = typeof pos?.qty === "number" && pos.qty > 0 ? pos.qty : null;
+  if (qty === null) return null;
+  return Math.round((exitPx - entryAsk) * qty * 100);
+}
+
+function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null, exitLegs = null) {
   try {
     const tradeId = `${symbol}_${pos.entryTime}`;
     let existing = "";
@@ -1360,6 +1413,29 @@ function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, 
       // true means the entry was decided on a clock-closed bar; the field
       // is ABSENT on earlier trades and absent must be read as false.
       barClock: true,
+      // ── THE EXIT'S OWN BID/ASK, OBSERVATION ONLY ──
+      // Captured once in closePosition AFTER the sell was accepted (see
+      // the comment there). Null whenever that quote was unavailable, and
+      // on the "already flat at Alpaca" path where the function returns
+      // before the capture. Nothing in this file reads any of these.
+      exitBid: exitLegs && Number.isFinite(exitLegs.bid) ? exitLegs.bid : null,
+      exitAsk: exitLegs && Number.isFinite(exitLegs.ask) ? exitLegs.ask : null,
+      exitSpreadPct: exitLegs && Number.isFinite(exitLegs.bid) && Number.isFinite(exitLegs.ask)
+        && Number.isFinite(exitLegs.mid) && exitLegs.mid > 0
+        ? +((exitLegs.ask - exitLegs.bid) / exitLegs.mid * 100).toFixed(3) : null,
+      // The quote's own age at the moment it was taken. Null when the feed
+      // sent no usable stamp, so unknown never reads as 0. This is the
+      // field that will finally say whether the option quotes are live.
+      exitQuoteAgeSec: exitLegs ? quoteAgeSec(exitLegs.t) : null,
+      // ── WORST-CASE P&L, FOR THE EVALUATION ONLY ──
+      // The conservative pairing: pay the ASK going in, receive the BID
+      // coming out. Uses the broker's real STOP fill in place of the bid
+      // when there is one, because on that path the fill is what actually
+      // happened. A confirmed `sell_order` fill is deliberately NOT used
+      // here — the brief said a real stop fill — so a sold exit is valued
+      // at its bid. All-or-nothing: null unless both legs are real, never
+      // a guess, and null on any *_est reason. No decision reads it.
+      worstCasePnl: worstCasePnlOrNull(pos, exitLegs, exitFill, reason),
     };
     fs.appendFileSync("outcomes_lab.jsonl", JSON.stringify(record) + "\n");
     console.log(`logged: ${symbol} ${pos.signal} ${pnlPct.toFixed(1)}% (${reason})`);
@@ -1472,9 +1548,28 @@ async function closePosition(state, symbol, pos, exitPremium, reason, fillSource
   } catch (e) {
     console.error(`${symbol}: exit fill capture failed (non-fatal):`, e.message);
   }
+  // ── the exit's bid/ask, ONE fetch, observation only ──
+  // Placed HERE, after the sell order is already accepted, for the same
+  // reason the fill lookup above is here: a slow or failed quote must cost
+  // a null field and nothing else. Before the sell it would delay the
+  // sell by a round-trip, and delaying a stop-loss is a real cost; the
+  // monitor cycle itself is untouched either way, because closePosition
+  // runs only when a position is actually closing, never per cycle.
+  //
+  // Consequence, recorded honestly rather than hidden: our own market
+  // sell has already hit the book, so a thin contract's bid can have
+  // moved. For the sizes here (1-3 contracts) that is small, and the
+  // alternative costs sell latency.
+  //
+  // On the reconcile path (skipSell) no sell happened, so this IS the
+  // quote at exit detection. On the "already flat at Alpaca" path the
+  // function returns above and these fields stay null, as exitFill does.
+  let exitLegs = null;
+  try { exitLegs = await getQuoteLegs(pos.optionSymbol); }
+  catch (e) { console.error(`${symbol}: exit quote capture failed (non-fatal):`, e.message); }
   const pnl = Math.round((exitPremium - pos.entryPremium) * soldQty * 100);
   const pnlPct = (exitPremium - pos.entryPremium) / pos.entryPremium * 100;
-  logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill);
+  logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill, exitLegs);
   await tg(closeMessageText(reason, symbol, pos, pnlPct, pnl), pos.msgId);
 
   // Set re-entry cooldown: block this (symbol × signal × direction) for 30 min after losing stops

@@ -237,6 +237,13 @@ console.log(`\n── 3) no bot file changed vs ${BASE_SHA.slice(0, 8)} ──`)
 for (const f of ["scan_lab.js", "scan_v21.js", "scan_wvad.js", "daily_report.js",
                  "strategy_lab.json", "runner.js"]) {
   if (f === "runner.js") continue;  // covered by its own narrowed check above
+  // scan_lab.js is THIS branch's file: it gains the exit-quote
+  // observation fields. Its real protection is not a whole-file pin
+  // against a moving main but the pinned-SHA regions in
+  // test_lab_closed_bar.mjs section 7 and the narrowed getQuoteLegs and
+  // logTrade pins in test_daily_stop / test_signal_shadow /
+  // test_effective_pnl, none of which move when main moves.
+  if (f === "scan_lab.js") continue;
   check(`${f} byte-identical`, lf(fs.readFileSync(f, "utf8")) === showAt(BASE_SHA, f), "changed", "identical");
 }
 
@@ -1150,15 +1157,18 @@ console.log("\n── 16) scope ──");
   const isRunnerState = f => STATE_SET.has(f)
     || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
 
-  // A test suite is never a production file, so the list of suite NAMES
-  // does not belong in this check: each new suite on a shadow branch
+  // main's form, kept: a test suite is never a production file, so the
+  // list of suite NAMES does not belong in this check — each new suite
   // used to make three other suites fail here, which is rot, not a
-  // finding. What the check is for is a PRODUCTION file sneaking into
-  // the branch, and that list stays explicit and short.
+  // finding. What the check is for is a PRODUCTION file sneaking in.
+  //
+  // On THIS merge the production file is scan_lab.js, not shadow_b.js:
+  // obs/quote-timestamps adds the exit-quote observation fields to LAB,
+  // and shadow_b.js must be untouched, which the second check asserts.
   const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
-  const allowed = new Set(["shadow_b.js"]);
+  const allowed = new Set(["scan_lab.js"]);
   const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
-  check("no production file but shadow_b.js changed", stray.length === 0, stray, []);
+  check("no production file but scan_lab.js changed", stray.length === 0, stray, []);
   check("the only other files touched are test suites",
     changed.filter(f => !allowed.has(f) && !isRunnerState(f)).every(isTestSuite),
     changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f)), []);

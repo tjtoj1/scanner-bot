@@ -30,6 +30,15 @@ const grab = (text, re, what) => {
   return m[0];
 };
 
+// scan_lab.js's logTrade now calls these two, so they are LIFTED BY TEXT
+// alongside it and the real code runs. Both are observation-only helpers
+// (quote age, worst-case P&L); v21's logTrade does not call them and the
+// extra definitions are simply unused there.
+const LAB_LT_HELPERS = () => [
+  /function quoteAgeSec\(t, nowMs = Date\.now\(\)\) \{[\s\S]*?\n\}/,
+  /function worstCasePnlOrNull\(pos, exitLegs, exitFill, reason\) \{[\s\S]*?\n\}/,
+].map((re, i) => grab(src.lab, re, `lab helper ${i}`)).join("\n");
+
 let pass = 0, fail = 0;
 const check = (name, ok, got, want) => {
   ok ? pass++ : fail++;
@@ -244,13 +253,13 @@ for (const bot of ["v21", "lab", "wvad"]) {
     // `exitFill` optional: this extracts both head and BASE_REF, and LAB
     // gained the parameter with the fill-capture work.
     const re = bot === "v21"
-      ? /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null\) \{[\s\S]*?\n\}/
-      : /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice(?:, exitFill = null)?\) \{[\s\S]*?\n\}/;
+      ? /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null(?:, exitLegs = null)?\) \{[\s\S]*?\n\}/
+      : /function logTrade\(pos, symbol, exitPremium, reason, fillSource, exitStockPrice(?:, exitFill = null)?(?:, exitLegs = null)?\) \{[\s\S]*?\n\}/;
     const make = text => {
       const written = [];
       const fsStub = { readFileSync: () => "", appendFileSync: (_f, line) => written.push(line) };
       const fn = new Function("fs", "getToday", "OUTCOMES_FILE",
-        `${grab(text, re, `logTrade/${bot}`)}\nreturn logTrade;`)(fsStub, () => "2026-10-14", "outcomes_x.jsonl");
+        `${LAB_LT_HELPERS()}\n${grab(text, re, `logTrade/${bot}`)}\nreturn logTrade;`)(fsStub, () => "2026-10-14", "outcomes_x.jsonl");
       return { fn, written };
     };
     const POS = {
