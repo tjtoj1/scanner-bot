@@ -401,10 +401,13 @@ console.log("\n── 8) scope ──");
     || /^(state_|outcomes_|signals_|daypeak_|market_context|report_state|strategy_)[\w-]*\.(json|jsonl)$/.test(f);
 
   const allowed = new Set(["scan_lab.js", "test_exit_quote.mjs"]);
-  const narrowed = new Set(["test_daily_stop.mjs", "test_effective_pnl.mjs",
-    "test_entry_fill.mjs", "test_signal_shadow.mjs", "test_stop_detect.mjs",
-    "test_stop_retry.mjs", "test_shadow_b.mjs", "test_lab_closed_bar.mjs"]);
-  const stray = changed.filter(f => !allowed.has(f) && !narrowed.has(f) && !isRunnerState(f));
+  // A test suite is never a production file, so the list of suite NAMES
+  // does not belong here: each new suite made this check fail with rot
+  // rather than a finding. main adopted this predicate in 1ad81f14; this
+  // suite came from a branch cut before that and is brought in line now.
+  // The production list stays explicit and short.
+  const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
+  const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
   check("scan_lab.js is the only production file touched", stray.length === 0, stray, []);
   check("v21, WVAD and shadow_b.js are untouched",
     !changed.includes("scan_v21.js") && !changed.includes("scan_wvad.js")
@@ -417,7 +420,7 @@ console.log("\n── 8) scope ──");
     !changed.some(isRunnerState), changed.filter(isRunnerState), []);
   const landed = changed.length === 0;
   check("the scope is measured from the branch's own commits, not from main's tip",
-    landed || changed.every(f => allowed.has(f) || narrowed.has(f) || isRunnerState(f)),
+    landed || changed.every(f => allowed.has(f) || isTestSuite(f) || isRunnerState(f)),
     changed, landed ? "merged — nothing left to measure" : "only this branch's files");
 }
 
