@@ -253,6 +253,25 @@ const EQUITY_DRAWDOWN_HALT = 0.15;                  // 15% below the peak
 const EQUITY_BOT_ID        = "lab";
 const EQUITY_RESUME_FILE   = "equity_guard_resume.json";
 
+// ── THE CUMULATIVE GUARD IS LOG-ONLY DURING THE FROZEN EVALUATION ──
+// A hand-set constant, deliberately NOT an environment variable: the
+// evaluation window has to be able to read, from the committed source
+// alone, whether the guard was enforcing on any given day. An env var
+// would make that unanswerable after the fact.
+//
+// false  — the guard still computes the peak and the threshold exactly
+//          as before and still says so in the log, but it latches no
+//          halt, ignores one already stored, and never returns
+//          halted: true. Trading is not affected by it at all.
+// true   — the original behaviour, unchanged, byte for byte.
+//
+// This governs ONLY the cumulative -15%-from-peak guard. The daily
+// stops are a different mechanism and are untouched: STOP_DAY_LOSS
+// (-500) still stops entries for the rest of the day and resumes the
+// next day, MAX_DAILY_LOSS (1000) still flattens, and the profit floor
+// still does its own work.
+const EQUITY_GUARD_ENFORCE = false;
+
 // Merge of two views of the guard.
 //
 // `rev` is a revision counter bumped by every amendEquityGuard write. A
@@ -351,7 +370,19 @@ async function updateEquityGuard(state, equityNow) {
     || (() => { try { return loadState()._equityGuard?.halt; } catch { return null; } })();
 
   // 1. A halt in force. The only way out is an owner resume entry.
-  if (held) {
+  //
+  // In log-only mode a stored halt is ignored ENTIRELY: it does not
+  // block, and the resume entry is not consumed either, so the owner's
+  // equity_guard_resume.json stays armed for whenever the guard is
+  // enforcing again. The halt object itself is left in state untouched —
+  // it is the record of what happened on 2026-12-07 and deleting it
+  // would destroy evidence the evaluation may want.
+  if (!EQUITY_GUARD_ENFORCE && held) {
+    console.log(`[LAB equity] LOG-ONLY: a stored halt from ${held.haltedAt} `
+      + `is being IGNORED (equity $${held.equityAtHalt} vs peak $${held.peakAtHalt}, `
+      + `${held.pctFromPeak}%) — entries are NOT blocked by it`);
+  }
+  if (EQUITY_GUARD_ENFORCE && held) {
     const r = equityResumeFor(held, today);
     if (!r) {
       console.log(`[LAB equity] HALTED since ${held.haltedAt} `
@@ -390,6 +421,43 @@ async function updateEquityGuard(state, equityNow) {
   const trigger = g.peak * (1 - EQUITY_DRAWDOWN_HALT);
   const pct = +((equityNow / g.peak - 1) * 100).toFixed(1);
   if (equityNow <= trigger) {
+    if (!EQUITY_GUARD_ENFORCE) {
+      // ONE event and ONE message a day, on the same marker, so a 60s
+      // cycle cannot flood either. The marker is saved BEFORE the write
+      // and the send, which is the pattern the daily-stop alert already
+      // uses: a watchdog kill mid-send costs one missed notice, never a
+      // daily flood. No halt is latched and nothing is blocked.
+      const already = state._equityGuardWouldHaltDay === today;
+      if (!already) {
+        state._equityGuardWouldHaltDay = today;
+        saveState(state);
+        try {
+          fs.appendFileSync(SIGNALS_FILE, JSON.stringify({
+            type: "equity_guard_would_halt",
+            day: today,
+            equityNow: +equityNow.toFixed(2),
+            peak: +g.peak.toFixed(2),
+            trigger: +trigger.toFixed(2),
+            pctFromPeak: pct,
+            drawdownLimitPct: -(EQUITY_DRAWDOWN_HALT * 100),
+            enforced: false,
+            loggedAt: new Date().toISOString(),
+          }) + "\n");
+        } catch (e) {
+          console.error("equity guard: could not append would-halt event:", e.message);
+        }
+        await tg(`📋 <b>تسجيل فقط: كان الحارس سيوقف الدخول</b>\n`
+          + `حقوق الملكية: <b>$${equityNow.toFixed(0)}</b>\n`
+          + `أعلى قمة مرجعية: <b>$${g.peak.toFixed(0)}</b>\n`
+          + `الهبوط: <b>${pct}%</b> (الحد ${-(EQUITY_DRAWDOWN_HALT * 100).toFixed(0)}%)\n`
+          + `<b>لم يتوقف شيء</b>: الحارس التراكمي في وضع التسجيل، والدخول مستمر.\n`
+          + `حدّ الخسارة اليومي ($${STOP_DAY_LOSS}) يعمل كما هو.`);
+      }
+      console.log(`[LAB equity] WOULD HALT (log only): equity $${equityNow.toFixed(0)} <= `
+        + `$${trigger.toFixed(0)} (peak $${g.peak.toFixed(0)}, ${pct}%) — `
+        + `nothing blocked${already ? ", already recorded today" : ""}`);
+      return { halted: false, unknown: false, peak: g.peak };
+    }
     const latched = amendEquityGuard(state, guard => {
       if (guard.halt) return;                     // keep the first halt and its alert stamp
       guard.halt = {

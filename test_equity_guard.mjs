@@ -86,7 +86,14 @@ function makeGuard(bot, { today = "2026-11-07", tgResult = 12345, dir = null } =
     writeFileSync: (p, data) => fs.writeFileSync(p === STATEFILE[bot] ? statePath : p, data),
   };
   const body =
-    `${grab(SRC[bot], RE.threshold, "threshold")}\n`
+    // ENFORCING, deliberately. LAB ships EQUITY_GUARD_ENFORCE = false, so
+    // its cumulative guard is log-only; but the enforcing path is still
+    // shipped code that must stay correct for whenever the owner flips
+    // the constant back, and this whole suite is what tests it. The
+    // SHIPPED value is pinned separately, in test_equity_log_only.mjs,
+    // so a suite passing here can never mean the guard is live.
+    `const EQUITY_GUARD_ENFORCE = true;\n`
+    + `${grab(SRC[bot], RE.threshold, "threshold")}\n`
     + `${grab(SRC[bot], RE.botId, "botId")}\n`
     + `${grab(SRC[bot], RE.resumeFile, "resumeFile")}\n`
     + `function loadState() { try { return JSON.parse(fs.readFileSync("${STATEFILE[bot]}", "utf8")); } catch { return {}; } }\n`
@@ -465,8 +472,24 @@ console.log("\n── 9) v21 parity ──");
   g.writeResume({ resume: [{ bot: "v21", clearHaltedAt: h, resetPeakTo: 4200, expires: "2026-12-31" }] });
   r = await g.updateEquityGuard(g.loadState(), 4200);
   check("a v21 entry resumes v21", r.halted === false, r, { halted: false });
-  // the two bots' guard bodies must stay in step
-  const strip = s => s.replace(/"v21"/g, '"BOT"').replace(/"lab"/g, '"BOT"')
+  // the two bots' guard bodies must stay in step.
+  //
+  // NARROWED, not dropped: LAB's cumulative guard went log-only
+  // (EQUITY_GUARD_ENFORCE), which v21's did not, so LAB now carries two
+  // extra branches that v21 has no business carrying. Those two — and
+  // only those two — are stripped before the comparison, so every OTHER
+  // line of the two guards must still match byte for byte and the drift
+  // this check exists to catch is still caught.
+  const stripLogOnly = s => s
+    // the ignored-stored-halt notice with its own comment block, and the
+    // guarded `if` that follows it. Only LAB's addition is removed: every
+    // other line, comments included, must still match.
+    .replace(/\n  \/\/\n  \/\/ In log-only mode[\s\S]*?\n  if \(EQUITY_GUARD_ENFORCE && held\) \{/,
+             "\n  if (held) {")
+    // the would-halt block, up to the line that reopens the real one
+    .replace(/\n    if \(!EQUITY_GUARD_ENFORCE\) \{[\s\S]*?\n    \}\n    const latched =/,
+             "\n    const latched =");
+  const strip = s0 => stripLogOnly(s0).replace(/"v21"/g, '"BOT"').replace(/"lab"/g, '"BOT"')
                       .replace(/\[v21 equity\]/g, "[BOT equity]").replace(/\[LAB equity\]/g, "[BOT equity]")
                       .replace(/state_v21\.json/g, "state_BOT.json").replace(/state_lab\.json/g, "state_BOT.json");
   check("updateEquityGuard is identical in both bots modulo the bot name",
