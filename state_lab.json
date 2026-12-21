@@ -1,9 +1,9 @@
 {
-  "_lastDay": "2026-12-18",
+  "_lastDay": "2026-12-21",
   "_lastLearnedDay": "2026-09-02",
-  "_lastComboLearnedDay": "2026-12-18",
+  "_lastComboLearnedDay": "2026-12-21",
   "_cooldowns": {},
-  "_lastComboLearnedFinal": true,
+  "_lastComboLearnedFinal": false,
   "_noStopAlerted": {
     "day": "2026-10-14",
     "symbols": [
@@ -11,9 +11,8 @@
     ]
   },
   "_sigCounts": {
-    "day": "2026-12-18",
-    "no_signal": 3636,
-    "past_last_entry": 318
+    "day": "2026-12-21",
+    "no_signal": 12
   },
   "_sigSeen": {
     "day": "2026-12-16",
@@ -56,7 +55,7 @@
     "resumedAt": "2026-12-03T14:31:38.154Z"
   },
   "_barSeen": {
-    "day": "2026-12-18",
+    "day": "2026-12-21",
     "bars": {}
   }
 }
