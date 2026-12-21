@@ -1,6 +1,6 @@
 {
   "day": "2026-12-21",
-  "rev": 3878,
+  "rev": 3879,
   "levels": {},
   "lastLevelAttempt": {},
   "lastBarSeen": {},
@@ -9,9 +9,10 @@
   "tradesToday": {},
   "contextLoggedFor": null,
   "seen": [
-    "quote_probe|2026-12-21|SPY|-|probe_571"
+    "quote_probe|2026-12-21|SPY|-|probe_571",
+    "quote_probe|2026-12-21|SPY|-|probe_577"
   ],
-  "lastProbeMs": 1797863504877,
+  "lastProbeMs": 1797863868607,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {}
