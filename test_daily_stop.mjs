@@ -641,7 +641,6 @@ const PHASE_A_REGIONS = [
   ["readDayPeak()",           RE.readPk],
   ["bumpDayPeak()",           RE.bumpPk],
   ["optionExpiryISO()",       RE.expiry],
-  ["getQuoteLegs()",          RE.legs],
   ["كتلة PROFIT-FLOOR GATE",  RE.gate],
   ["حارس F2 (untrusted)",     RE.f2],
   ["كتلة DAY CONTEXT",        RE.ctx],
@@ -657,6 +656,34 @@ for (const bot of ["v21", "lab"]) {
     check(`${bot}: ${label} مطابق للمرحلة A`,
       grab(src[bot], re, `${label}/${bot}`) === grab(phaseA[bot], re, `${label}/${bot}@phaseA`),
       "changed", "identical");
+  }
+}
+
+// getQuoteLegs() left PHASE_A_REGIONS above for ONE additive thing: `t`,
+// the quote's own feed timestamp, on the returned object. bid, ask and
+// mid are untouched, so every existing caller is unaffected. The pin is
+// NARROWED, not deleted: that one return line goes back to phase A's
+// wording and EVERY OTHER BYTE must still match — the URL, the headers,
+// the ap/bp validity filter and the catch-to-null. Only LAB gained it.
+{
+  const normLegs = t => t
+      .replace(/^ *\/\/ `t` is ADDITIVE[\s\S]*?never a guess\.\n/m, "")
+      .replace("    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2, t: quoteStamp(q.t) };",
+               "    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2 };");
+  for (const bot of ["v21", "lab"]) {
+    const now = grab(src[bot], RE.legs, `legs/${bot}`);
+    const pa  = grab(phaseA[bot], RE.legs, `legs/${bot}@phaseA`);
+    const norm = bot === "lab" ? normLegs(now) : now;
+    check(`${bot}: getQuoteLegs() مطابق للمرحلة A${bot === "lab" ? " بعد تطبيع حقل t وحده" : ""}`,
+      norm === pa, bot === "lab" ? "changed beyond the added timestamp" : "changed", "identical");
+    if (bot === "lab") {
+      check("lab: الحقل المضاف هو t وحده",
+        (now.match(/q\.t/g) || []).length === 1
+        && /mid: \(q\.ap \+ q\.bp\) \/ 2, t: quoteStamp\(q\.t\) \}/.test(now),
+        "more than t", "t only");
+      check("lab: bid وask وmid لم تتغيّر",
+        /bid: q\.bp, ask: q\.ap, mid: \(q\.ap \+ q\.bp\) \/ 2/.test(now), "changed", "identical");
+    }
   }
 }
 

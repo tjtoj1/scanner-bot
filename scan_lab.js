@@ -253,6 +253,25 @@ const EQUITY_DRAWDOWN_HALT = 0.15;                  // 15% below the peak
 const EQUITY_BOT_ID        = "lab";
 const EQUITY_RESUME_FILE   = "equity_guard_resume.json";
 
+// ── THE CUMULATIVE GUARD IS LOG-ONLY DURING THE FROZEN EVALUATION ──
+// A hand-set constant, deliberately NOT an environment variable: the
+// evaluation window has to be able to read, from the committed source
+// alone, whether the guard was enforcing on any given day. An env var
+// would make that unanswerable after the fact.
+//
+// false  — the guard still computes the peak and the threshold exactly
+//          as before and still says so in the log, but it latches no
+//          halt, ignores one already stored, and never returns
+//          halted: true. Trading is not affected by it at all.
+// true   — the original behaviour, unchanged, byte for byte.
+//
+// This governs ONLY the cumulative -15%-from-peak guard. The daily
+// stops are a different mechanism and are untouched: STOP_DAY_LOSS
+// (-500) still stops entries for the rest of the day and resumes the
+// next day, MAX_DAILY_LOSS (1000) still flattens, and the profit floor
+// still does its own work.
+const EQUITY_GUARD_ENFORCE = false;
+
 // Merge of two views of the guard.
 //
 // `rev` is a revision counter bumped by every amendEquityGuard write. A
@@ -351,7 +370,19 @@ async function updateEquityGuard(state, equityNow) {
     || (() => { try { return loadState()._equityGuard?.halt; } catch { return null; } })();
 
   // 1. A halt in force. The only way out is an owner resume entry.
-  if (held) {
+  //
+  // In log-only mode a stored halt is ignored ENTIRELY: it does not
+  // block, and the resume entry is not consumed either, so the owner's
+  // equity_guard_resume.json stays armed for whenever the guard is
+  // enforcing again. The halt object itself is left in state untouched —
+  // it is the record of what happened on 2026-12-07 and deleting it
+  // would destroy evidence the evaluation may want.
+  if (!EQUITY_GUARD_ENFORCE && held) {
+    console.log(`[LAB equity] LOG-ONLY: a stored halt from ${held.haltedAt} `
+      + `is being IGNORED (equity $${held.equityAtHalt} vs peak $${held.peakAtHalt}, `
+      + `${held.pctFromPeak}%) — entries are NOT blocked by it`);
+  }
+  if (EQUITY_GUARD_ENFORCE && held) {
     const r = equityResumeFor(held, today);
     if (!r) {
       console.log(`[LAB equity] HALTED since ${held.haltedAt} `
@@ -390,6 +421,43 @@ async function updateEquityGuard(state, equityNow) {
   const trigger = g.peak * (1 - EQUITY_DRAWDOWN_HALT);
   const pct = +((equityNow / g.peak - 1) * 100).toFixed(1);
   if (equityNow <= trigger) {
+    if (!EQUITY_GUARD_ENFORCE) {
+      // ONE event and ONE message a day, on the same marker, so a 60s
+      // cycle cannot flood either. The marker is saved BEFORE the write
+      // and the send, which is the pattern the daily-stop alert already
+      // uses: a watchdog kill mid-send costs one missed notice, never a
+      // daily flood. No halt is latched and nothing is blocked.
+      const already = state._equityGuardWouldHaltDay === today;
+      if (!already) {
+        state._equityGuardWouldHaltDay = today;
+        saveState(state);
+        try {
+          fs.appendFileSync(SIGNALS_FILE, JSON.stringify({
+            type: "equity_guard_would_halt",
+            day: today,
+            equityNow: +equityNow.toFixed(2),
+            peak: +g.peak.toFixed(2),
+            trigger: +trigger.toFixed(2),
+            pctFromPeak: pct,
+            drawdownLimitPct: -(EQUITY_DRAWDOWN_HALT * 100),
+            enforced: false,
+            loggedAt: new Date().toISOString(),
+          }) + "\n");
+        } catch (e) {
+          console.error("equity guard: could not append would-halt event:", e.message);
+        }
+        await tg(`📋 <b>تسجيل فقط: كان الحارس سيوقف الدخول</b>\n`
+          + `حقوق الملكية: <b>$${equityNow.toFixed(0)}</b>\n`
+          + `أعلى قمة مرجعية: <b>$${g.peak.toFixed(0)}</b>\n`
+          + `الهبوط: <b>${pct}%</b> (الحد ${-(EQUITY_DRAWDOWN_HALT * 100).toFixed(0)}%)\n`
+          + `<b>لم يتوقف شيء</b>: الحارس التراكمي في وضع التسجيل، والدخول مستمر.\n`
+          + `حدّ الخسارة اليومي ($${STOP_DAY_LOSS}) يعمل كما هو.`);
+      }
+      console.log(`[LAB equity] WOULD HALT (log only): equity $${equityNow.toFixed(0)} <= `
+        + `$${trigger.toFixed(0)} (peak $${g.peak.toFixed(0)}, ${pct}%) — `
+        + `nothing blocked${already ? ", already recorded today" : ""}`);
+      return { halted: false, unknown: false, peak: g.peak };
+    }
     const latched = amendEquityGuard(state, guard => {
       if (guard.halt) return;                     // keep the first halt and its alert stamp
       guard.halt = {
@@ -638,8 +706,33 @@ async function getQuoteLegs(optSym) {
     const d = await res.json();
     const q = d.quotes?.[optSym];
     if (!q || !Number.isFinite(q.ap) || !Number.isFinite(q.bp) || q.ap <= 0) return null;
-    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2 };
+    // `t` is ADDITIVE: bid, ask and mid are byte-for-byte what they were,
+    // so every existing caller is unaffected. It is the quote's OWN
+    // timestamp as the feed reports it, which is the one thing that can
+    // tell a live quote from a delayed one. Nothing in this file reads it
+    // except the exit record. Null when the field is absent or unusable —
+    // never a guess.
+    return { bid: q.bp, ask: q.ap, mid: (q.ap + q.bp) / 2, t: quoteStamp(q.t) };
   } catch { return null; }
+}
+
+// ─── QUOTE AGE — OBSERVATION ONLY ────────────────────────────────────
+// The feed stamps every quote with its own time. Keeping it is the only
+// way to answer "was this price live?" from the logs instead of by
+// inference: measured over 577 signal records, LAB's 15-minute BARS are
+// released 15 minutes after their stamp, and whether the quote endpoints
+// are delayed the same way is currently unknowable because the stamp was
+// thrown away. Nothing here feeds a decision, a gate or an order.
+function quoteStamp(t) {
+  if (typeof t !== "string") return null;
+  return Number.isFinite(Date.parse(t)) ? t : null;
+}
+// Seconds from the quote's own stamp to `nowMs`. Null on a missing or
+// unparsable stamp, so an absent field reads as unknown and never as 0.
+function quoteAgeSec(t, nowMs = Date.now()) {
+  const ms = Date.parse(typeof t === "string" ? t : "");
+  if (!Number.isFinite(ms)) return null;
+  return Math.round((nowMs - ms) / 1000);
 }
 
 // ─── REAL FILL PRICES — ADDITIVE ONLY ────────────────────────────────
@@ -1274,7 +1367,35 @@ function countOpenPositions(state) {
 // ─── LOG TRADE OUTCOME (with entry-condition snapshot) ──────────
 // exitStockPrice is optional (undefined for any call site that doesn't
 // have it) — falls back to null so old-style callers never break.
-function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null) {
+// ─── WORST-CASE P&L — RECORD ONLY ────────────────────────────────────
+// (exit − entry) × qty × 100 with both legs taken against us: the ASK
+// paid at entry, the BID received at exit. The real stop fill replaces
+// the bid when there is one, since on that path the fill is what actually
+// happened rather than what was quoted.
+//
+// All-or-nothing by the same rule pnlAtFill already uses: null unless
+// both legs are real prices, and null on any *_est reason whose
+// exitPremium is an invented 65% of entry. A half-real pairing would be
+// the same bias measured once instead of twice.
+//
+// Nothing in this file reads the result. It exists so the evaluation can
+// put a floor under a reported figure that is computed from mids.
+function worstCasePnlOrNull(pos, exitLegs, exitFill, reason) {
+  if (String(reason).endsWith("_est")) return null;
+  const entryAsk = typeof pos?.entryAsk === "number" && pos.entryAsk > 0 ? pos.entryAsk : null;
+  if (entryAsk === null) return null;
+  const stopFill = exitFill && exitFill.source === "stop_order" && exitFill.confirmed === true
+    && typeof exitFill.price === "number" && exitFill.price > 0 ? exitFill.price : null;
+  const exitPx = stopFill !== null
+    ? stopFill
+    : (exitLegs && typeof exitLegs.bid === "number" && exitLegs.bid > 0 ? exitLegs.bid : null);
+  if (exitPx === null) return null;
+  const qty = typeof pos?.qty === "number" && pos.qty > 0 ? pos.qty : null;
+  if (qty === null) return null;
+  return Math.round((exitPx - entryAsk) * qty * 100);
+}
+
+function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill = null, exitLegs = null) {
   try {
     const tradeId = `${symbol}_${pos.entryTime}`;
     let existing = "";
@@ -1360,6 +1481,29 @@ function logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, 
       // true means the entry was decided on a clock-closed bar; the field
       // is ABSENT on earlier trades and absent must be read as false.
       barClock: true,
+      // ── THE EXIT'S OWN BID/ASK, OBSERVATION ONLY ──
+      // Captured once in closePosition AFTER the sell was accepted (see
+      // the comment there). Null whenever that quote was unavailable, and
+      // on the "already flat at Alpaca" path where the function returns
+      // before the capture. Nothing in this file reads any of these.
+      exitBid: exitLegs && Number.isFinite(exitLegs.bid) ? exitLegs.bid : null,
+      exitAsk: exitLegs && Number.isFinite(exitLegs.ask) ? exitLegs.ask : null,
+      exitSpreadPct: exitLegs && Number.isFinite(exitLegs.bid) && Number.isFinite(exitLegs.ask)
+        && Number.isFinite(exitLegs.mid) && exitLegs.mid > 0
+        ? +((exitLegs.ask - exitLegs.bid) / exitLegs.mid * 100).toFixed(3) : null,
+      // The quote's own age at the moment it was taken. Null when the feed
+      // sent no usable stamp, so unknown never reads as 0. This is the
+      // field that will finally say whether the option quotes are live.
+      exitQuoteAgeSec: exitLegs ? quoteAgeSec(exitLegs.t) : null,
+      // ── WORST-CASE P&L, FOR THE EVALUATION ONLY ──
+      // The conservative pairing: pay the ASK going in, receive the BID
+      // coming out. Uses the broker's real STOP fill in place of the bid
+      // when there is one, because on that path the fill is what actually
+      // happened. A confirmed `sell_order` fill is deliberately NOT used
+      // here — the brief said a real stop fill — so a sold exit is valued
+      // at its bid. All-or-nothing: null unless both legs are real, never
+      // a guess, and null on any *_est reason. No decision reads it.
+      worstCasePnl: worstCasePnlOrNull(pos, exitLegs, exitFill, reason),
     };
     fs.appendFileSync("outcomes_lab.jsonl", JSON.stringify(record) + "\n");
     console.log(`logged: ${symbol} ${pos.signal} ${pnlPct.toFixed(1)}% (${reason})`);
@@ -1472,9 +1616,28 @@ async function closePosition(state, symbol, pos, exitPremium, reason, fillSource
   } catch (e) {
     console.error(`${symbol}: exit fill capture failed (non-fatal):`, e.message);
   }
+  // ── the exit's bid/ask, ONE fetch, observation only ──
+  // Placed HERE, after the sell order is already accepted, for the same
+  // reason the fill lookup above is here: a slow or failed quote must cost
+  // a null field and nothing else. Before the sell it would delay the
+  // sell by a round-trip, and delaying a stop-loss is a real cost; the
+  // monitor cycle itself is untouched either way, because closePosition
+  // runs only when a position is actually closing, never per cycle.
+  //
+  // Consequence, recorded honestly rather than hidden: our own market
+  // sell has already hit the book, so a thin contract's bid can have
+  // moved. For the sizes here (1-3 contracts) that is small, and the
+  // alternative costs sell latency.
+  //
+  // On the reconcile path (skipSell) no sell happened, so this IS the
+  // quote at exit detection. On the "already flat at Alpaca" path the
+  // function returns above and these fields stay null, as exitFill does.
+  let exitLegs = null;
+  try { exitLegs = await getQuoteLegs(pos.optionSymbol); }
+  catch (e) { console.error(`${symbol}: exit quote capture failed (non-fatal):`, e.message); }
   const pnl = Math.round((exitPremium - pos.entryPremium) * soldQty * 100);
   const pnlPct = (exitPremium - pos.entryPremium) / pos.entryPremium * 100;
-  logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill);
+  logTrade(pos, symbol, exitPremium, reason, fillSource, exitStockPrice, exitFill, exitLegs);
   await tg(closeMessageText(reason, symbol, pos, pnlPct, pnl), pos.msgId);
 
   // Set re-entry cooldown: block this (symbol × signal × direction) for 30 min after losing stops

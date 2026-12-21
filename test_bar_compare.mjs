@@ -1098,12 +1098,19 @@ console.log("\n── 12) scope ──");
   // finding. What the check is for is a PRODUCTION file sneaking into
   // the branch, and that list stays explicit and short.
   const isTestSuite = f => /^test_[\w-]+\.mjs$/.test(f);
-  const allowed = new Set(["shadow_b.js"]);
+  // RE-POINTED for feat/lab-guard-log-only, the way every branch has
+  // re-pointed it: the explicit production list is THIS branch's own
+  // production file. Here that is scan_lab.js — the cumulative guard
+  // went log-only — and shadow_b.js joins the files that must be
+  // untouched. The real protection that shadow_b.js did not move is this
+  // suite's own byte-identity pins against its pinned BASE_SHA, not this
+  // list, and those still hold.
+  const allowed = new Set(["scan_lab.js"]);
   const stray = changed.filter(f => !allowed.has(f) && !isTestSuite(f) && !isRunnerState(f));
-  check("shadow_b.js is the only production file touched", stray.length === 0, stray, []);
-  check("LAB, v21, WVAD and runner.js are untouched",
-    !["scan_lab.js", "scan_v21.js", "scan_wvad.js", "runner.js"].some(f => changed.includes(f)),
-    changed.filter(f => /^(scan_|runner)/.test(f)), []);
+  check("scan_lab.js is the only production file touched", stray.length === 0, stray, []);
+  check("shadow_b.js, v21, WVAD and runner.js are untouched",
+    !["shadow_b.js", "scan_v21.js", "scan_wvad.js", "runner.js"].some(f => changed.includes(f)),
+    changed.filter(f => /^(shadow_b|scan_v21|scan_wvad|runner)\./.test(f)), []);
   check("the workflows are untouched",
     !changed.some(f => f.startsWith(".github/")), changed.filter(f => f.startsWith(".github/")), []);
   check("the branch's own commits touched no state or outcomes file",
