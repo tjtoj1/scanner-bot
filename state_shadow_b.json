@@ -1,6 +1,6 @@
 {
   "day": "2026-12-21",
-  "rev": 3896,
+  "rev": 3897,
   "levels": {
     "SPY": {
       "pdh": 728.45,
@@ -301,35 +301,7 @@
     "TSLA": "2026-12-21T14:50:00Z",
     "AMZN": "2026-12-21T14:50:00Z"
   },
-  "open": {
-    "IWM": {
-      "symbol": "IWM",
-      "direction": "PUT",
-      "levelKey": "pml",
-      "level": 267.01,
-      "via": "near",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-21T14:50:00Z",
-      "entryBarTime": "2026-12-21T14:55:00.000Z",
-      "nextBarOpenAt": "2026-12-21T14:55:00.000Z",
-      "entrySpot": 266.875,
-      "entrySpotSource": "new_bar_open",
-      "entryQuoteAt": "2026-12-21T14:56:02.421Z",
-      "entryLagSec": 62,
-      "entryAttempts": 1,
-      "optionSymbol": "IWM261221P00267000",
-      "strike": "267",
-      "expiry": "2026-12-21",
-      "entryBid": 0.72,
-      "entryAsk": 0.73,
-      "entryMid": 0.725,
-      "qty": 1,
-      "peakPct": 17.93,
-      "lastPct": 6.9,
-      "samples": 2,
-      "openedAt": "2026-12-21T14:56:02.421Z"
-    }
-  },
+  "open": {},
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -373,7 +345,8 @@
     "signal|2026-12-21|TSLA|2026-12-21T14:45:00Z|degenerate",
     "signal|2026-12-21|TSLA|2026-12-21T14:50:00Z|degenerate",
     "signal|2026-12-21|AMZN|2026-12-21T14:45:00Z|far",
-    "quote_probe|2026-12-21|SPY|-|probe_595"
+    "quote_probe|2026-12-21|SPY|-|probe_595",
+    "exit|2026-12-21|IWM|-|exit_ladder_stop"
   ],
   "lastProbeMs": 1797864963199,
   "lastBarCmpMs": null,
