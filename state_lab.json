@@ -12,7 +12,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-21",
-    "no_signal": 216
+    "no_signal": 224
   },
   "_sigSeen": {
     "day": "2026-12-21",
@@ -29,7 +29,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 8651,
+    "rev": 8653,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -74,7 +74,7 @@
     "qty": 1,
     "entryTime": 1797864742053,
     "msgId": 8683,
-    "stopOrderId": "50e18088-bf45-4bce-a9fb-95f70f39d6cc",
+    "stopOrderId": "3f2edad9-53f4-4dd3-b0f3-e2a92f7572f7",
     "hardStopPrice": 1.32,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -109,7 +109,12 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-21T14:52:19.909Z",
-    "lastReportedThreshold": 10
+    "lastReportedThreshold": 30,
+    "ladder2": true,
+    "ladder1": true,
+    "stopPct": 12,
+    "trailPct": 8,
+    "peakPct": 39.62765957446809
   },
   "NVDA": {
     "active": true,
@@ -120,7 +125,7 @@
     "qty": 2,
     "entryTime": 1797864745249,
     "msgId": 8684,
-    "stopOrderId": "2d477a01-ca1c-40f5-bee5-945a9676e73e",
+    "stopOrderId": "92713e09-324e-4e85-b0d5-743e4f278fa4",
     "hardStopPrice": 1.02,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -154,6 +159,10 @@
     "entryFillPrice": 1.43,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-21T14:52:23.074Z"
+    "entryFilledAt": "2026-12-21T14:52:23.074Z",
+    "ladder1": true,
+    "stopPct": 5,
+    "peakPct": 20.20547945205479,
+    "lastReportedThreshold": 20
   }
 }
