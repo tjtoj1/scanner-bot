@@ -15,7 +15,7 @@
   "_sigCounts": {
     "day": "2026-12-21",
     "no_signal": 241,
-    "max_open_positions": 4
+    "max_open_positions": 10
   },
   "_sigSeen": {
     "day": "2026-12-21",
@@ -35,21 +35,11 @@
   },
   "_sigPending": {
     "day": "2026-12-21",
-    "items": [
-      {
-        "symbol": "TSLA",
-        "optionSymbol": "TSLA261221P00397500",
-        "barTime": "2026-12-21T14:45:00Z",
-        "decision": "reached_floor_gate",
-        "reason": null,
-        "premium": 3.25,
-        "queuedAt": "2026-12-21T15:00:56.040Z"
-      }
-    ]
+    "items": []
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 8659,
+    "rev": 8661,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -112,7 +102,7 @@
     "qty": 1,
     "entryTime": 1797865252404,
     "msgId": 8692,
-    "stopOrderId": "adcb300d-6d3c-4be6-98d8-d72a7261d35b",
+    "stopOrderId": "6988458e-062b-4d9e-b02f-0a7d629a9b29",
     "hardStopPrice": 1.59,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -146,7 +136,13 @@
     "entryFillPrice": 2.23,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-21T15:00:51.852Z"
+    "entryFilledAt": "2026-12-21T15:00:51.852Z",
+    "ladder2": true,
+    "ladder1": true,
+    "stopPct": 12,
+    "trailPct": 8,
+    "peakPct": 31.208791208791226,
+    "lastReportedThreshold": 30
   },
   "IWM": {
     "active": true,
@@ -202,7 +198,7 @@
     "qty": 1,
     "entryTime": 1797865256821,
     "msgId": 8694,
-    "stopOrderId": "5fbba063-c9ba-4590-a573-d960ac45b7cd",
+    "stopOrderId": "e06f8e67-9c40-482b-b0f1-9f1bced8cd2d",
     "hardStopPrice": 2.27,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -236,6 +232,10 @@
     "entryFillPrice": 3.4,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-21T15:00:56.270Z"
+    "entryFilledAt": "2026-12-21T15:00:56.270Z",
+    "ladder1": true,
+    "stopPct": 5,
+    "peakPct": 22.3076923076923,
+    "lastReportedThreshold": 20
   }
 }
