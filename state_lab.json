@@ -4,7 +4,8 @@
   "_lastComboLearnedDay": "2026-12-21",
   "_cooldowns": {
     "NVDA_PUT": 1797867049381,
-    "QQQ_PUT": 1797867729316
+    "QQQ_PUT": 1797867729316,
+    "IWM_PUT": 1797867875187
   },
   "_lastComboLearnedFinal": false,
   "_noStopAlerted": {
@@ -15,7 +16,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-21",
-    "no_signal": 273,
+    "no_signal": 277,
     "max_open_positions": 16
   },
   "_sigSeen": {
@@ -32,7 +33,8 @@
       "NVDA|14:45|S|cooldown",
       "TSLA|14:45|G|",
       "TSLA|14:45|T|",
-      "QQQ|14:45|S|cooldown"
+      "QQQ|14:45|S|cooldown",
+      "IWM|14:45|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -41,7 +43,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 8679,
+    "rev": 8681,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -94,52 +96,5 @@
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-21",
-  "IWM": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "IWM261221P00266000",
-    "strike": "266",
-    "entryPremium": 0.585,
-    "qty": 1,
-    "entryTime": 1797865781248,
-    "msgId": 8706,
-    "stopOrderId": "801b4ace-fa4b-4f63-9c6a-a87cf1595dd9",
-    "hardStopPrice": 0.41,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 265.99,
-      "regime": "bearish",
-      "emaFast": 267.3323,
-      "emaSlow": 267.3764,
-      "breakoutHigh": 268.345,
-      "breakoutLow": 267.0501,
-      "volRatio": 14.84,
-      "lastClose": 266.8,
-      "lastVolume": 1475307,
-      "barTime": "2026-12-21T14:45:00Z",
-      "entryTimeUTC": "2026-12-21T15:09:41.248Z",
-      "vwapAtEntry": 267.3101,
-      "rsiAtEntry": 32.4,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.58,
-    "entryAsk": 0.59,
-    "entrySpreadPct": 1.709,
-    "entryFillPrice": 0.64,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-21T15:09:41.095Z",
-    "lastReportedThreshold": -20,
-    "nearStopWarned": true
-  }
+  "_equityGuardWouldHaltDay": "2026-12-21"
 }

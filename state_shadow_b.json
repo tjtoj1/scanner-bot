@@ -1,6 +1,6 @@
 {
   "day": "2026-12-21",
-  "rev": 3908,
+  "rev": 3909,
   "levels": {
     "SPY": {
       "pdh": 728.45,
@@ -364,9 +364,10 @@
     "exit|2026-12-21|NVDA|2026-12-21T15:00:00Z|exit_bar_close_against_level",
     "signal|2026-12-21|TSLA|2026-12-21T15:00:00Z|degenerate",
     "quote_probe|2026-12-21|SPY|-|probe_608",
-    "signal|2026-12-21|TSLA|2026-12-21T15:05:00Z|degenerate"
+    "signal|2026-12-21|TSLA|2026-12-21T15:05:00Z|degenerate",
+    "quote_probe|2026-12-21|SPY|-|probe_614"
   ],
-  "lastProbeMs": 1797865711135,
+  "lastProbeMs": 1797866080756,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
