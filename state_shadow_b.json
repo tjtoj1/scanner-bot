@@ -1,127 +1,127 @@
 {
   "day": "2026-12-22",
-  "rev": 4271,
+  "rev": 4272,
   "levels": {},
   "lastLevelAttempt": {
     "SPY": {
       "reason": [
-        "or15_missing:09:35/09:40"
+        "or15_missing:09:40"
       ],
       "prevDate": "2026-12-21",
       "barsUsed": {
         "prevRth": 78,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "or15Mins": [
-        "09:30"
+        "09:30",
+        "09:35"
       ],
       "or15Missing": [
-        "09:35",
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-22T14:49:46.937Z"
+      "attemptedAt": "2026-12-22T14:50:57.925Z"
     },
     "QQQ": {
       "reason": [
-        "or15_missing:09:35/09:40"
+        "or15_missing:09:40"
       ],
       "prevDate": "2026-12-21",
       "barsUsed": {
         "prevRth": 78,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "or15Mins": [
-        "09:30"
+        "09:30",
+        "09:35"
       ],
       "or15Missing": [
-        "09:35",
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-22T14:49:47.047Z"
+      "attemptedAt": "2026-12-22T14:50:58.043Z"
     },
     "IWM": {
       "reason": [
-        "or15_missing:09:35/09:40"
+        "or15_missing:09:40"
       ],
       "prevDate": "2026-12-21",
       "barsUsed": {
         "prevRth": 78,
         "premarket": 61,
-        "or15": 1
+        "or15": 2
       },
       "or15Mins": [
-        "09:30"
+        "09:30",
+        "09:35"
       ],
       "or15Missing": [
-        "09:35",
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-22T14:49:47.168Z"
+      "attemptedAt": "2026-12-22T14:50:58.181Z"
     },
     "NVDA": {
       "reason": [
-        "or15_missing:09:35/09:40"
+        "or15_missing:09:40"
       ],
       "prevDate": "2026-12-21",
       "barsUsed": {
         "prevRth": 78,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "or15Mins": [
-        "09:30"
+        "09:30",
+        "09:35"
       ],
       "or15Missing": [
-        "09:35",
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-22T14:49:47.287Z"
+      "attemptedAt": "2026-12-22T14:50:58.389Z"
     },
     "TSLA": {
       "reason": [
-        "or15_missing:09:35/09:40"
+        "or15_missing:09:40"
       ],
       "prevDate": "2026-12-21",
       "barsUsed": {
         "prevRth": 78,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "or15Mins": [
-        "09:30"
+        "09:30",
+        "09:35"
       ],
       "or15Missing": [
-        "09:35",
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-22T14:49:47.401Z"
+      "attemptedAt": "2026-12-22T14:50:58.506Z"
     },
     "AMZN": {
       "reason": [
-        "or15_missing:09:35/09:40"
+        "or15_missing:09:40"
       ],
       "prevDate": "2026-12-21",
       "barsUsed": {
         "prevRth": 78,
         "premarket": 66,
-        "or15": 1
+        "or15": 2
       },
       "or15Mins": [
-        "09:30"
+        "09:30",
+        "09:35"
       ],
       "or15Missing": [
-        "09:35",
         "09:40"
       ],
       "prevRejected": [],
-      "attemptedAt": "2026-12-22T14:49:47.511Z"
+      "attemptedAt": "2026-12-22T14:50:58.635Z"
     }
   },
   "lastBarSeen": {},
