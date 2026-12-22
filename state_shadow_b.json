@@ -1,6 +1,6 @@
 {
   "day": "2026-12-22",
-  "rev": 4299,
+  "rev": 4300,
   "levels": {
     "SPY": {
       "pdh": 733.445,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-22T15:15:00Z",
-    "QQQ": "2026-12-22T15:15:00Z",
-    "IWM": "2026-12-22T15:15:00Z",
-    "NVDA": "2026-12-22T15:15:00Z",
-    "TSLA": "2026-12-22T15:15:00Z",
-    "AMZN": "2026-12-22T15:15:00Z"
+    "SPY": "2026-12-22T15:20:00Z",
+    "QQQ": "2026-12-22T15:20:00Z",
+    "IWM": "2026-12-22T15:20:00Z",
+    "NVDA": "2026-12-22T15:20:00Z",
+    "TSLA": "2026-12-22T15:20:00Z",
+    "AMZN": "2026-12-22T15:20:00Z"
   },
   "open": {
     "AMZN": {
@@ -301,20 +301,39 @@
       "entryMid": 2.0395,
       "qty": 1,
       "peakPct": 54.45,
-      "lastPct": 50.04,
-      "samples": 19,
+      "lastPct": 52,
+      "samples": 20,
       "openedAt": "2026-12-22T15:00:49.792Z"
-    }
-  },
-  "pending": {
+    },
     "SPY": {
-      "kind": "retest",
+      "symbol": "SPY",
       "direction": "PUT",
       "levelKey": "pdl",
       "level": 728.35,
-      "armedAt": "2026-12-22T14:45:00Z",
-      "returned": true
-    },
+      "via": "retest",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-22T15:20:00Z",
+      "entryBarTime": "2026-12-22T15:25:00.000Z",
+      "nextBarOpenAt": "2026-12-22T15:25:00.000Z",
+      "entrySpot": 728.39,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-22T15:25:19.975Z",
+      "entryLagSec": 20,
+      "entryAttempts": 1,
+      "optionSymbol": "SPY261222P00728000",
+      "strike": "728",
+      "expiry": "2026-12-22",
+      "entryBid": 1.17,
+      "entryAsk": 1.18,
+      "entryMid": 1.1749999999999998,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-22T15:25:19.975Z"
+    }
+  },
+  "pending": {
     "QQQ": {
       "kind": "retest",
       "direction": "PUT",
@@ -342,7 +361,8 @@
   },
   "tradesToday": {
     "IWM": 1,
-    "AMZN": 1
+    "AMZN": 1,
+    "SPY": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -371,9 +391,12 @@
     "quote_probe|2026-12-22|SPY|-|probe_606",
     "quote_probe|2026-12-22|SPY|-|probe_613",
     "exit|2026-12-22|IWM|-|exit_emergency_40",
-    "quote_probe|2026-12-22|SPY|-|probe_619"
+    "quote_probe|2026-12-22|SPY|-|probe_619",
+    "signal|2026-12-22|SPY|2026-12-22T15:20:00Z|retest_confirmed",
+    "entry|2026-12-22|SPY|2026-12-22T15:25:00.000Z|entry",
+    "quote_probe|2026-12-22|SPY|-|probe_625"
   ],
-  "lastProbeMs": 1797952748900,
+  "lastProbeMs": 1797953121230,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
