@@ -1,6 +1,6 @@
 {
   "day": "2026-12-22",
-  "rev": 4290,
+  "rev": 4291,
   "levels": {
     "SPY": {
       "pdh": 733.445,
@@ -278,33 +278,6 @@
     "AMZN": "2026-12-22T15:05:00Z"
   },
   "open": {
-    "IWM": {
-      "symbol": "IWM",
-      "direction": "PUT",
-      "levelKey": "pdl",
-      "level": 265.825,
-      "via": "near",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-22T14:50:00Z",
-      "entryBarTime": "2026-12-22T14:55:00.000Z",
-      "nextBarOpenAt": "2026-12-22T14:55:00.000Z",
-      "entrySpot": 265.54,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-22T14:55:46.484Z",
-      "entryLagSec": 46,
-      "entryAttempts": 1,
-      "optionSymbol": "IWM261222P00266000",
-      "strike": "266",
-      "expiry": "2026-12-22",
-      "entryBid": 0.94,
-      "entryAsk": 0.95,
-      "entryMid": 0.945,
-      "qty": 1,
-      "peakPct": 4.23,
-      "lastPct": -34.39,
-      "samples": 14,
-      "openedAt": "2026-12-22T14:55:46.484Z"
-    },
     "AMZN": {
       "symbol": "AMZN",
       "direction": "CALL",
@@ -327,9 +300,9 @@
       "entryAsk": 2.07,
       "entryMid": 2.0395,
       "qty": 1,
-      "peakPct": 14.98,
-      "lastPct": 9.34,
-      "samples": 10,
+      "peakPct": 17.92,
+      "lastPct": 17.92,
+      "samples": 11,
       "openedAt": "2026-12-22T15:00:49.792Z"
     }
   },
@@ -396,7 +369,8 @@
     "entry|2026-12-22|AMZN|2026-12-22T15:00:00.000Z|entry",
     "quote_probe|2026-12-22|SPY|-|probe_600",
     "quote_probe|2026-12-22|SPY|-|probe_606",
-    "quote_probe|2026-12-22|SPY|-|probe_613"
+    "quote_probe|2026-12-22|SPY|-|probe_613",
+    "exit|2026-12-22|IWM|-|exit_emergency_40"
   ],
   "lastProbeMs": 1797952384325,
   "lastBarCmpMs": null,
