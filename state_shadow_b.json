@@ -1,6 +1,6 @@
 {
   "day": "2026-12-22",
-  "rev": 4279,
+  "rev": 4280,
   "levels": {
     "SPY": {
       "pdh": 733.445,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-22T14:50:00Z",
-    "QQQ": "2026-12-22T14:50:00Z",
-    "IWM": "2026-12-22T14:50:00Z",
-    "NVDA": "2026-12-22T14:50:00Z",
-    "TSLA": "2026-12-22T14:50:00Z",
-    "AMZN": "2026-12-22T14:50:00Z"
+    "SPY": "2026-12-22T14:55:00Z",
+    "QQQ": "2026-12-22T14:55:00Z",
+    "IWM": "2026-12-22T14:55:00Z",
+    "NVDA": "2026-12-22T14:55:00Z",
+    "TSLA": "2026-12-22T14:55:00Z",
+    "AMZN": "2026-12-22T14:55:00Z"
   },
   "open": {
     "IWM": {
@@ -301,9 +301,36 @@
       "entryMid": 0.945,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -22.22,
-      "samples": 3,
+      "lastPct": -16.93,
+      "samples": 4,
       "openedAt": "2026-12-22T14:55:46.484Z"
+    },
+    "AMZN": {
+      "symbol": "AMZN",
+      "direction": "CALL",
+      "levelKey": "pdh",
+      "level": 270.2,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-22T14:55:00Z",
+      "entryBarTime": "2026-12-22T15:00:00.000Z",
+      "nextBarOpenAt": "2026-12-22T15:00:00.000Z",
+      "entrySpot": 270.305,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-22T15:00:49.792Z",
+      "entryLagSec": 50,
+      "entryAttempts": 1,
+      "optionSymbol": "AMZN261223C00270000",
+      "strike": "270",
+      "expiry": "2026-12-23",
+      "entryBid": 2.009,
+      "entryAsk": 2.07,
+      "entryMid": 2.0395,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-22T15:00:49.792Z"
     }
   },
   "pending": {
@@ -341,7 +368,8 @@
     }
   },
   "tradesToday": {
-    "IWM": 1
+    "IWM": 1,
+    "AMZN": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -363,9 +391,12 @@
     "signal|2026-12-22|NVDA|2026-12-22T14:45:00Z|far",
     "signal|2026-12-22|TSLA|2026-12-22T14:45:00Z|far",
     "signal|2026-12-22|AMZN|2026-12-22T14:45:00Z|near",
-    "signal|2026-12-22|AMZN|2026-12-22T14:50:00.000Z|entry_window_expired"
+    "signal|2026-12-22|AMZN|2026-12-22T14:50:00.000Z|entry_window_expired",
+    "signal|2026-12-22|AMZN|2026-12-22T14:55:00Z|near",
+    "entry|2026-12-22|AMZN|2026-12-22T15:00:00.000Z|entry",
+    "quote_probe|2026-12-22|SPY|-|probe_600"
   ],
-  "lastProbeMs": 1797951272566,
+  "lastProbeMs": 1797951649793,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
