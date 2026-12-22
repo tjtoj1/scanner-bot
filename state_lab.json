@@ -1,5 +1,5 @@
 {
-  "_lastDay": "2026-12-21",
+  "_lastDay": "2026-12-22",
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-21",
   "_cooldowns": {
@@ -15,10 +15,8 @@
     ]
   },
   "_sigCounts": {
-    "day": "2026-12-21",
-    "no_signal": 3445,
-    "max_open_positions": 16,
-    "past_last_entry": 312
+    "day": "2026-12-22",
+    "no_signal": 12
   },
   "_sigSeen": {
     "day": "2026-12-21",
@@ -44,7 +42,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 9313,
+    "rev": 9315,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -57,45 +55,8 @@
     "resumedAt": "2026-12-03T14:31:38.154Z"
   },
   "_barSeen": {
-    "day": "2026-12-21",
-    "bars": {
-      "QQQ": {
-        "t": "2026-12-21T14:45:00Z",
-        "h": 677.28,
-        "l": 673.8,
-        "c": 674.32,
-        "v": 1578361,
-        "firstSeenMs": 1797865250169,
-        "revised": false
-      },
-      "NVDA": {
-        "t": "2026-12-21T14:45:00Z",
-        "h": 142.39,
-        "l": 140.68,
-        "c": 140.95,
-        "v": 12707290,
-        "firstSeenMs": 1797865254833,
-        "revised": false
-      },
-      "IWM": {
-        "t": "2026-12-21T14:45:00Z",
-        "h": 267.71,
-        "l": 266.5,
-        "c": 266.8,
-        "v": 1475307,
-        "firstSeenMs": 1797865252851,
-        "revised": false
-      },
-      "TSLA": {
-        "t": "2026-12-21T14:45:00Z",
-        "h": 399.79,
-        "l": 393.04,
-        "c": 394.17,
-        "v": 1789828,
-        "firstSeenMs": 1797865255056,
-        "revised": false
-      }
-    }
+    "day": "2026-12-22",
+    "bars": {}
   },
   "_equityGuardWouldHaltDay": "2026-12-21"
 }
