@@ -1,6 +1,6 @@
 {
   "day": "2026-12-22",
-  "rev": 4282,
+  "rev": 4283,
   "levels": {
     "SPY": {
       "pdh": 733.445,
@@ -301,8 +301,8 @@
       "entryMid": 0.945,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -16.93,
-      "samples": 6,
+      "lastPct": 0,
+      "samples": 7,
       "openedAt": "2026-12-22T14:55:46.484Z"
     },
     "AMZN": {
@@ -327,9 +327,9 @@
       "entryAsk": 2.07,
       "entryMid": 2.0395,
       "qty": 1,
-      "peakPct": 3.7,
-      "lastPct": 3.7,
-      "samples": 2,
+      "peakPct": 9.1,
+      "lastPct": 9.1,
+      "samples": 3,
       "openedAt": "2026-12-22T15:00:49.792Z"
     }
   },
