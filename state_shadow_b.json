@@ -1,6 +1,6 @@
 {
   "day": "2026-12-22",
-  "rev": 4278,
+  "rev": 4279,
   "levels": {
     "SPY": {
       "pdh": 733.445,
@@ -301,8 +301,8 @@
       "entryMid": 0.945,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -25.4,
-      "samples": 2,
+      "lastPct": -22.22,
+      "samples": 3,
       "openedAt": "2026-12-22T14:55:46.484Z"
     }
   },
