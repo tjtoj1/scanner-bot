@@ -21,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 351,
+    "no_signal": 359,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -50,7 +50,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10101,
+    "rev": 10103,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -159,7 +159,7 @@
     "entryFilledAt": "2026-12-23T15:15:39.169Z",
     "ladder1": true,
     "stopPct": 12,
-    "peakPct": 63.52941176470588,
+    "peakPct": 65.88235294117646,
     "lastReportedThreshold": 60,
     "ladder2": true,
     "trailPct": 8
