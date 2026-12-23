@@ -21,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 433,
+    "no_signal": 439,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -56,7 +56,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10123,
+    "rev": 10125,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -137,7 +137,7 @@
     "qty": 1,
     "entryTime": 1798039529886,
     "msgId": 8796,
-    "stopOrderId": "fde1ed71-c9e5-49bd-b534-44e9a22945db",
+    "stopOrderId": "aa6846ac-a07f-4752-a736-9ecd347db6ef",
     "hardStopPrice": 1.16,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -172,7 +172,10 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-23T15:25:29.488Z",
-    "lastReportedThreshold": 10
+    "lastReportedThreshold": 20,
+    "ladder1": true,
+    "stopPct": 5,
+    "peakPct": 24.773413897280978
   },
   "AMZN": {
     "active": true,
