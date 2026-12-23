@@ -22,7 +22,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 2085,
+    "no_signal": 2093,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -72,7 +72,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10435,
+    "rev": 10437,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -153,7 +153,7 @@
     "qty": 3,
     "entryTime": 1798050622468,
     "msgId": 8825,
-    "stopOrderId": "7ce16679-2a46-494e-8121-67ce109ce609",
+    "stopOrderId": "7fe59367-ee33-4c13-a517-013547392a26",
     "hardStopPrice": 0.63,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -188,7 +188,10 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-23T18:30:21.506Z",
-    "lastReportedThreshold": -10
+    "lastReportedThreshold": 10,
+    "ladder1": true,
+    "stopPct": 5,
+    "peakPct": 15.642458100558674
   },
   "IWM": {
     "active": true,
