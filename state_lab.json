@@ -11,7 +11,8 @@
     "SPY_CALL": 1798039423359,
     "IWM_PUT": 1798041551702,
     "QQQ_CALL": 1798041996410,
-    "AMZN_PUT": 1798043539280
+    "AMZN_PUT": 1798043539280,
+    "NVDA_CALL": 1798051207096
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -22,7 +23,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 1835,
+    "no_signal": 1845,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -67,7 +68,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10381,
+    "rev": 10383,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -138,50 +139,5 @@
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-23",
-  "NVDA": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "NVDA261223C00139000",
-    "strike": "139",
-    "entryPremium": 0.905,
-    "qty": 3,
-    "entryTime": 1798049261235,
-    "msgId": 8823,
-    "stopOrderId": "89aa5604-72d7-48bc-a741-684a9a084154",
-    "hardStopPrice": 0.63,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 139.35500000000002,
-      "regime": "bullish",
-      "emaFast": 136.6209,
-      "emaSlow": 136.0233,
-      "breakoutHigh": 137.94,
-      "breakoutLow": 134.88,
-      "volRatio": 2.17,
-      "lastClose": 137.9799,
-      "lastVolume": 8860862,
-      "barTime": "2026-12-23T17:45:00Z",
-      "entryTimeUTC": "2026-12-23T18:07:41.235Z",
-      "vwapAtEntry": 135.9291,
-      "rsiAtEntry": 69.43,
-      "signalType": "breakout",
-      "positionBucket": "near_high",
-      "comboKey": "CALL|position:near_high",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.9,
-    "entryAsk": 0.91,
-    "entrySpreadPct": 1.105,
-    "entryFillPrice": 0.85,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-23T18:07:40.966Z"
-  }
+  "_equityGuardWouldHaltDay": "2026-12-23"
 }
