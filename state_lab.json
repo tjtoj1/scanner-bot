@@ -23,7 +23,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 1885,
+    "no_signal": 1895,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -59,7 +59,8 @@
       "NVDA|17:30|S|cooldown",
       "NVDA|17:45|S|cooldown",
       "NVDA|17:45|G|",
-      "NVDA|17:45|T|"
+      "NVDA|17:45|T|",
+      "NVDA|18:00|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -68,7 +69,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10391,
+    "rev": 10393,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -84,12 +85,12 @@
     "day": "2026-12-23",
     "bars": {
       "NVDA": {
-        "t": "2026-12-23T17:45:00Z",
-        "h": 138.24,
-        "l": 137.48,
-        "c": 137.9799,
-        "v": 8860862,
-        "firstSeenMs": 1798048822572,
+        "t": "2026-12-23T18:00:00Z",
+        "h": 139.63,
+        "l": 137.901,
+        "c": 139.01,
+        "v": 12771585,
+        "firstSeenMs": 1798049767803,
         "revised": false
       },
       "SPY": {
