@@ -11,8 +11,7 @@
     "SPY_CALL": 1798039423359,
     "IWM_PUT": 1798041551702,
     "QQQ_CALL": 1798041996410,
-    "AMZN_PUT": 1798043539280,
-    "NVDA_CALL": 1798049112844
+    "AMZN_PUT": 1798043539280
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -23,7 +22,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 1795,
+    "no_signal": 1805,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -57,7 +56,9 @@
       "NVDA|17:15|T|",
       "NVDA|17:15|S|cooldown",
       "NVDA|17:30|S|cooldown",
-      "NVDA|17:45|S|cooldown"
+      "NVDA|17:45|S|cooldown",
+      "NVDA|17:45|G|",
+      "NVDA|17:45|T|"
     ]
   },
   "_sigPending": {
@@ -66,7 +67,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10373,
+    "rev": 10375,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -137,5 +138,50 @@
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-23"
+  "_equityGuardWouldHaltDay": "2026-12-23",
+  "NVDA": {
+    "active": true,
+    "signal": "CALL",
+    "optionSymbol": "NVDA261223C00139000",
+    "strike": "139",
+    "entryPremium": 0.635,
+    "qty": 4,
+    "entryTime": 1798049117110,
+    "msgId": 8820,
+    "stopOrderId": "a5cbeedc-54e2-4d9f-b082-c8c7a4d25cfe",
+    "hardStopPrice": 0.44,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 139.07999999999998,
+      "regime": "bullish",
+      "emaFast": 136.6209,
+      "emaSlow": 136.0233,
+      "breakoutHigh": 137.94,
+      "breakoutLow": 134.88,
+      "volRatio": 2.17,
+      "lastClose": 137.9799,
+      "lastVolume": 8860862,
+      "barTime": "2026-12-23T17:45:00Z",
+      "entryTimeUTC": "2026-12-23T18:05:17.110Z",
+      "vwapAtEntry": 135.9291,
+      "rsiAtEntry": 69.43,
+      "signalType": "breakout",
+      "positionBucket": "near_high",
+      "comboKey": "CALL|position:near_high",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 0.62,
+    "entryAsk": 0.65,
+    "entrySpreadPct": 4.724,
+    "entryFillPrice": 0.68,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-23T18:05:14.910Z"
+  }
 }
