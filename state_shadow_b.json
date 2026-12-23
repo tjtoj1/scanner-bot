@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4675,
+  "rev": 4676,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -300,9 +300,9 @@
       "entryAsk": 0.98,
       "entryMid": 0.975,
       "qty": 1,
-      "peakPct": 22.56,
-      "lastPct": 22.56,
-      "samples": 9,
+      "peakPct": 27.69,
+      "lastPct": 27.69,
+      "samples": 10,
       "openedAt": "2026-12-23T15:06:01.279Z"
     }
   },
@@ -365,9 +365,10 @@
     "entry|2026-12-23|IWM|2026-12-23T15:05:00.000Z|entry",
     "quote_probe|2026-12-23|SPY|-|probe_605",
     "quote_probe|2026-12-23|SPY|-|probe_612",
-    "signal|2026-12-23|AMZN|2026-12-23T15:10:00Z|far"
+    "signal|2026-12-23|AMZN|2026-12-23T15:10:00Z|far",
+    "quote_probe|2026-12-23|SPY|-|probe_618"
   ],
-  "lastProbeMs": 1798038724775,
+  "lastProbeMs": 1798039092741,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
