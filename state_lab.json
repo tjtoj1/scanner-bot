@@ -10,7 +10,8 @@
     "NVDA_PUT": 1798038113718,
     "TSLA_PUT": 1798039280711,
     "SPY_CALL": 1798039423359,
-    "IWM_PUT": 1798041551702
+    "IWM_PUT": 1798041551702,
+    "QQQ_CALL": 1798041996410
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -21,7 +22,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 445,
+    "no_signal": 453,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -56,7 +57,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10127,
+    "rev": 10129,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -128,55 +129,6 @@
     }
   },
   "_equityGuardWouldHaltDay": "2026-12-23",
-  "QQQ": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "QQQ261223C00671000",
-    "strike": "671",
-    "entryPremium": 1.6549999999999998,
-    "qty": 1,
-    "entryTime": 1798039529886,
-    "msgId": 8796,
-    "stopOrderId": "aa6846ac-a07f-4752-a736-9ecd347db6ef",
-    "hardStopPrice": 1.16,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 670.72,
-      "regime": "bullish",
-      "emaFast": 670.6089,
-      "emaSlow": 669.7099,
-      "breakoutHigh": 673.02,
-      "breakoutLow": 666.39,
-      "volRatio": 3.44,
-      "lastClose": 673.06,
-      "lastVolume": 876625,
-      "barTime": "2026-12-23T15:00:00Z",
-      "entryTimeUTC": "2026-12-23T15:25:29.886Z",
-      "vwapAtEntry": 670.6004,
-      "rsiAtEntry": 68.95,
-      "signalType": "breakout",
-      "positionBucket": "mid",
-      "comboKey": "CALL|position:mid",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 1.65,
-    "entryAsk": 1.66,
-    "entrySpreadPct": 0.604,
-    "entryFillPrice": 1.6,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-23T15:25:29.488Z",
-    "lastReportedThreshold": 10,
-    "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 24.773413897280978
-  },
   "AMZN": {
     "active": true,
     "signal": "PUT",
