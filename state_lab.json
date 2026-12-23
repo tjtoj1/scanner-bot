@@ -9,7 +9,8 @@
     "SPY_PUT": 1797962509275,
     "NVDA_PUT": 1798038113718,
     "TSLA_PUT": 1798039280711,
-    "SPY_CALL": 1798039423359
+    "SPY_CALL": 1798039423359,
+    "IWM_PUT": 1798041551702
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -20,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 407,
+    "no_signal": 415,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -42,7 +43,8 @@
       "IWM|15:00|G|",
       "IWM|15:00|T|",
       "QQQ|15:00|G|",
-      "QQQ|15:00|T|"
+      "QQQ|15:00|T|",
+      "IWM|15:00|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -51,7 +53,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10115,
+    "rev": 10117,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -159,51 +161,5 @@
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-23T15:25:29.488Z",
     "lastReportedThreshold": 10
-  },
-  "IWM": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "IWM261223P00265000",
-    "strike": "265",
-    "entryPremium": 0.725,
-    "qty": 4,
-    "entryTime": 1798039606289,
-    "msgId": 8799,
-    "stopOrderId": "311a29ec-775d-431b-9c04-9b455c49e99a",
-    "hardStopPrice": 0.51,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 264.73,
-      "regime": "bearish",
-      "emaFast": 265.9218,
-      "emaSlow": 265.9786,
-      "breakoutHigh": 266.71,
-      "breakoutLow": 265.535,
-      "volRatio": 7.15,
-      "lastClose": 265.19,
-      "lastVolume": 746291,
-      "barTime": "2026-12-23T15:00:00Z",
-      "entryTimeUTC": "2026-12-23T15:26:46.289Z",
-      "vwapAtEntry": 266.0232,
-      "rsiAtEntry": 35.63,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.72,
-    "entryAsk": 0.73,
-    "entrySpreadPct": 1.379,
-    "entryFillPrice": 0.69,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-23T15:26:45.895Z",
-    "lastReportedThreshold": -20
   }
 }
