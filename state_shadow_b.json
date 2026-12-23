@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4920,
+  "rev": 4921,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -383,9 +383,10 @@
     "quote_probe|2026-12-23|SPY|-|probe_888",
     "quote_probe|2026-12-23|SPY|-|probe_894",
     "quote_probe|2026-12-23|SPY|-|probe_900",
-    "quote_probe|2026-12-23|SPY|-|probe_906"
+    "quote_probe|2026-12-23|SPY|-|probe_906",
+    "quote_probe|2026-12-23|SPY|-|probe_912"
   ],
-  "lastProbeMs": 1798056404301,
+  "lastProbeMs": 1798056759658,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
@@ -726,7 +727,8 @@
       "2026-12-23T19:50:00.000Z",
       "2026-12-23T19:55:00.000Z",
       "2026-12-23T20:00:00.000Z",
-      "2026-12-23T20:05:00.000Z"
+      "2026-12-23T20:05:00.000Z",
+      "2026-12-23T20:10:00.000Z"
     ],
     "NVDA": [
       "2026-12-23T14:45:00.000Z",
