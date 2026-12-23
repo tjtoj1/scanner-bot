@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4685,
+  "rev": 4686,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "TSLA": "2026-12-23T15:20:00Z",
-    "AMZN": "2026-12-23T15:20:00Z",
-    "SPY": "2026-12-23T15:20:00Z",
-    "QQQ": "2026-12-23T15:20:00Z",
-    "IWM": "2026-12-23T15:20:00Z",
-    "NVDA": "2026-12-23T15:20:00Z"
+    "TSLA": "2026-12-23T15:25:00Z",
+    "AMZN": "2026-12-23T15:25:00Z",
+    "SPY": "2026-12-23T15:25:00Z",
+    "QQQ": "2026-12-23T15:25:00Z",
+    "IWM": "2026-12-23T15:25:00Z",
+    "NVDA": "2026-12-23T15:25:00Z"
   },
   "open": {},
   "pending": {
@@ -336,9 +336,10 @@
     "signal|2026-12-23|QQQ|2026-12-23T15:20:00Z|retest_confirmed",
     "entry|2026-12-23|QQQ|2026-12-23T15:25:00.000Z|entry",
     "exit|2026-12-23|IWM|-|exit_ladder_stop",
-    "exit|2026-12-23|QQQ|-|exit_ladder_stop"
+    "exit|2026-12-23|QQQ|-|exit_ladder_stop",
+    "quote_probe|2026-12-23|SPY|-|probe_630"
   ],
-  "lastProbeMs": 1798039459419,
+  "lastProbeMs": 1798039834606,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
