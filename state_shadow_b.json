@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4895,
+  "rev": 4896,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -378,9 +378,10 @@
     "exit|2026-12-23|AMZN|2026-12-23T19:20:00Z|exit_bar_close_against_level",
     "quote_probe|2026-12-23|SPY|-|probe_865",
     "quote_probe|2026-12-23|SPY|-|probe_871",
-    "quote_probe|2026-12-23|SPY|-|probe_877"
+    "quote_probe|2026-12-23|SPY|-|probe_877",
+    "quote_probe|2026-12-23|SPY|-|probe_882"
   ],
-  "lastProbeMs": 1798054627908,
+  "lastProbeMs": 1798054979879,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
