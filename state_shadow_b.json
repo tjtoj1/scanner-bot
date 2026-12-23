@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4681,
+  "rev": 4682,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "TSLA": "2026-12-23T15:15:00Z",
-    "AMZN": "2026-12-23T15:15:00Z",
-    "SPY": "2026-12-23T15:15:00Z",
-    "QQQ": "2026-12-23T15:15:00Z",
-    "IWM": "2026-12-23T15:15:00Z",
-    "NVDA": "2026-12-23T15:15:00Z"
+    "TSLA": "2026-12-23T15:20:00Z",
+    "AMZN": "2026-12-23T15:20:00Z",
+    "SPY": "2026-12-23T15:20:00Z",
+    "QQQ": "2026-12-23T15:20:00Z",
+    "IWM": "2026-12-23T15:20:00Z",
+    "NVDA": "2026-12-23T15:20:00Z"
   },
   "open": {
     "IWM": {
@@ -300,21 +300,40 @@
       "entryAsk": 0.98,
       "entryMid": 0.975,
       "qty": 1,
-      "peakPct": 40,
-      "lastPct": 33.33,
-      "samples": 15,
+      "peakPct": 62.05,
+      "lastPct": 62.05,
+      "samples": 16,
       "openedAt": "2026-12-23T15:06:01.279Z"
-    }
-  },
-  "pending": {
+    },
     "QQQ": {
-      "kind": "retest",
+      "symbol": "QQQ",
       "direction": "CALL",
       "levelKey": "pdh",
       "level": 670.27,
-      "armedAt": "2026-12-23T14:45:00Z",
-      "returned": true
-    },
+      "via": "retest",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-23T15:20:00Z",
+      "entryBarTime": "2026-12-23T15:25:00.000Z",
+      "nextBarOpenAt": "2026-12-23T15:25:00.000Z",
+      "entrySpot": 670.515,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-23T15:25:34.623Z",
+      "entryLagSec": 35,
+      "entryAttempts": 1,
+      "optionSymbol": "QQQ261223C00671000",
+      "strike": "671",
+      "expiry": "2026-12-23",
+      "entryBid": 1.53,
+      "entryAsk": 1.54,
+      "entryMid": 1.5350000000000001,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-23T15:25:34.623Z"
+    }
+  },
+  "pending": {
     "TSLA": {
       "kind": "retest",
       "direction": "PUT",
@@ -334,7 +353,8 @@
   },
   "tradesToday": {
     "SPY": 1,
-    "IWM": 1
+    "IWM": 1,
+    "QQQ": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -367,7 +387,9 @@
     "quote_probe|2026-12-23|SPY|-|probe_612",
     "signal|2026-12-23|AMZN|2026-12-23T15:10:00Z|far",
     "quote_probe|2026-12-23|SPY|-|probe_618",
-    "quote_probe|2026-12-23|SPY|-|probe_624"
+    "quote_probe|2026-12-23|SPY|-|probe_624",
+    "signal|2026-12-23|QQQ|2026-12-23T15:20:00Z|retest_confirmed",
+    "entry|2026-12-23|QQQ|2026-12-23T15:25:00.000Z|entry"
   ],
   "lastProbeMs": 1798039459419,
   "lastBarCmpMs": null,
