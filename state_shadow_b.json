@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4662,
+  "rev": 4663,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -300,9 +300,9 @@
       "entryAsk": 1.44,
       "entryMid": 1.435,
       "qty": 1,
-      "peakPct": 0,
-      "lastPct": 0,
-      "samples": 0,
+      "peakPct": 1.05,
+      "lastPct": 1.05,
+      "samples": 1,
       "openedAt": "2026-12-23T15:01:09.182Z"
     }
   },
