@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4673,
+  "rev": 4674,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -270,12 +270,12 @@
     }
   },
   "lastBarSeen": {
-    "TSLA": "2026-12-23T15:05:00Z",
-    "AMZN": "2026-12-23T15:05:00Z",
-    "SPY": "2026-12-23T15:05:00Z",
-    "QQQ": "2026-12-23T15:05:00Z",
-    "IWM": "2026-12-23T15:05:00Z",
-    "NVDA": "2026-12-23T15:05:00Z"
+    "TSLA": "2026-12-23T15:10:00Z",
+    "AMZN": "2026-12-23T15:10:00Z",
+    "SPY": "2026-12-23T15:10:00Z",
+    "QQQ": "2026-12-23T15:10:00Z",
+    "IWM": "2026-12-23T15:10:00Z",
+    "NVDA": "2026-12-23T15:10:00Z"
   },
   "open": {
     "IWM": {
@@ -300,9 +300,9 @@
       "entryAsk": 0.98,
       "entryMid": 0.975,
       "qty": 1,
-      "peakPct": 3.08,
-      "lastPct": 3.08,
-      "samples": 7,
+      "peakPct": 13.85,
+      "lastPct": 13.85,
+      "samples": 8,
       "openedAt": "2026-12-23T15:06:01.279Z"
     }
   },
@@ -321,6 +321,14 @@
       "levelKey": "pml",
       "level": 389.48,
       "armedAt": "2026-12-23T14:55:00Z",
+      "returned": false
+    },
+    "AMZN": {
+      "kind": "retest",
+      "direction": "PUT",
+      "levelKey": "pml",
+      "level": 272.148,
+      "armedAt": "2026-12-23T15:10:00Z",
       "returned": false
     }
   },
@@ -356,7 +364,8 @@
     "signal|2026-12-23|IWM|2026-12-23T15:00:00Z|near",
     "entry|2026-12-23|IWM|2026-12-23T15:05:00.000Z|entry",
     "quote_probe|2026-12-23|SPY|-|probe_605",
-    "quote_probe|2026-12-23|SPY|-|probe_612"
+    "quote_probe|2026-12-23|SPY|-|probe_612",
+    "signal|2026-12-23|AMZN|2026-12-23T15:10:00Z|far"
   ],
   "lastProbeMs": 1798038724775,
   "lastBarCmpMs": null,
