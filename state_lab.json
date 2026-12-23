@@ -22,7 +22,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 2125,
+    "no_signal": 2133,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -63,7 +63,9 @@
       "SPY|18:15|G|",
       "SPY|18:15|T|",
       "IWM|18:15|G|",
-      "IWM|18:15|T|"
+      "IWM|18:15|T|",
+      "SPY|18:30|G|",
+      "SPY|18:30|T|"
     ]
   },
   "_sigPending": {
@@ -72,7 +74,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10445,
+    "rev": 10447,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -97,12 +99,12 @@
         "revised": false
       },
       "SPY": {
-        "t": "2026-12-23T18:15:00Z",
-        "h": 732.46,
-        "l": 731.69,
-        "c": 732.46,
-        "v": 966998,
-        "firstSeenMs": 1798050620095,
+        "t": "2026-12-23T18:30:00Z",
+        "h": 732.96,
+        "l": 732.3,
+        "c": 732.79,
+        "v": 998476,
+        "firstSeenMs": 1798051700262,
         "revised": false
       },
       "QQQ": {
@@ -190,5 +192,50 @@
     "entryFilledAt": "2026-12-23T18:30:24.206Z",
     "lastReportedThreshold": -10,
     "nearStopWarned": true
+  },
+  "SPY": {
+    "active": true,
+    "signal": "CALL",
+    "optionSymbol": "SPY261223C00733000",
+    "strike": "733",
+    "entryPremium": 0.635,
+    "qty": 4,
+    "entryTime": 1798051703490,
+    "msgId": 8838,
+    "stopOrderId": "979ed9e0-89b5-41f4-94a0-e19fb4e61bb5",
+    "hardStopPrice": 0.44,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 732.95,
+      "regime": "bullish",
+      "emaFast": 731.4517,
+      "emaSlow": 730.6098,
+      "breakoutHigh": 732.46,
+      "breakoutLow": 728.715,
+      "volRatio": 1.41,
+      "lastClose": 732.79,
+      "lastVolume": 998476,
+      "barTime": "2026-12-23T18:30:00Z",
+      "entryTimeUTC": "2026-12-23T18:48:23.490Z",
+      "vwapAtEntry": 730.364,
+      "rsiAtEntry": 68.43,
+      "signalType": "breakout",
+      "positionBucket": "near_high",
+      "comboKey": "CALL|position:near_high",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 0.63,
+    "entryAsk": 0.64,
+    "entrySpreadPct": 1.575,
+    "entryFillPrice": 0.6,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-23T18:48:21.318Z"
   }
 }
