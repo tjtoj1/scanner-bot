@@ -20,7 +20,7 @@
   "_sigCounts": {
     "day": "2026-12-23",
     "no_signal": 127,
-    "max_open_positions": 1
+    "max_open_positions": 7
   },
   "_sigSeen": {
     "day": "2026-12-23",
@@ -38,21 +38,11 @@
   },
   "_sigPending": {
     "day": "2026-12-23",
-    "items": [
-      {
-        "symbol": "TSLA",
-        "optionSymbol": "TSLA261223P00387500",
-        "barTime": "2026-12-23T14:30:00Z",
-        "decision": "reached_floor_gate",
-        "reason": null,
-        "premium": 1.605,
-        "queuedAt": "2026-12-23T14:45:10.210Z"
-      }
-    ]
+    "items": []
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10045,
+    "rev": 10047,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -149,7 +139,8 @@
     "entryFillPrice": 1.81,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-23T14:45:01.323Z"
+    "entryFilledAt": "2026-12-23T14:45:01.323Z",
+    "lastReportedThreshold": -10
   },
   "QQQ": {
     "active": true,
@@ -194,7 +185,8 @@
     "entryFillPrice": 1.93,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-23T14:45:05.333Z"
+    "entryFilledAt": "2026-12-23T14:45:05.333Z",
+    "lastReportedThreshold": -20
   },
   "TSLA": {
     "active": true,
