@@ -11,7 +11,8 @@
     "SPY_CALL": 1798039423359,
     "IWM_PUT": 1798041551702,
     "QQQ_CALL": 1798041996410,
-    "AMZN_PUT": 1798043539280
+    "AMZN_PUT": 1798043539280,
+    "NVDA_CALL": 1798049112844
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -22,7 +23,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-23",
-    "no_signal": 1545,
+    "no_signal": 1555,
     "max_open_positions": 25
   },
   "_sigSeen": {
@@ -53,7 +54,8 @@
       "AMZN|15:45|T|",
       "AMZN|15:45|S|cooldown",
       "NVDA|17:15|G|",
-      "NVDA|17:15|T|"
+      "NVDA|17:15|T|",
+      "NVDA|17:15|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -62,7 +64,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 10323,
+    "rev": 10325,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -84,7 +86,7 @@
         "c": 136.5801,
         "v": 4676788,
         "firstSeenMs": 1798047019436,
-        "revised": false
+        "revised": true
       },
       "SPY": {
         "t": "2026-12-23T14:30:00Z",
@@ -133,56 +135,5 @@
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-23",
-  "NVDA": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "NVDA261223C00137000",
-    "strike": "137",
-    "entryPremium": 0.295,
-    "qty": 10,
-    "entryTime": 1798047021789,
-    "msgId": 8816,
-    "stopOrderId": "a14e289e-e7b8-403a-b997-9f360bfecb4d",
-    "hardStopPrice": 0.21,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 136.63,
-      "regime": "bullish",
-      "emaFast": 135.8939,
-      "emaSlow": 135.6275,
-      "breakoutHigh": 136.54,
-      "breakoutLow": 134.88,
-      "volRatio": 1.33,
-      "lastClose": 136.5801,
-      "lastVolume": 4676788,
-      "barTime": "2026-12-23T17:15:00Z",
-      "entryTimeUTC": "2026-12-23T17:30:21.789Z",
-      "vwapAtEntry": 135.5886,
-      "rsiAtEntry": 60.64,
-      "signalType": "breakout",
-      "positionBucket": "near_high",
-      "comboKey": "CALL|position:near_high",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.29,
-    "entryAsk": 0.3,
-    "entrySpreadPct": 3.39,
-    "entryFillPrice": 0.32,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-23T17:30:21.257Z",
-    "lastReportedThreshold": 30,
-    "ladder2": true,
-    "ladder1": true,
-    "stopPct": 12,
-    "trailPct": 8,
-    "peakPct": 33.89830508474578
-  }
+  "_equityGuardWouldHaltDay": "2026-12-23"
 }
