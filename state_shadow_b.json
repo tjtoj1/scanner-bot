@@ -1,6 +1,6 @@
 {
   "day": "2026-12-23",
-  "rev": 4750,
+  "rev": 4751,
   "levels": {
     "TSLA": {
       "pdh": 393.13,
@@ -349,9 +349,10 @@
     "quote_probe|2026-12-23|SPY|-|probe_685",
     "quote_probe|2026-12-23|SPY|-|probe_691",
     "quote_probe|2026-12-23|SPY|-|probe_697",
-    "quote_probe|2026-12-23|SPY|-|probe_703"
+    "quote_probe|2026-12-23|SPY|-|probe_703",
+    "quote_probe|2026-12-23|SPY|-|probe_709"
   ],
-  "lastProbeMs": 1798044198021,
+  "lastProbeMs": 1798044556601,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
