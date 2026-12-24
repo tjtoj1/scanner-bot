@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "rev": 5341,
+  "rev": 5342,
   "levels": {
     "SPY": {
       "pdh": 734.82,
@@ -301,7 +301,7 @@
     "AMZN": 1,
     "NVDA": 1
   },
-  "contextLoggedFor": null,
+  "contextLoggedFor": "2026-12-24",
   "seen": [
     "quote_probe|2026-12-24|SPY|-|probe_570",
     "quote_probe|2026-12-24|SPY|-|probe_576",
