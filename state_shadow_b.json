@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "rev": 5056,
+  "rev": 5057,
   "levels": {
     "SPY": {
       "pdh": 734.82,
@@ -270,14 +270,42 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-24T15:10:00Z",
-    "QQQ": "2026-12-24T15:10:00Z",
-    "IWM": "2026-12-24T15:10:00Z",
-    "NVDA": "2026-12-24T15:10:00Z",
-    "TSLA": "2026-12-24T15:10:00Z",
-    "AMZN": "2026-12-24T15:10:00Z"
+    "SPY": "2026-12-24T15:15:00Z",
+    "QQQ": "2026-12-24T15:15:00Z",
+    "IWM": "2026-12-24T15:15:00Z",
+    "NVDA": "2026-12-24T15:15:00Z",
+    "TSLA": "2026-12-24T15:15:00Z",
+    "AMZN": "2026-12-24T15:15:00Z"
   },
-  "open": {},
+  "open": {
+    "AMZN": {
+      "symbol": "AMZN",
+      "direction": "CALL",
+      "levelKey": "pdh",
+      "level": 273.5,
+      "via": "retest",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-24T15:15:00Z",
+      "entryBarTime": "2026-12-24T15:20:00.000Z",
+      "nextBarOpenAt": "2026-12-24T15:20:00.000Z",
+      "entrySpot": 273.625,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-24T15:20:16.709Z",
+      "entryLagSec": 17,
+      "entryAttempts": 1,
+      "optionSymbol": "AMZN261224C00275000",
+      "strike": "275",
+      "expiry": "2026-12-24",
+      "entryBid": 0.09,
+      "entryAsk": 0.1,
+      "entryMid": 0.095,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-24T15:20:16.709Z"
+    }
+  },
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -303,14 +331,6 @@
       "armedAt": "2026-12-24T14:45:00Z",
       "returned": false
     },
-    "AMZN": {
-      "kind": "retest",
-      "direction": "CALL",
-      "levelKey": "pdh",
-      "level": 273.5,
-      "armedAt": "2026-12-24T14:50:00Z",
-      "returned": true
-    },
     "IWM": {
       "kind": "retest",
       "direction": "CALL",
@@ -321,7 +341,8 @@
     }
   },
   "tradesToday": {
-    "TSLA": 1
+    "TSLA": 1,
+    "AMZN": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -351,7 +372,9 @@
     "quote_probe|2026-12-24|SPY|-|probe_600",
     "quote_probe|2026-12-24|SPY|-|probe_606",
     "quote_probe|2026-12-24|SPY|-|probe_612",
-    "quote_probe|2026-12-24|SPY|-|probe_617"
+    "quote_probe|2026-12-24|SPY|-|probe_617",
+    "signal|2026-12-24|AMZN|2026-12-24T15:15:00Z|retest_confirmed",
+    "entry|2026-12-24|AMZN|2026-12-24T15:20:00.000Z|entry"
   ],
   "lastProbeMs": 1798125462901,
   "lastBarCmpMs": null,
