@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "rev": 5050,
+  "rev": 5051,
   "levels": {
     "SPY": {
       "pdh": 734.82,
@@ -349,9 +349,10 @@
     "signal|2026-12-24|IWM|2026-12-24T14:55:00Z|far",
     "exit|2026-12-24|TSLA|2026-12-24T14:55:00Z|exit_bar_close_against_level",
     "quote_probe|2026-12-24|SPY|-|probe_600",
-    "quote_probe|2026-12-24|SPY|-|probe_606"
+    "quote_probe|2026-12-24|SPY|-|probe_606",
+    "quote_probe|2026-12-24|SPY|-|probe_612"
   ],
-  "lastProbeMs": 1798124793081,
+  "lastProbeMs": 1798125162508,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
