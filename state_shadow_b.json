@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "rev": 5059,
+  "rev": 5060,
   "levels": {
     "SPY": {
       "pdh": 734.82,
@@ -277,35 +277,7 @@
     "TSLA": "2026-12-24T15:15:00Z",
     "AMZN": "2026-12-24T15:15:00Z"
   },
-  "open": {
-    "AMZN": {
-      "symbol": "AMZN",
-      "direction": "CALL",
-      "levelKey": "pdh",
-      "level": 273.5,
-      "via": "retest",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-24T15:15:00Z",
-      "entryBarTime": "2026-12-24T15:20:00.000Z",
-      "nextBarOpenAt": "2026-12-24T15:20:00.000Z",
-      "entrySpot": 273.625,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-24T15:20:16.709Z",
-      "entryLagSec": 17,
-      "entryAttempts": 1,
-      "optionSymbol": "AMZN261224C00275000",
-      "strike": "275",
-      "expiry": "2026-12-24",
-      "entryBid": 0.09,
-      "entryAsk": 0.1,
-      "entryMid": 0.095,
-      "qty": 1,
-      "peakPct": 105.26,
-      "lastPct": 105.26,
-      "samples": 2,
-      "openedAt": "2026-12-24T15:20:16.709Z"
-    }
-  },
+  "open": {},
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -375,7 +347,8 @@
     "quote_probe|2026-12-24|SPY|-|probe_617",
     "signal|2026-12-24|AMZN|2026-12-24T15:15:00Z|retest_confirmed",
     "entry|2026-12-24|AMZN|2026-12-24T15:20:00.000Z|entry",
-    "quote_probe|2026-12-24|SPY|-|probe_622"
+    "quote_probe|2026-12-24|SPY|-|probe_622",
+    "exit|2026-12-24|AMZN|-|exit_ladder_stop"
   ],
   "lastProbeMs": 1798125765073,
   "lastBarCmpMs": null,
