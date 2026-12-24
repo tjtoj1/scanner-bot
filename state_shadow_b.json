@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "rev": 5040,
+  "rev": 5041,
   "levels": {
     "SPY": {
       "pdh": 734.82,
@@ -270,42 +270,14 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-24T14:50:00Z",
-    "QQQ": "2026-12-24T14:50:00Z",
-    "IWM": "2026-12-24T14:50:00Z",
-    "NVDA": "2026-12-24T14:50:00Z",
-    "TSLA": "2026-12-24T14:50:00Z",
-    "AMZN": "2026-12-24T14:50:00Z"
+    "SPY": "2026-12-24T14:55:00Z",
+    "QQQ": "2026-12-24T14:55:00Z",
+    "IWM": "2026-12-24T14:55:00Z",
+    "NVDA": "2026-12-24T14:55:00Z",
+    "TSLA": "2026-12-24T14:55:00Z",
+    "AMZN": "2026-12-24T14:55:00Z"
   },
-  "open": {
-    "TSLA": {
-      "symbol": "TSLA",
-      "direction": "CALL",
-      "levelKey": "pdh",
-      "level": 394.99,
-      "via": "near",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-24T14:50:00Z",
-      "entryBarTime": "2026-12-24T14:55:00.000Z",
-      "nextBarOpenAt": "2026-12-24T14:55:00.000Z",
-      "entrySpot": 396.345,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-24T14:55:21.646Z",
-      "entryLagSec": 22,
-      "entryAttempts": 1,
-      "optionSymbol": "TSLA261224C00397500",
-      "strike": "397.5",
-      "expiry": "2026-12-24",
-      "entryBid": 0.64,
-      "entryAsk": 0.66,
-      "entryMid": 0.65,
-      "qty": 1,
-      "peakPct": 0,
-      "lastPct": -5.38,
-      "samples": 3,
-      "openedAt": "2026-12-24T14:55:21.646Z"
-    }
-  },
+  "open": {},
   "pending": {
     "SPY": {
       "kind": "retest",
@@ -338,6 +310,14 @@
       "level": 273.5,
       "armedAt": "2026-12-24T14:50:00Z",
       "returned": false
+    },
+    "IWM": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 267.82,
+      "armedAt": "2026-12-24T14:55:00Z",
+      "returned": false
     }
   },
   "tradesToday": {
@@ -365,9 +345,12 @@
     "signal|2026-12-24|TSLA|2026-12-24T14:50:00Z|near",
     "entry|2026-12-24|TSLA|2026-12-24T14:55:00.000Z|entry",
     "signal|2026-12-24|AMZN|2026-12-24T14:45:00Z|degenerate",
-    "signal|2026-12-24|AMZN|2026-12-24T14:50:00Z|far"
+    "signal|2026-12-24|AMZN|2026-12-24T14:50:00Z|far",
+    "signal|2026-12-24|IWM|2026-12-24T14:55:00Z|far",
+    "exit|2026-12-24|TSLA|2026-12-24T14:55:00Z|exit_bar_close_against_level",
+    "quote_probe|2026-12-24|SPY|-|probe_600"
   ],
-  "lastProbeMs": 1798124042917,
+  "lastProbeMs": 1798124422245,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
