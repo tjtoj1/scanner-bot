@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "rev": 5231,
+  "rev": 5232,
   "levels": {
     "SPY": {
       "pdh": 734.82,
@@ -392,7 +392,8 @@
     "signal_bar_missing|2026-12-24|AMZN|2026-12-24T18:35:00Z|iex_missing",
     "quote_probe|2026-12-24|SPY|-|probe_830",
     "signal_bar_missing|2026-12-24|NVDA|2026-12-24T18:30:00Z|iex_missing",
-    "signal_bar_missing|2026-12-24|NVDA|2026-12-24T18:35:00Z|iex_missing"
+    "signal_bar_missing|2026-12-24|NVDA|2026-12-24T18:35:00Z|iex_missing",
+    "signal_bar_missing|2026-12-24|NVDA|2026-12-24T18:40:00Z|iex_missing"
   ],
   "lastProbeMs": 1798138211847,
   "lastBarCmpMs": null,
@@ -418,7 +419,8 @@
       "2026-12-24T18:15:00Z",
       "2026-12-24T18:20:00Z",
       "2026-12-24T18:30:00Z",
-      "2026-12-24T18:35:00Z"
+      "2026-12-24T18:35:00Z",
+      "2026-12-24T18:40:00Z"
     ]
   },
   "sigSeen": {
