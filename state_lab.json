@@ -1,7 +1,7 @@
 {
   "_lastDay": "2026-12-24",
   "_lastLearnedDay": "2026-09-02",
-  "_lastComboLearnedDay": "2026-12-23",
+  "_lastComboLearnedDay": "2026-12-24",
   "_cooldowns": {
     "QQQ_PUT": 1797867729316,
     "AMZN_CALL": 1797958993323,
@@ -23,7 +23,7 @@
   "_sigCounts": {
     "day": "2026-12-24",
     "no_signal": 2940,
-    "past_last_entry": 162
+    "past_last_entry": 168
   },
   "_sigSeen": {
     "day": "2026-12-24",
@@ -38,7 +38,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 11365,
+    "rev": 11367,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
