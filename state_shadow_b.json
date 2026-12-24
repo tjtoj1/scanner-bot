@@ -1,6 +1,6 @@
 {
   "day": "2026-12-24",
-  "rev": 5094,
+  "rev": 5095,
   "levels": {
     "SPY": {
       "pdh": 734.82,
@@ -302,7 +302,7 @@
       "qty": 1,
       "peakPct": 38.36,
       "lastPct": 19.18,
-      "samples": 9,
+      "samples": 10,
       "openedAt": "2026-12-24T15:55:04.160Z"
     }
   },
@@ -378,9 +378,10 @@
     "signal|2026-12-24|NVDA|2026-12-24T15:50:00Z|retest_confirmed",
     "entry|2026-12-24|NVDA|2026-12-24T15:55:00.000Z|entry",
     "quote_probe|2026-12-24|SPY|-|probe_657",
-    "quote_probe|2026-12-24|SPY|-|probe_662"
+    "quote_probe|2026-12-24|SPY|-|probe_662",
+    "quote_probe|2026-12-24|SPY|-|probe_667"
   ],
-  "lastProbeMs": 1798128158629,
+  "lastProbeMs": 1798128460012,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
@@ -419,7 +420,8 @@
       "2026-12-24T15:45:00.000Z",
       "2026-12-24T15:50:00.000Z",
       "2026-12-24T15:55:00.000Z",
-      "2026-12-24T16:00:00.000Z"
+      "2026-12-24T16:00:00.000Z",
+      "2026-12-24T16:05:00.000Z"
     ],
     "IWM": [
       "2026-12-24T14:45:00.000Z",
