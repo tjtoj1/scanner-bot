@@ -1,6 +1,6 @@
 {
   "day": "2026-12-25",
-  "rev": 5447,
+  "rev": 5448,
   "levels": {},
   "lastLevelAttempt": {
     "SPY": {
@@ -158,9 +158,10 @@
     "levels_incomplete|2026-12-25|NVDA|-|cutoff",
     "levels_incomplete|2026-12-25|TSLA|-|cutoff",
     "levels_incomplete|2026-12-25|AMZN|-|cutoff",
-    "quote_probe|2026-12-25|SPY|-|probe_631"
+    "quote_probe|2026-12-25|SPY|-|probe_631",
+    "quote_probe|2026-12-25|SPY|-|probe_637"
   ],
-  "lastProbeMs": 1798212675310,
+  "lastProbeMs": 1798213035839,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {}
