@@ -1,6 +1,6 @@
 {
   "day": "2026-12-28",
-  "rev": 5816,
+  "rev": 5817,
   "levels": {
     "SPY": {
       "pdh": 740.47,
@@ -301,35 +301,7 @@
     "TSLA": "2026-12-28T15:15:00Z",
     "AMZN": "2026-12-28T15:15:00Z"
   },
-  "open": {
-    "IWM": {
-      "symbol": "IWM",
-      "direction": "CALL",
-      "levelKey": "pmh",
-      "level": 267.43,
-      "via": "near",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-28T14:55:00Z",
-      "entryBarTime": "2026-12-28T15:00:00.000Z",
-      "nextBarOpenAt": "2026-12-28T15:00:00.000Z",
-      "entrySpot": 267.43,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-28T15:00:22.748Z",
-      "entryLagSec": 23,
-      "entryAttempts": 1,
-      "optionSymbol": "IWM261228C00267000",
-      "strike": "267",
-      "expiry": "2026-12-28",
-      "entryBid": 0.81,
-      "entryAsk": 0.82,
-      "entryMid": 0.815,
-      "qty": 1,
-      "peakPct": 38.04,
-      "lastPct": 38.04,
-      "samples": 17,
-      "openedAt": "2026-12-28T15:00:22.748Z"
-    }
-  },
+  "open": {},
   "pending": {
     "QQQ": {
       "kind": "retest",
@@ -396,7 +368,8 @@
     "exit|2026-12-28|AMZN|-|exit_emergency_40",
     "exit|2026-12-28|SPY|-|exit_emergency_40",
     "quote_probe|2026-12-28|SPY|-|probe_613",
-    "quote_probe|2026-12-28|SPY|-|probe_619"
+    "quote_probe|2026-12-28|SPY|-|probe_619",
+    "exit|2026-12-28|IWM|-|exit_ladder_stop"
   ],
   "lastProbeMs": 1798471142783,
   "lastBarCmpMs": null,
