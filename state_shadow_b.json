@@ -1,6 +1,6 @@
 {
   "day": "2026-12-28",
-  "rev": 6098,
+  "rev": 6099,
   "levels": {
     "SPY": {
       "pdh": 740.47,
@@ -414,9 +414,10 @@
     "quote_probe|2026-12-28|SPY|-|probe_943",
     "signal|2026-12-28|QQQ|2026-12-28T20:40:00Z|degenerate",
     "quote_probe|2026-12-28|SPY|-|probe_949",
-    "signal|2026-12-28|QQQ|2026-12-28T20:45:00Z|degenerate"
+    "signal|2026-12-28|QQQ|2026-12-28T20:45:00Z|degenerate",
+    "quote_probe|2026-12-28|SPY|-|probe_954"
   ],
-  "lastProbeMs": 1798490953686,
+  "lastProbeMs": 1798491298730,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
