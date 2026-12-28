@@ -1,6 +1,6 @@
 {
   "day": "2026-12-28",
-  "rev": 5833,
+  "rev": 5834,
   "levels": {
     "SPY": {
       "pdh": 740.47,
@@ -301,35 +301,7 @@
     "TSLA": "2026-12-28T15:35:00Z",
     "AMZN": "2026-12-28T15:35:00Z"
   },
-  "open": {
-    "NVDA": {
-      "symbol": "NVDA",
-      "direction": "PUT",
-      "levelKey": "pdl",
-      "level": 139.88,
-      "via": "retest",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-28T15:20:00Z",
-      "entryBarTime": "2026-12-28T15:25:00.000Z",
-      "nextBarOpenAt": "2026-12-28T15:25:00.000Z",
-      "entrySpot": 139.81,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-28T15:25:14.240Z",
-      "entryLagSec": 14,
-      "entryAttempts": 1,
-      "optionSymbol": "NVDA261228P00140000",
-      "strike": "140",
-      "expiry": "2026-12-28",
-      "entryBid": 0.75,
-      "entryAsk": 0.77,
-      "entryMid": 0.76,
-      "qty": 1,
-      "peakPct": 11.84,
-      "lastPct": 11.18,
-      "samples": 14,
-      "openedAt": "2026-12-28T15:25:14.240Z"
-    }
-  },
+  "open": {},
   "pending": {
     "QQQ": {
       "kind": "retest",
@@ -395,9 +367,11 @@
     "entry|2026-12-28|NVDA|2026-12-28T15:25:00.000Z|entry",
     "quote_probe|2026-12-28|SPY|-|probe_625",
     "quote_probe|2026-12-28|SPY|-|probe_631",
-    "quote_probe|2026-12-28|SPY|-|probe_637"
+    "quote_probe|2026-12-28|SPY|-|probe_637",
+    "exit|2026-12-28|NVDA|-|exit_ladder_stop",
+    "quote_probe|2026-12-28|SPY|-|probe_643"
   ],
-  "lastProbeMs": 1798472251888,
+  "lastProbeMs": 1798472609951,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {
