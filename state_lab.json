@@ -23,7 +23,7 @@
   "_sigCounts": {
     "day": "2026-12-28",
     "no_signal": 329,
-    "max_open_positions": 5
+    "max_open_positions": 11
   },
   "_sigSeen": {
     "day": "2026-12-28",
@@ -48,21 +48,11 @@
   },
   "_sigPending": {
     "day": "2026-12-28",
-    "items": [
-      {
-        "symbol": "NVDA",
-        "optionSymbol": "NVDA261228C00140000",
-        "barTime": "2026-12-28T15:00:00Z",
-        "decision": "reached_floor_gate",
-        "reason": null,
-        "premium": 0.77,
-        "queuedAt": "2026-12-28T15:15:22.585Z"
-      }
-    ]
+    "items": []
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 12195,
+    "rev": 12197,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
