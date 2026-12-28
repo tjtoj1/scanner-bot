@@ -24,7 +24,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-28",
-    "no_signal": 48
+    "no_signal": 56
   },
   "_sigSeen": {
     "day": "2026-12-28",
@@ -33,7 +33,8 @@
       "IWM|14:15|T|",
       "TSLA|14:15|G|",
       "TSLA|14:15|T|",
-      "TSLA|14:15|S|cooldown"
+      "TSLA|14:15|S|cooldown",
+      "IWM|14:15|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -42,7 +43,7 @@
   },
   "_dayStoppedAlerted": "2026-11-23",
   "_equityGuard": {
-    "rev": 12135,
+    "rev": 12137,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
