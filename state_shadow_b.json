@@ -1,6 +1,6 @@
 {
   "day": "2026-12-28",
-  "rev": 5802,
+  "rev": 5803,
   "levels": {
     "SPY": {
       "pdh": 740.47,
@@ -294,12 +294,12 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-28T14:55:00Z",
-    "QQQ": "2026-12-28T14:55:00Z",
-    "IWM": "2026-12-28T14:55:00Z",
-    "NVDA": "2026-12-28T14:55:00Z",
-    "TSLA": "2026-12-28T14:55:00Z",
-    "AMZN": "2026-12-28T14:55:00Z"
+    "SPY": "2026-12-28T15:00:00Z",
+    "QQQ": "2026-12-28T15:00:00Z",
+    "IWM": "2026-12-28T15:00:00Z",
+    "NVDA": "2026-12-28T15:00:00Z",
+    "TSLA": "2026-12-28T15:00:00Z",
+    "AMZN": "2026-12-28T15:00:00Z"
   },
   "open": {
     "SPY": {
@@ -325,8 +325,8 @@
       "entryMid": 1.225,
       "qty": 1,
       "peakPct": 5.71,
-      "lastPct": 5.71,
-      "samples": 3,
+      "lastPct": -5.71,
+      "samples": 4,
       "openedAt": "2026-12-28T15:00:20.648Z"
     },
     "IWM": {
@@ -351,10 +351,37 @@
       "entryAsk": 0.82,
       "entryMid": 0.815,
       "qty": 1,
-      "peakPct": 0,
-      "lastPct": -8.59,
-      "samples": 3,
+      "peakPct": 3.68,
+      "lastPct": 3.68,
+      "samples": 4,
       "openedAt": "2026-12-28T15:00:22.748Z"
+    },
+    "AMZN": {
+      "symbol": "AMZN",
+      "direction": "PUT",
+      "levelKey": "pdl",
+      "level": 273,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-28T15:00:00Z",
+      "entryBarTime": "2026-12-28T15:05:00.000Z",
+      "nextBarOpenAt": "2026-12-28T15:05:00.000Z",
+      "entrySpot": 272.925,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-28T15:05:22.524Z",
+      "entryLagSec": 23,
+      "entryAttempts": 1,
+      "optionSymbol": "AMZN261228P00272500",
+      "strike": "272.5",
+      "expiry": "2026-12-28",
+      "entryBid": 0.56,
+      "entryAsk": 0.64,
+      "entryMid": 0.6000000000000001,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-28T15:05:22.524Z"
     }
   },
   "pending": {
@@ -385,7 +412,8 @@
   },
   "tradesToday": {
     "SPY": 1,
-    "IWM": 1
+    "IWM": 1,
+    "AMZN": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -415,7 +443,9 @@
     "signal|2026-12-28|IWM|2026-12-28T14:55:00Z|near",
     "entry|2026-12-28|IWM|2026-12-28T15:00:00.000Z|entry",
     "signal|2026-12-28|TSLA|2026-12-28T14:55:00Z|far",
-    "quote_probe|2026-12-28|SPY|-|probe_601"
+    "quote_probe|2026-12-28|SPY|-|probe_601",
+    "signal|2026-12-28|AMZN|2026-12-28T15:00:00Z|near",
+    "entry|2026-12-28|AMZN|2026-12-28T15:05:00.000Z|entry"
   ],
   "lastProbeMs": 1798470099468,
   "lastBarCmpMs": null,
