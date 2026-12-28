@@ -15,7 +15,7 @@
     "QQQ_CALL": 1798473159123,
     "NVDA_CALL": 1798473310131
   },
-  "_lastComboLearnedFinal": false,
+  "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
     "day": "2026-10-14",
     "symbols": [
@@ -27,7 +27,7 @@
     "no_signal": 337,
     "max_open_positions": 35,
     "day_stopped": 3098,
-    "past_last_entry": 156
+    "past_last_entry": 162
   },
   "_sigSeen": {
     "day": "2026-12-28",
@@ -60,7 +60,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 12779,
+    "rev": 12781,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
