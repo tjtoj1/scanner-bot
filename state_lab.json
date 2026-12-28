@@ -12,7 +12,8 @@
     "IWM_CALL": 1798470516502,
     "SPY_PUT": 1798471450259,
     "SPY_CALL": 1798473158653,
-    "QQQ_CALL": 1798473159123
+    "QQQ_CALL": 1798473159123,
+    "NVDA_CALL": 1798473310131
   },
   "_lastComboLearnedFinal": false,
   "_noStopAlerted": {
@@ -24,7 +25,8 @@
   "_sigCounts": {
     "day": "2026-12-28",
     "no_signal": 337,
-    "max_open_positions": 35
+    "max_open_positions": 35,
+    "day_stopped": 10
   },
   "_sigSeen": {
     "day": "2026-12-28",
@@ -55,9 +57,9 @@
     "day": "2026-12-28",
     "items": []
   },
-  "_dayStoppedAlerted": "2026-11-23",
+  "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 12209,
+    "rev": 12211,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -129,52 +131,6 @@
     }
   },
   "_equityGuardWouldHaltDay": "2026-12-28",
-  "NVDA": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "NVDA261228C00140000",
-    "strike": "140",
-    "entryPremium": 0.77,
-    "qty": 3,
-    "entryTime": 1798470922860,
-    "msgId": 8882,
-    "stopOrderId": "96601e13-2593-4625-86a8-83a9f5e2775e",
-    "hardStopPrice": 0.54,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 140.01999999999998,
-      "regime": "bullish",
-      "emaFast": 139.1045,
-      "emaSlow": 138.7531,
-      "breakoutHigh": 139.46,
-      "breakoutLow": 137.71,
-      "volRatio": 5.8,
-      "lastClose": 140.05,
-      "lastVolume": 7113722,
-      "barTime": "2026-12-28T15:00:00Z",
-      "entryTimeUTC": "2026-12-28T15:15:22.860Z",
-      "vwapAtEntry": 138.9345,
-      "rsiAtEntry": 66.41,
-      "signalType": "breakout",
-      "positionBucket": "near_high",
-      "comboKey": "CALL|position:near_high",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.76,
-    "entryAsk": 0.78,
-    "entrySpreadPct": 2.597,
-    "entryFillPrice": 0.72,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-28T15:15:22.715Z",
-    "lastReportedThreshold": -10
-  },
   "AMZN": {
     "active": true,
     "signal": "CALL",
@@ -218,6 +174,7 @@
     "entryFillPrice": 0.45,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-28T15:22:40.826Z"
+    "entryFilledAt": "2026-12-28T15:22:40.826Z",
+    "lastReportedThreshold": -10
   }
 }
