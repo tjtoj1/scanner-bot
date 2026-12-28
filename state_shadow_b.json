@@ -1,6 +1,6 @@
 {
   "day": "2026-12-28",
-  "rev": 5800,
+  "rev": 5801,
   "levels": {
     "SPY": {
       "pdh": 740.47,
@@ -325,8 +325,8 @@
       "entryMid": 1.225,
       "qty": 1,
       "peakPct": 5.71,
-      "lastPct": 5.71,
-      "samples": 1,
+      "lastPct": -2.45,
+      "samples": 2,
       "openedAt": "2026-12-28T15:00:20.648Z"
     },
     "IWM": {
@@ -352,8 +352,8 @@
       "entryMid": 0.815,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -17.18,
-      "samples": 1,
+      "lastPct": -6.75,
+      "samples": 2,
       "openedAt": "2026-12-28T15:00:22.748Z"
     }
   },
