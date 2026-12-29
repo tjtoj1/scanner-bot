@@ -22,7 +22,7 @@
   "_sigCounts": {
     "day": "2026-12-29",
     "no_signal": 762,
-    "max_open_positions": 95
+    "max_open_positions": 101
   },
   "_sigSeen": {
     "day": "2026-12-29",
@@ -49,7 +49,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13005,
+    "rev": 13007,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -156,7 +156,7 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-29T16:00:32.990Z",
-    "lastReportedThreshold": 10
+    "lastReportedThreshold": -10
   },
   "AMZN": {
     "active": true,
@@ -201,7 +201,8 @@
     "entryFillPrice": 1.34,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-29T16:00:36.766Z"
+    "entryFilledAt": "2026-12-29T16:00:36.766Z",
+    "lastReportedThreshold": -10
   },
   "NVDA": {
     "active": true,
@@ -246,6 +247,7 @@
     "entryFillPrice": 1.34,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-29T16:15:02.435Z"
+    "entryFilledAt": "2026-12-29T16:15:02.435Z",
+    "lastReportedThreshold": -10
   }
 }
