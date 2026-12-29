@@ -22,7 +22,7 @@
   "_sigCounts": {
     "day": "2026-12-29",
     "no_signal": 762,
-    "max_open_positions": 125
+    "max_open_positions": 131
   },
   "_sigSeen": {
     "day": "2026-12-29",
@@ -49,7 +49,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13015,
+    "rev": 13017,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -156,7 +156,7 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-29T16:00:32.990Z",
-    "lastReportedThreshold": -10
+    "lastReportedThreshold": -20
   },
   "AMZN": {
     "active": true,
