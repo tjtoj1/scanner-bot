@@ -11,7 +11,8 @@
     "SPY_PUT": 1798471450259,
     "SPY_CALL": 1798473158653,
     "QQQ_CALL": 1798473159123,
-    "NVDA_CALL": 1798473310131
+    "NVDA_CALL": 1798473310131,
+    "AMZN_CALL": 1798558502451
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -22,8 +23,8 @@
   },
   "_sigCounts": {
     "day": "2026-12-29",
-    "no_signal": 149,
-    "max_open_positions": 91
+    "no_signal": 152,
+    "max_open_positions": 94
   },
   "_sigSeen": {
     "day": "2026-12-29",
@@ -42,7 +43,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 12887,
+    "rev": 12889,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -96,7 +97,7 @@
     "qty": 1,
     "entryTime": 1798555540218,
     "msgId": 8902,
-    "stopOrderId": "94737ffd-9a59-4946-a4ce-499476b1cde5",
+    "stopOrderId": "390482fd-8d70-46e5-8cb8-bffb9a7c88d5",
     "hardStopPrice": 2.52,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -131,53 +132,10 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-29T14:45:37.959Z",
-    "lastReportedThreshold": 10
-  },
-  "AMZN": {
-    "active": true,
-    "signal": "CALL",
-    "optionSymbol": "AMZN261230C00275000",
-    "strike": "275",
-    "entryPremium": 1.245,
-    "qty": 2,
-    "entryTime": 1798555541340,
-    "msgId": 8903,
-    "stopOrderId": "10cec3fe-35ab-461c-98ac-cebbd75edb80",
-    "hardStopPrice": 0.87,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 274.39,
-      "regime": "bullish",
-      "emaFast": 273.4034,
-      "emaSlow": 273.2775,
-      "breakoutHigh": 274.1,
-      "breakoutLow": 272.58,
-      "volRatio": 150.67,
-      "lastClose": 274.1261,
-      "lastVolume": 1294842,
-      "barTime": "2026-12-29T14:30:00Z",
-      "entryTimeUTC": "2026-12-29T14:45:41.340Z",
-      "vwapAtEntry": 273.7899,
-      "rsiAtEntry": 66.28,
-      "signalType": "breakout",
-      "positionBucket": "near_high",
-      "comboKey": "CALL|position:near_high",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 1.23,
-    "entryAsk": 1.26,
-    "entrySpreadPct": 2.41,
-    "entryFillPrice": 1.32,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-29T14:45:41.219Z",
-    "lastReportedThreshold": -20
+    "lastReportedThreshold": 10,
+    "ladder1": true,
+    "stopPct": 5,
+    "peakPct": 18.75000000000002
   },
   "IWM": {
     "active": true,
