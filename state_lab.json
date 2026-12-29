@@ -10,7 +10,8 @@
     "QQQ_CALL": 1798473159123,
     "NVDA_CALL": 1798473310131,
     "AMZN_CALL": 1798558502451,
-    "IWM_CALL": 1798558865754
+    "IWM_CALL": 1798558865754,
+    "SPY_PUT": 1798563401978
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -21,7 +22,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-29",
-    "no_signal": 762,
+    "no_signal": 770,
     "max_open_positions": 149
   },
   "_sigSeen": {
@@ -49,7 +50,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13023,
+    "rev": 13025,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -112,53 +113,6 @@
     }
   },
   "_equityGuardWouldHaltDay": "2026-12-29",
-  "SPY": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "SPY261229P00736000",
-    "strike": "736",
-    "entryPremium": 0.575,
-    "qty": 5,
-    "entryTime": 1798560035208,
-    "msgId": 8929,
-    "stopOrderId": "10f3b79f-b31f-461c-9a24-af886084a135",
-    "hardStopPrice": 0.4,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 736.365,
-      "regime": "bearish",
-      "emaFast": 737.4491,
-      "emaSlow": 737.8135,
-      "breakoutHigh": 738.76,
-      "breakoutLow": 736.655,
-      "volRatio": 3.37,
-      "lastClose": 736.37,
-      "lastVolume": 827671,
-      "barTime": "2026-12-29T15:45:00Z",
-      "entryTimeUTC": "2026-12-29T16:00:35.208Z",
-      "vwapAtEntry": 737.6095,
-      "rsiAtEntry": 34.04,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.57,
-    "entryAsk": 0.58,
-    "entrySpreadPct": 1.739,
-    "entryFillPrice": 0.62,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-29T16:00:32.990Z",
-    "lastReportedThreshold": -10,
-    "nearStopWarned": true
-  },
   "AMZN": {
     "active": true,
     "signal": "PUT",
