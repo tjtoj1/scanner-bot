@@ -21,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-29",
-    "no_signal": 1596,
+    "no_signal": 1604,
     "max_open_positions": 198
   },
   "_sigSeen": {
@@ -59,7 +59,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13253,
+    "rev": 13255,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -182,12 +182,12 @@
     "signal": "PUT",
     "optionSymbol": "SPY261229P00735000",
     "strike": "735",
-    "entryPremium": 0.595,
-    "qty": 5,
-    "entryTime": 1798569495820,
-    "msgId": 8980,
-    "stopOrderId": "ac1c5300-c92a-41ab-8fc6-1071cb65b1d3",
-    "hardStopPrice": 0.42,
+    "entryPremium": 0.805,
+    "qty": 3,
+    "entryTime": 1798569858730,
+    "msgId": 8983,
+    "stopOrderId": "5a5bda96-50dd-42bb-b2b5-7e1567041077",
+    "hardStopPrice": 0.56,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
     "takeProfit1LockPct": 5,
@@ -196,7 +196,7 @@
     "trailingPct": 8,
     "strategyVersion": 1,
     "entryConditions": {
-      "spot": 734.87,
+      "spot": 734.605,
       "regime": "bearish",
       "emaFast": 736.0339,
       "emaSlow": 736.687,
@@ -206,7 +206,7 @@
       "lastClose": 735.43,
       "lastVolume": 922020,
       "barTime": "2026-12-29T18:15:00Z",
-      "entryTimeUTC": "2026-12-29T18:38:15.820Z",
+      "entryTimeUTC": "2026-12-29T18:44:18.730Z",
       "vwapAtEntry": 736.792,
       "rsiAtEntry": 30.29,
       "signalType": "breakout",
@@ -214,18 +214,12 @@
       "comboKey": "PUT|position:near_low",
       "sizeMultiplier": 1
     },
-    "entryBid": 0.59,
-    "entryAsk": 0.6,
-    "entrySpreadPct": 1.681,
-    "entryFillPrice": 0.63,
+    "entryBid": 0.8,
+    "entryAsk": 0.81,
+    "entrySpreadPct": 1.242,
+    "entryFillPrice": 0.76,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-29T18:38:15.652Z",
-    "lastReportedThreshold": 20,
-    "ladder2": true,
-    "ladder1": true,
-    "stopPct": 12,
-    "trailPct": 8,
-    "peakPct": 25.21008403361345
+    "entryFilledAt": "2026-12-29T18:44:18.421Z"
   }
 }
