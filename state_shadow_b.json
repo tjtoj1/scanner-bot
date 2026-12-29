@@ -1,6 +1,6 @@
 {
   "day": "2026-12-29",
-  "rev": 6210,
+  "rev": 6211,
   "levels": {
     "SPY": {
       "pdh": 739.12,
@@ -301,8 +301,8 @@
       "entryMid": 0.875,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -36.57,
-      "samples": 6,
+      "lastPct": -30.86,
+      "samples": 7,
       "openedAt": "2026-12-29T15:25:42.980Z"
     },
     "TSLA": {
@@ -328,8 +328,8 @@
       "entryMid": 2.69,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -2.04,
-      "samples": 2,
+      "lastPct": -4.46,
+      "samples": 3,
       "openedAt": "2026-12-29T15:30:34.942Z"
     }
   },
