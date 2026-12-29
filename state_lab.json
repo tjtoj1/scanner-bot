@@ -3,15 +3,13 @@
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-28",
   "_cooldowns": {
-    "QQQ_PUT": 1797867729316,
     "TSLA_PUT": 1798039280711,
     "IWM_PUT": 1798041551702,
     "SPY_CALL": 1798473158653,
     "QQQ_CALL": 1798473159123,
     "NVDA_CALL": 1798473310131,
     "AMZN_CALL": 1798558502451,
-    "IWM_CALL": 1798558865754,
-    "SPY_PUT": 1798563401978
+    "IWM_CALL": 1798558865754
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -23,7 +21,7 @@
   "_sigCounts": {
     "day": "2026-12-29",
     "no_signal": 1104,
-    "max_open_positions": 149
+    "max_open_positions": 155
   },
   "_sigSeen": {
     "day": "2026-12-29",
@@ -41,7 +39,11 @@
       "AMZN|15:45|G|",
       "AMZN|15:45|T|",
       "NVDA|16:00|G|",
-      "NVDA|16:00|T|"
+      "NVDA|16:00|T|",
+      "SPY|17:00|G|",
+      "SPY|17:00|T|",
+      "QQQ|17:00|G|",
+      "QQQ|17:00|T|"
     ]
   },
   "_sigPending": {
@@ -50,7 +52,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13105,
+    "rev": 13107,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -93,12 +95,12 @@
         "revised": false
       },
       "SPY": {
-        "t": "2026-12-29T15:45:00Z",
-        "h": 737.27,
-        "l": 736.25,
-        "c": 736.37,
-        "v": 827671,
-        "firstSeenMs": 1798560032025,
+        "t": "2026-12-29T17:00:00Z",
+        "h": 736.54,
+        "l": 735.67,
+        "c": 736.03,
+        "v": 1143064,
+        "firstSeenMs": 1798564535222,
         "revised": false
       },
       "NVDA": {
@@ -108,6 +110,15 @@
         "c": 140.995,
         "v": 4623821,
         "firstSeenMs": 1798560901728,
+        "revised": false
+      },
+      "QQQ": {
+        "t": "2026-12-29T17:00:00Z",
+        "h": 677.31,
+        "l": 675.81,
+        "c": 676.35,
+        "v": 603612,
+        "firstSeenMs": 1798564538791,
         "revised": false
       }
     }
@@ -158,5 +169,95 @@
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-29T16:00:36.766Z",
     "lastReportedThreshold": -10
+  },
+  "SPY": {
+    "active": true,
+    "signal": "PUT",
+    "optionSymbol": "SPY261229P00736000",
+    "strike": "736",
+    "entryPremium": 0.705,
+    "qty": 4,
+    "entryTime": 1798564538577,
+    "msgId": 8951,
+    "stopOrderId": "34873943-b94b-453c-8b34-043f13f1e6f5",
+    "hardStopPrice": 0.49,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 735.985,
+      "regime": "bearish",
+      "emaFast": 736.7372,
+      "emaSlow": 737.2828,
+      "breakoutHigh": 738.67,
+      "breakoutLow": 736.22,
+      "volRatio": 2.69,
+      "lastClose": 736.03,
+      "lastVolume": 1143064,
+      "barTime": "2026-12-29T17:00:00Z",
+      "entryTimeUTC": "2026-12-29T17:15:38.577Z",
+      "vwapAtEntry": 737.1339,
+      "rsiAtEntry": 33.18,
+      "signalType": "breakout",
+      "positionBucket": "near_low",
+      "comboKey": "PUT|position:near_low",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 0.68,
+    "entryAsk": 0.69,
+    "entrySpreadPct": 1.46,
+    "entryFillPrice": 0.64,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-29T17:15:36.113Z"
+  },
+  "QQQ": {
+    "active": true,
+    "signal": "PUT",
+    "optionSymbol": "QQQ261229P00676000",
+    "strike": "676",
+    "entryPremium": 0.815,
+    "qty": 3,
+    "entryTime": 1798564539557,
+    "msgId": 8952,
+    "stopOrderId": "38a4a783-a67c-41f7-ac28-6773eea4bb44",
+    "hardStopPrice": 0.57,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 676.26,
+      "regime": "bearish",
+      "emaFast": 677.3688,
+      "emaSlow": 677.4989,
+      "breakoutHigh": 679.33,
+      "breakoutLow": 676.38,
+      "volRatio": 1.66,
+      "lastClose": 676.35,
+      "lastVolume": 603612,
+      "barTime": "2026-12-29T17:00:00Z",
+      "entryTimeUTC": "2026-12-29T17:15:39.557Z",
+      "vwapAtEntry": 677.8893,
+      "rsiAtEntry": 41.58,
+      "signalType": "breakout",
+      "positionBucket": "near_low",
+      "comboKey": "PUT|position:near_low",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 0.81,
+    "entryAsk": 0.82,
+    "entrySpreadPct": 1.227,
+    "entryFillPrice": 0.79,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-29T17:15:39.432Z"
   }
 }
