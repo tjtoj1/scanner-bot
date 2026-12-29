@@ -1,6 +1,6 @@
 {
   "day": "2026-12-29",
-  "rev": 6240,
+  "rev": 6241,
   "levels": {
     "SPY": {
       "pdh": 739.12,
@@ -270,42 +270,14 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-29T16:00:00Z",
-    "QQQ": "2026-12-29T16:00:00Z",
-    "IWM": "2026-12-29T16:00:00Z",
-    "NVDA": "2026-12-29T16:00:00Z",
-    "TSLA": "2026-12-29T16:00:00Z",
-    "AMZN": "2026-12-29T16:00:00Z"
+    "SPY": "2026-12-29T16:05:00Z",
+    "QQQ": "2026-12-29T16:05:00Z",
+    "IWM": "2026-12-29T16:05:00Z",
+    "NVDA": "2026-12-29T16:05:00Z",
+    "TSLA": "2026-12-29T16:05:00Z",
+    "AMZN": "2026-12-29T16:05:00Z"
   },
-  "open": {
-    "TSLA": {
-      "symbol": "TSLA",
-      "direction": "CALL",
-      "levelKey": "pmh",
-      "level": 386,
-      "via": "retest",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-29T15:25:00Z",
-      "entryBarTime": "2026-12-29T15:30:00.000Z",
-      "nextBarOpenAt": "2026-12-29T15:30:00.000Z",
-      "entrySpot": 387.18,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-29T15:30:34.942Z",
-      "entryLagSec": 35,
-      "entryAttempts": 1,
-      "optionSymbol": "TSLA261230C00387500",
-      "strike": "387.5",
-      "expiry": "2026-12-30",
-      "entryBid": 2.67,
-      "entryAsk": 2.71,
-      "entryMid": 2.69,
-      "qty": 1,
-      "peakPct": 8.74,
-      "lastPct": -16.17,
-      "samples": 32,
-      "openedAt": "2026-12-29T15:30:34.942Z"
-    }
-  },
+  "open": {},
   "pending": {
     "IWM": {
       "kind": "retest",
@@ -364,7 +336,8 @@
     "quote_probe|2026-12-29|SPY|-|probe_649",
     "quote_probe|2026-12-29|SPY|-|probe_655",
     "quote_probe|2026-12-29|SPY|-|probe_661",
-    "quote_probe|2026-12-29|SPY|-|probe_667"
+    "quote_probe|2026-12-29|SPY|-|probe_667",
+    "exit|2026-12-29|TSLA|2026-12-29T16:05:00Z|exit_bar_close_against_level"
   ],
   "lastProbeMs": 1798560472422,
   "lastBarCmpMs": null,
