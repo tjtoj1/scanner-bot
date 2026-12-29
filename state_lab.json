@@ -1,5 +1,5 @@
 {
-  "_lastDay": "2026-12-28",
+  "_lastDay": "2026-12-29",
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-28",
   "_cooldowns": {
@@ -23,11 +23,8 @@
     ]
   },
   "_sigCounts": {
-    "day": "2026-12-28",
-    "no_signal": 337,
-    "max_open_positions": 35,
-    "day_stopped": 3098,
-    "past_last_entry": 312
+    "day": "2026-12-29",
+    "no_signal": 12
   },
   "_sigSeen": {
     "day": "2026-12-28",
@@ -60,7 +57,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 12831,
+    "rev": 12833,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -73,63 +70,8 @@
     "resumedAt": "2026-12-03T14:31:38.154Z"
   },
   "_barSeen": {
-    "day": "2026-12-28",
-    "bars": {
-      "IWM": {
-        "t": "2026-12-28T14:30:00Z",
-        "h": 268.03,
-        "l": 267.2,
-        "c": 267.47,
-        "v": 1148154,
-        "firstSeenMs": 1798469146712,
-        "revised": false
-      },
-      "TSLA": {
-        "t": "2026-12-28T14:15:00Z",
-        "h": 389.2,
-        "l": 387.75,
-        "c": 389.05,
-        "v": 49795,
-        "firstSeenMs": 1798468349305,
-        "revised": false
-      },
-      "SPY": {
-        "t": "2026-12-28T15:00:00Z",
-        "h": 737.57,
-        "l": 735.468,
-        "c": 737.53,
-        "v": 1125342,
-        "firstSeenMs": 1798470913888,
-        "revised": false
-      },
-      "QQQ": {
-        "t": "2026-12-28T15:00:00Z",
-        "h": 677.12,
-        "l": 674.31,
-        "c": 677.01,
-        "v": 4127966,
-        "firstSeenMs": 1798470917054,
-        "revised": false
-      },
-      "NVDA": {
-        "t": "2026-12-28T15:00:00Z",
-        "h": 140.23,
-        "l": 139,
-        "c": 140.05,
-        "v": 7113722,
-        "firstSeenMs": 1798470920059,
-        "revised": false
-      },
-      "AMZN": {
-        "t": "2026-12-28T15:00:00Z",
-        "h": 274.33,
-        "l": 272.63,
-        "c": 274.305,
-        "v": 757479,
-        "firstSeenMs": 1798471359837,
-        "revised": false
-      }
-    }
+    "day": "2026-12-29",
+    "bars": {}
   },
-  "_equityGuardWouldHaltDay": "2026-12-28"
+  "_equityGuardWouldHaltDay": "2026-12-29"
 }
