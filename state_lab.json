@@ -23,7 +23,7 @@
   "_sigCounts": {
     "day": "2026-12-29",
     "no_signal": 147,
-    "max_open_positions": 3
+    "max_open_positions": 9
   },
   "_sigSeen": {
     "day": "2026-12-29",
@@ -38,21 +38,11 @@
   },
   "_sigPending": {
     "day": "2026-12-29",
-    "items": [
-      {
-        "symbol": "AMZN",
-        "optionSymbol": "AMZN261230C00275000",
-        "barTime": "2026-12-29T14:30:00Z",
-        "decision": "reached_floor_gate",
-        "reason": null,
-        "premium": 1.245,
-        "queuedAt": "2026-12-29T14:45:41.087Z"
-      }
-    ]
+    "items": []
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 12857,
+    "rev": 12859,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
