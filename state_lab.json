@@ -21,8 +21,8 @@
   },
   "_sigCounts": {
     "day": "2026-12-29",
-    "no_signal": 1537,
-    "max_open_positions": 195
+    "no_signal": 1540,
+    "max_open_positions": 198
   },
   "_sigSeen": {
     "day": "2026-12-29",
@@ -59,7 +59,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13237,
+    "rev": 13239,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -177,57 +177,6 @@
     "entryFilledAt": "2026-12-29T16:00:36.766Z",
     "lastReportedThreshold": -10
   },
-  "NVDA": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "NVDA261230P00140000",
-    "strike": "140",
-    "entryPremium": 1.18,
-    "qty": 2,
-    "entryTime": 1798564824372,
-    "msgId": 8958,
-    "stopOrderId": "f2c7c2ea-0760-46cd-b6ba-2da645abda10",
-    "hardStopPrice": 0.83,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 140.255,
-      "regime": "bearish",
-      "emaFast": 141.0673,
-      "emaSlow": 141.4209,
-      "breakoutHigh": 143.1506,
-      "breakoutLow": 140.84,
-      "volRatio": 2.39,
-      "lastClose": 140.15,
-      "lastVolume": 7037321,
-      "barTime": "2026-12-29T17:00:00Z",
-      "entryTimeUTC": "2026-12-29T17:20:24.372Z",
-      "vwapAtEntry": 141.534,
-      "rsiAtEntry": 28.84,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 1.17,
-    "entryAsk": 1.19,
-    "entrySpreadPct": 1.695,
-    "entryFillPrice": 1.15,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-29T17:20:24.062Z",
-    "lastReportedThreshold": 20,
-    "ladder1": true,
-    "stopPct": 12,
-    "peakPct": 26.271186440677972,
-    "ladder2": true,
-    "trailPct": 8
-  },
   "SPY": {
     "active": true,
     "signal": "PUT",
@@ -276,7 +225,7 @@
     "ladder1": true,
     "stopPct": 12,
     "trailPct": 8,
-    "peakPct": 32,
+    "peakPct": 34.66666666666667,
     "lastReportedThreshold": 30
   }
 }
