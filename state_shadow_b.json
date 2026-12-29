@@ -1,6 +1,6 @@
 {
   "day": "2026-12-29",
-  "rev": 6182,
+  "rev": 6183,
   "levels": {
     "SPY": {
       "pdh": 739.12,
@@ -270,40 +270,40 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-29T14:50:00Z",
-    "QQQ": "2026-12-29T14:50:00Z",
-    "IWM": "2026-12-29T14:50:00Z",
-    "NVDA": "2026-12-29T14:50:00Z",
-    "TSLA": "2026-12-29T14:50:00Z",
-    "AMZN": "2026-12-29T14:50:00Z"
+    "SPY": "2026-12-29T14:55:00Z",
+    "QQQ": "2026-12-29T14:55:00Z",
+    "IWM": "2026-12-29T14:55:00Z",
+    "NVDA": "2026-12-29T14:55:00Z",
+    "TSLA": "2026-12-29T14:55:00Z",
+    "AMZN": "2026-12-29T14:55:00Z"
   },
   "open": {
-    "NVDA": {
-      "symbol": "NVDA",
-      "direction": "PUT",
-      "levelKey": "or15l",
-      "level": 141.36,
+    "AMZN": {
+      "symbol": "AMZN",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 274.1,
       "via": "near",
       "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-29T14:50:00Z",
-      "entryBarTime": "2026-12-29T14:55:00.000Z",
-      "nextBarOpenAt": "2026-12-29T14:55:00.000Z",
-      "entrySpot": 141.345,
+      "signalBarTime": "2026-12-29T14:55:00Z",
+      "entryBarTime": "2026-12-29T15:00:00.000Z",
+      "nextBarOpenAt": "2026-12-29T15:00:00.000Z",
+      "entrySpot": 274.31,
       "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-29T14:55:19.919Z",
-      "entryLagSec": 20,
+      "entryQuoteAt": "2026-12-29T15:00:09.624Z",
+      "entryLagSec": 10,
       "entryAttempts": 1,
-      "optionSymbol": "NVDA261230P00141000",
-      "strike": "141",
+      "optionSymbol": "AMZN261230C00275000",
+      "strike": "275",
       "expiry": "2026-12-30",
-      "entryBid": 1.28,
-      "entryAsk": 1.3,
-      "entryMid": 1.29,
+      "entryBid": 1.01,
+      "entryAsk": 1.1,
+      "entryMid": 1.0550000000000002,
       "qty": 1,
       "peakPct": 0,
-      "lastPct": -6.2,
-      "samples": 3,
-      "openedAt": "2026-12-29T14:55:19.919Z"
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-29T15:00:09.624Z"
     }
   },
   "pending": {
@@ -314,10 +314,19 @@
       "level": 266.94,
       "armedAt": "2026-12-29T14:45:00Z",
       "returned": false
+    },
+    "TSLA": {
+      "kind": "retest",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 386,
+      "armedAt": "2026-12-29T14:55:00Z",
+      "returned": false
     }
   },
   "tradesToday": {
-    "NVDA": 1
+    "NVDA": 1,
+    "AMZN": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -338,7 +347,11 @@
     "signal|2026-12-29|TSLA|2026-12-29T14:50:00.000Z|entry_window_expired",
     "signal|2026-12-29|AMZN|2026-12-29T14:45:00Z|near",
     "signal|2026-12-29|AMZN|2026-12-29T14:50:00.000Z|entry_window_expired",
-    "quote_probe|2026-12-29|SPY|-|probe_595"
+    "quote_probe|2026-12-29|SPY|-|probe_595",
+    "exit|2026-12-29|NVDA|2026-12-29T14:55:00Z|exit_bar_close_against_level",
+    "signal|2026-12-29|TSLA|2026-12-29T14:55:00Z|far",
+    "signal|2026-12-29|AMZN|2026-12-29T14:55:00Z|near",
+    "entry|2026-12-29|AMZN|2026-12-29T15:00:00.000Z|entry"
   ],
   "lastProbeMs": 1798556120520,
   "lastBarCmpMs": null,
