@@ -37,7 +37,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-29T21:00:45.073Z"
+      "lastUpdated": "2026-12-30T21:00:48.639Z"
     },
     "CALL|position:mid": {
       "factors": {
@@ -59,7 +59,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-29T21:00:45.073Z"
+      "lastUpdated": "2026-12-30T21:00:48.639Z"
     },
     "CALL|position:near_high": {
       "factors": {
@@ -68,20 +68,20 @@
       },
       "depth": 1.5,
       "parentKey": null,
-      "n": 121,
-      "wins": 52,
-      "pnl": -2887,
-      "avgPnlPct": -11.63,
-      "se": 3.12,
-      "days": 23,
-      "maxDayShare": 0.107,
+      "n": 124,
+      "wins": 53,
+      "pnl": -3080,
+      "avgPnlPct": -11.99,
+      "se": 3.01,
+      "days": 24,
+      "maxDayShare": 0.105,
       "maxDayShareDay": "2026-10-27",
-      "tCrit": 1.321,
+      "tCrit": 1.319,
       "blockedBy": null,
       "tier": "average",
       "previousTier": "average",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-29T21:00:45.073Z"
+      "lastUpdated": "2026-12-30T21:00:48.642Z"
     },
     "PUT|position:near_low": {
       "factors": {
@@ -90,20 +90,20 @@
       },
       "depth": 1.5,
       "parentKey": null,
-      "n": 201,
-      "wins": 116,
-      "pnl": 3813,
-      "avgPnlPct": 0.43,
-      "se": 3.97,
-      "days": 23,
-      "maxDayShare": 0.179,
+      "n": 209,
+      "wins": 123,
+      "pnl": 4359,
+      "avgPnlPct": 1.59,
+      "se": 3.98,
+      "days": 24,
+      "maxDayShare": 0.172,
       "maxDayShareDay": "2026-11-05",
-      "tCrit": 1.321,
+      "tCrit": 1.319,
       "blockedBy": null,
       "tier": "average",
       "previousTier": "average",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-29T21:00:45.074Z"
+      "lastUpdated": "2026-12-30T21:00:48.643Z"
     },
     "PUT|position:mid": {
       "factors": {
@@ -125,7 +125,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-29T21:00:45.074Z"
+      "lastUpdated": "2026-12-30T21:00:48.643Z"
     },
     "PUT|position:near_high": {
       "factors": {
@@ -147,7 +147,7 @@
       "tier": "insufficient",
       "previousTier": "insufficient",
       "sizeMultiplier": 1,
-      "lastUpdated": "2026-12-29T21:00:45.074Z"
+      "lastUpdated": "2026-12-30T21:00:48.644Z"
     }
   },
   "changelog": [
@@ -285,15 +285,15 @@
       "currentMultiplier": 1,
       "proposedTier": "below_avg",
       "proposedMultiplier": 0.5,
-      "n": 121,
-      "wins": 52,
-      "avgPnlPct": -11.63,
-      "se": 3.12,
-      "netPnl": -2887,
-      "days": 23,
-      "maxDayShare": 0.107,
+      "n": 124,
+      "wins": 53,
+      "avgPnlPct": -11.99,
+      "se": 3.01,
+      "netPnl": -3080,
+      "days": 24,
+      "maxDayShare": 0.105,
       "maxDayShareDay": "2026-10-27",
-      "tCrit": 1.321,
+      "tCrit": 1.319,
       "firstProposedAt": "2026-11-24T21:00:26.041Z",
       "lastNotifiedAt": "2026-12-24T21:00:59.464Z",
       "status": "awaiting_approval"
