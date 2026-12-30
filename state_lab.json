@@ -21,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 863
+    "no_signal": 867
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -56,30 +56,11 @@
   },
   "_sigPending": {
     "day": "2026-12-30",
-    "items": [
-      {
-        "symbol": "IWM",
-        "optionSymbol": "IWM261230P00263000",
-        "barTime": "2026-12-30T16:15:00Z",
-        "decision": "reached_floor_gate",
-        "reason": null,
-        "premium": 0.395,
-        "queuedAt": "2026-12-30T16:30:30.108Z"
-      },
-      {
-        "symbol": "AMZN",
-        "optionSymbol": "AMZN261230P00272500",
-        "barTime": "2026-12-30T16:15:00Z",
-        "decision": "reached_floor_gate",
-        "reason": null,
-        "premium": 0.36,
-        "queuedAt": "2026-12-30T16:30:31.024Z"
-      }
-    ]
+    "items": []
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13735,
+    "rev": 13737,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
