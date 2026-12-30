@@ -1,6 +1,6 @@
 {
   "day": "2026-12-30",
-  "rev": 6593,
+  "rev": 6594,
   "levels": {
     "SPY": {
       "pdh": 738.67,
@@ -270,14 +270,42 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-30T15:25:00Z",
-    "QQQ": "2026-12-30T15:25:00Z",
-    "IWM": "2026-12-30T15:25:00Z",
-    "NVDA": "2026-12-30T15:25:00Z",
-    "TSLA": "2026-12-30T15:25:00Z",
-    "AMZN": "2026-12-30T15:25:00Z"
+    "SPY": "2026-12-30T15:30:00Z",
+    "QQQ": "2026-12-30T15:30:00Z",
+    "IWM": "2026-12-30T15:30:00Z",
+    "NVDA": "2026-12-30T15:30:00Z",
+    "TSLA": "2026-12-30T15:30:00Z",
+    "AMZN": "2026-12-30T15:30:00Z"
   },
-  "open": {},
+  "open": {
+    "QQQ": {
+      "symbol": "QQQ",
+      "direction": "PUT",
+      "levelKey": "pml",
+      "level": 674.214,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-30T15:30:00Z",
+      "entryBarTime": "2026-12-30T15:35:00.000Z",
+      "nextBarOpenAt": "2026-12-30T15:35:00.000Z",
+      "entrySpot": 673.455,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-30T15:35:05.771Z",
+      "entryLagSec": 6,
+      "entryAttempts": 1,
+      "optionSymbol": "QQQ261230P00673000",
+      "strike": "673",
+      "expiry": "2026-12-30",
+      "entryBid": 1.29,
+      "entryAsk": 1.3,
+      "entryMid": 1.295,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-30T15:35:05.771Z"
+    }
+  },
   "pending": {
     "IWM": {
       "kind": "retest",
@@ -299,7 +327,8 @@
   "tradesToday": {
     "SPY": 1,
     "AMZN": 1,
-    "TSLA": 1
+    "TSLA": 1,
+    "QQQ": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -331,7 +360,9 @@
     "exit|2026-12-30|AMZN|-|exit_ladder_stop",
     "quote_probe|2026-12-30|SPY|-|probe_625",
     "exit|2026-12-30|TSLA|-|exit_emergency_40",
-    "quote_probe|2026-12-30|SPY|-|probe_631"
+    "quote_probe|2026-12-30|SPY|-|probe_631",
+    "signal|2026-12-30|QQQ|2026-12-30T15:30:00Z|near",
+    "entry|2026-12-30|QQQ|2026-12-30T15:35:00.000Z|entry"
   ],
   "lastProbeMs": 1798644682336,
   "lastBarCmpMs": null,
