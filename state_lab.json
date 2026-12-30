@@ -23,7 +23,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 60
+    "no_signal": 70
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -38,7 +38,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13549,
+    "rev": 13551,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -68,14 +68,14 @@
   "TSLA": {
     "active": true,
     "signal": "CALL",
-    "optionSymbol": "TSLA261230C00390000",
-    "strike": "390",
-    "entryPremium": 1.42,
-    "qty": 2,
-    "entryTime": 1798641358753,
-    "msgId": 9000,
-    "stopOrderId": "716b0e03-2bd6-4bef-9f3f-8a132e10ad57",
-    "hardStopPrice": 0.99,
+    "optionSymbol": "TSLA261230C00387500",
+    "strike": "387.5",
+    "entryPremium": 3.575,
+    "qty": 1,
+    "entryTime": 1798641504787,
+    "msgId": 9003,
+    "stopOrderId": "4ff58f9d-de57-49af-b2bf-cd420d3af1ba",
+    "hardStopPrice": 2.5,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
     "takeProfit1LockPct": 5,
@@ -84,7 +84,7 @@
     "trailingPct": 8,
     "strategyVersion": 1,
     "entryConditions": {
-      "spot": 388.825,
+      "spot": 387.53499999999997,
       "regime": "bullish",
       "emaFast": 386.9196,
       "emaSlow": 386.2965,
@@ -94,7 +94,7 @@
       "lastClose": 388.05,
       "lastVolume": 77487,
       "barTime": "2026-12-30T14:15:00Z",
-      "entryTimeUTC": "2026-12-30T14:35:58.753Z",
+      "entryTimeUTC": "2026-12-30T14:38:24.787Z",
       "vwapAtEntry": 386.1171,
       "rsiAtEntry": 71.66,
       "signalType": "breakout",
@@ -102,16 +102,12 @@
       "comboKey": "CALL|position:near_high",
       "sizeMultiplier": 1
     },
-    "entryBid": 1.4,
-    "entryAsk": 1.43,
-    "entrySpreadPct": 2.12,
-    "entryFillPrice": 1.38,
+    "entryBid": 3.5,
+    "entryAsk": 3.65,
+    "entrySpreadPct": 4.196,
+    "entryFillPrice": 3.6,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-30T14:35:58.484Z",
-    "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 15.845070422535217,
-    "lastReportedThreshold": 10
+    "entryFilledAt": "2026-12-30T14:38:24.490Z"
   }
 }
