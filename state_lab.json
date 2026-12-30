@@ -22,7 +22,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 576
+    "no_signal": 582
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -50,21 +50,11 @@
   },
   "_sigPending": {
     "day": "2026-12-30",
-    "items": [
-      {
-        "symbol": "IWM",
-        "optionSymbol": "IWM261230P00264000",
-        "barTime": "2026-12-30T15:30:00Z",
-        "decision": "reached_floor_gate",
-        "reason": null,
-        "premium": 0.575,
-        "queuedAt": "2026-12-30T15:46:09.701Z"
-      }
-    ]
+    "items": []
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13663,
+    "rev": 13665,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
