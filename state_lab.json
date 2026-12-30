@@ -23,7 +23,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 128
+    "no_signal": 136
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -43,7 +43,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13563,
+    "rev": 13565,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -131,7 +131,8 @@
     "entryFillPrice": 0.6,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-30T14:45:31.780Z"
+    "entryFilledAt": "2026-12-30T14:45:31.780Z",
+    "lastReportedThreshold": -10
   },
   "NVDA": {
     "active": true,
@@ -176,6 +177,7 @@
     "entryFillPrice": 0.99,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-30T14:45:32.816Z"
+    "entryFilledAt": "2026-12-30T14:45:32.816Z",
+    "lastReportedThreshold": -10
   }
 }
