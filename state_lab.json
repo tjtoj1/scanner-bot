@@ -23,7 +23,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 20
+    "no_signal": 30
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -38,7 +38,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13541,
+    "rev": 13543,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -68,14 +68,14 @@
   "TSLA": {
     "active": true,
     "signal": "CALL",
-    "optionSymbol": "TSLA261230C00392500",
-    "strike": "392.5",
-    "entryPremium": 0.605,
-    "qty": 4,
-    "entryTime": 1798641068190,
-    "msgId": 8995,
-    "stopOrderId": "cde7a77a-1c64-4db3-9157-ae32c49088d1",
-    "hardStopPrice": 0.42,
+    "optionSymbol": "TSLA261230C00390000",
+    "strike": "390",
+    "entryPremium": 1.4849999999999999,
+    "qty": 2,
+    "entryTime": 1798641215276,
+    "msgId": 8998,
+    "stopOrderId": "9f0f5918-7bbe-4603-b28d-923bb3bdc400",
+    "hardStopPrice": 1.04,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
     "takeProfit1LockPct": 5,
@@ -84,7 +84,7 @@
     "trailingPct": 8,
     "strategyVersion": 1,
     "entryConditions": {
-      "spot": 391.94,
+      "spot": 389.005,
       "regime": "bullish",
       "emaFast": 386.9196,
       "emaSlow": 386.2965,
@@ -94,7 +94,7 @@
       "lastClose": 388.05,
       "lastVolume": 77487,
       "barTime": "2026-12-30T14:15:00Z",
-      "entryTimeUTC": "2026-12-30T14:31:08.190Z",
+      "entryTimeUTC": "2026-12-30T14:33:35.276Z",
       "vwapAtEntry": 386.1171,
       "rsiAtEntry": 71.66,
       "signalType": "breakout",
@@ -102,13 +102,12 @@
       "comboKey": "CALL|position:near_high",
       "sizeMultiplier": 1
     },
-    "entryBid": 0.57,
-    "entryAsk": 0.64,
-    "entrySpreadPct": 11.57,
-    "entryFillPrice": 0.67,
+    "entryBid": 1.47,
+    "entryAsk": 1.5,
+    "entrySpreadPct": 2.02,
+    "entryFillPrice": 1.48,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-30T14:31:08.067Z",
-    "lastReportedThreshold": -10
+    "entryFilledAt": "2026-12-30T14:33:35.132Z"
   }
 }
