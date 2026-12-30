@@ -18,10 +18,33 @@
       "symbol": "SPY",
       "signal": "PUT",
       "pnl": 0
+    },
+    {
+      "day": "2026-12-30",
+      "symbol": "SPY",
+      "signal": "PUT",
+      "pnl": 0
     }
   ],
   "_cooldowns": {
     "SPY_CALL": "2026-12-29T14:51:47.724Z",
     "QQQ_PUT": "2026-12-29T15:45:11.111Z"
+  },
+  "SPY": {
+    "active": true,
+    "signal": "PUT",
+    "optionSymbol": "SPY261230P00733000",
+    "strike": "733",
+    "entryPremium": 1.205,
+    "qty": 4,
+    "entryTime": 1798647266741,
+    "stopOrderId": "33ce160c-32d3-45eb-b099-79996c7c5679",
+    "hardStopPrice": 0.78,
+    "entryStockPrice": 732.53,
+    "wvadSumAtEntry": -1094896.05,
+    "signalLineAtEntry": -416775.56,
+    "atrAtEntry": 0.8806,
+    "slStock": 733.85,
+    "dte": 0
   }
 }
