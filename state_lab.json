@@ -24,7 +24,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 176
+    "no_signal": 184
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -45,7 +45,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13575,
+    "rev": 13577,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -99,7 +99,7 @@
     "qty": 4,
     "entryTime": 1798641931903,
     "msgId": 9006,
-    "stopOrderId": "b51d815c-6de3-4d98-9651-1c6d6217bf6f",
+    "stopOrderId": "bac2bc82-8adf-45f4-8732-d03813715891",
     "hardStopPrice": 0.46,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
@@ -134,9 +134,11 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-30T14:45:31.780Z",
-    "lastReportedThreshold": 10,
+    "lastReportedThreshold": 30,
     "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 19.84732824427481
+    "stopPct": 12,
+    "peakPct": 30.53435114503816,
+    "ladder2": true,
+    "trailPct": 8
   }
 }
