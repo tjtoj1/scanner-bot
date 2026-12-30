@@ -9,7 +9,6 @@
     "NVDA_CALL": 1798473310131,
     "AMZN_CALL": 1798558502451,
     "IWM_CALL": 1798558865754,
-    "AMZN_PUT": 1798572738351,
     "TSLA_CALL": 1798643445870,
     "NVDA_PUT": 1798643886177
   },
@@ -22,7 +21,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 859
+    "no_signal": 863
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -48,16 +47,39 @@
       "IWM|15:30|G|",
       "SPY|16:00|G|",
       "QQQ|16:00|G|",
-      "IWM|16:00|G|"
+      "IWM|16:00|G|",
+      "SPY|16:15|G|",
+      "QQQ|16:15|G|",
+      "IWM|16:15|G|",
+      "AMZN|16:15|G|"
     ]
   },
   "_sigPending": {
     "day": "2026-12-30",
-    "items": []
+    "items": [
+      {
+        "symbol": "IWM",
+        "optionSymbol": "IWM261230P00263000",
+        "barTime": "2026-12-30T16:15:00Z",
+        "decision": "reached_floor_gate",
+        "reason": null,
+        "premium": 0.395,
+        "queuedAt": "2026-12-30T16:30:30.108Z"
+      },
+      {
+        "symbol": "AMZN",
+        "optionSymbol": "AMZN261230P00272500",
+        "barTime": "2026-12-30T16:15:00Z",
+        "decision": "reached_floor_gate",
+        "reason": null,
+        "premium": 0.36,
+        "queuedAt": "2026-12-30T16:30:31.024Z"
+      }
+    ]
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13733,
+    "rev": 13735,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -82,12 +104,12 @@
         "revised": false
       },
       "IWM": {
-        "t": "2026-12-30T16:00:00Z",
-        "h": 263.92,
-        "l": 263.165,
-        "c": 263.17,
-        "v": 516819,
-        "firstSeenMs": 1798647334497,
+        "t": "2026-12-30T16:15:00Z",
+        "h": 263.4,
+        "l": 263.1,
+        "c": 263.16,
+        "v": 652571,
+        "firstSeenMs": 1798648229623,
         "revised": false
       },
       "NVDA": {
@@ -100,21 +122,30 @@
         "revised": false
       },
       "SPY": {
-        "t": "2026-12-30T16:00:00Z",
-        "h": 733.79,
-        "l": 732.19,
-        "c": 732.19,
-        "v": 776627,
-        "firstSeenMs": 1798647332909,
+        "t": "2026-12-30T16:15:00Z",
+        "h": 732.75,
+        "l": 731.78,
+        "c": 731.9,
+        "v": 878189,
+        "firstSeenMs": 1798648228046,
         "revised": false
       },
       "QQQ": {
-        "t": "2026-12-30T16:00:00Z",
-        "h": 673.34,
-        "l": 671.27,
-        "c": 671.31,
-        "v": 788346,
-        "firstSeenMs": 1798647333805,
+        "t": "2026-12-30T16:15:00Z",
+        "h": 672.09,
+        "l": 670.92,
+        "c": 671.25,
+        "v": 726012,
+        "firstSeenMs": 1798648228929,
+        "revised": false
+      },
+      "AMZN": {
+        "t": "2026-12-30T16:15:00Z",
+        "h": 273.72,
+        "l": 272.98,
+        "c": 273,
+        "v": 458199,
+        "firstSeenMs": 1798648230545,
         "revised": false
       }
     }
