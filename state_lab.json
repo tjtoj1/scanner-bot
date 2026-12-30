@@ -12,7 +12,8 @@
     "QQQ_PUT": 1798566622899,
     "SPY_PUT": 1798571804071,
     "AMZN_PUT": 1798572738351,
-    "TSLA_CALL": 1798643445870
+    "TSLA_CALL": 1798643445870,
+    "NVDA_PUT": 1798643886177
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -23,7 +24,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 136
+    "no_signal": 144
   },
   "_sigSeen": {
     "day": "2026-12-30",
@@ -34,7 +35,8 @@
       "IWM|14:30|G|",
       "IWM|14:30|T|",
       "NVDA|14:30|G|",
-      "NVDA|14:30|T|"
+      "NVDA|14:30|T|",
+      "NVDA|14:30|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -43,7 +45,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13565,
+    "rev": 13567,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -132,52 +134,6 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-30T14:45:31.780Z",
-    "lastReportedThreshold": -10
-  },
-  "NVDA": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "NVDA261230P00138000",
-    "strike": "138",
-    "entryPremium": 1.02,
-    "qty": 2,
-    "entryTime": 1798641934951,
-    "msgId": 9007,
-    "stopOrderId": "a7959f99-1197-4694-a08c-19062118d0d3",
-    "hardStopPrice": 0.71,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 137.585,
-      "regime": "bearish",
-      "emaFast": 140.1043,
-      "emaSlow": 140.3617,
-      "breakoutHigh": 141.29,
-      "breakoutLow": 140.21,
-      "volRatio": 98.72,
-      "lastClose": 137.4,
-      "lastVolume": 15445332,
-      "barTime": "2026-12-30T14:30:00Z",
-      "entryTimeUTC": "2026-12-30T14:45:34.951Z",
-      "vwapAtEntry": 138.8504,
-      "rsiAtEntry": 17.46,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 1.01,
-    "entryAsk": 1.03,
-    "entrySpreadPct": 1.961,
-    "entryFillPrice": 0.99,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-30T14:45:32.816Z",
     "lastReportedThreshold": -10
   }
 }
