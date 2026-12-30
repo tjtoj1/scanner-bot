@@ -11,7 +11,6 @@
     "IWM_CALL": 1798558865754,
     "QQQ_PUT": 1798566622899,
     "SPY_PUT": 1798571804071,
-    "IWM_PUT": 1798571804527,
     "AMZN_PUT": 1798572738351,
     "TSLA_CALL": 1798643445870
   },
@@ -24,14 +23,18 @@
   },
   "_sigCounts": {
     "day": "2026-12-30",
-    "no_signal": 120
+    "no_signal": 128
   },
   "_sigSeen": {
     "day": "2026-12-30",
     "keys": [
       "TSLA|14:15|G|",
       "TSLA|14:15|T|",
-      "TSLA|14:15|S|cooldown"
+      "TSLA|14:15|S|cooldown",
+      "IWM|14:30|G|",
+      "IWM|14:30|T|",
+      "NVDA|14:30|G|",
+      "NVDA|14:30|T|"
     ]
   },
   "_sigPending": {
@@ -40,7 +43,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 13561,
+    "rev": 13563,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -63,8 +66,116 @@
         "v": 77487,
         "firstSeenMs": 1798641067126,
         "revised": false
+      },
+      "IWM": {
+        "t": "2026-12-30T14:30:00Z",
+        "h": 266.84,
+        "l": 265.65,
+        "c": 265.8,
+        "v": 922639,
+        "firstSeenMs": 1798641930947,
+        "revised": false
+      },
+      "NVDA": {
+        "t": "2026-12-30T14:30:00Z",
+        "h": 140.4799,
+        "l": 136.79,
+        "c": 137.4,
+        "v": 15445332,
+        "firstSeenMs": 1798641932120,
+        "revised": false
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-30"
+  "_equityGuardWouldHaltDay": "2026-12-30",
+  "IWM": {
+    "active": true,
+    "signal": "PUT",
+    "optionSymbol": "IWM261230P00266000",
+    "strike": "266",
+    "entryPremium": 0.655,
+    "qty": 4,
+    "entryTime": 1798641931903,
+    "msgId": 9006,
+    "stopOrderId": "54283498-aefb-44b8-b3ca-a3d4dc18b5c9",
+    "hardStopPrice": 0.46,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 265.845,
+      "regime": "bearish",
+      "emaFast": 266.6886,
+      "emaSlow": 266.7891,
+      "breakoutHigh": 267.33,
+      "breakoutLow": 266.61,
+      "volRatio": 106.21,
+      "lastClose": 265.8,
+      "lastVolume": 922639,
+      "barTime": "2026-12-30T14:30:00Z",
+      "entryTimeUTC": "2026-12-30T14:45:31.903Z",
+      "vwapAtEntry": 266.2411,
+      "rsiAtEntry": 27.61,
+      "signalType": "breakout",
+      "positionBucket": "near_low",
+      "comboKey": "PUT|position:near_low",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 0.65,
+    "entryAsk": 0.66,
+    "entrySpreadPct": 1.527,
+    "entryFillPrice": 0.6,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-30T14:45:31.780Z"
+  },
+  "NVDA": {
+    "active": true,
+    "signal": "PUT",
+    "optionSymbol": "NVDA261230P00138000",
+    "strike": "138",
+    "entryPremium": 1.02,
+    "qty": 2,
+    "entryTime": 1798641934951,
+    "msgId": 9007,
+    "stopOrderId": "a7959f99-1197-4694-a08c-19062118d0d3",
+    "hardStopPrice": 0.71,
+    "stopLossPct": -30,
+    "takeProfit1Pct": 15,
+    "takeProfit1LockPct": 5,
+    "takeProfit2Pct": 25,
+    "takeProfit2LockPct": 12,
+    "trailingPct": 8,
+    "strategyVersion": 1,
+    "entryConditions": {
+      "spot": 137.585,
+      "regime": "bearish",
+      "emaFast": 140.1043,
+      "emaSlow": 140.3617,
+      "breakoutHigh": 141.29,
+      "breakoutLow": 140.21,
+      "volRatio": 98.72,
+      "lastClose": 137.4,
+      "lastVolume": 15445332,
+      "barTime": "2026-12-30T14:30:00Z",
+      "entryTimeUTC": "2026-12-30T14:45:34.951Z",
+      "vwapAtEntry": 138.8504,
+      "rsiAtEntry": 17.46,
+      "signalType": "breakout",
+      "positionBucket": "near_low",
+      "comboKey": "PUT|position:near_low",
+      "sizeMultiplier": 1
+    },
+    "entryBid": 1.01,
+    "entryAsk": 1.03,
+    "entrySpreadPct": 1.961,
+    "entryFillPrice": 0.99,
+    "entryFillConfirmed": true,
+    "fillSourceEntry": "entry_order",
+    "entryFilledAt": "2026-12-30T14:45:32.816Z"
+  }
 }
