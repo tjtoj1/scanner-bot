@@ -1,6 +1,6 @@
 {
   "day": "2026-12-30",
-  "rev": 6581,
+  "rev": 6582,
   "levels": {
     "SPY": {
       "pdh": 738.67,
@@ -270,40 +270,40 @@
     }
   },
   "lastBarSeen": {
-    "SPY": "2026-12-30T15:10:00Z",
-    "QQQ": "2026-12-30T15:10:00Z",
-    "IWM": "2026-12-30T15:10:00Z",
-    "NVDA": "2026-12-30T15:10:00Z",
-    "TSLA": "2026-12-30T15:10:00Z",
-    "AMZN": "2026-12-30T15:10:00Z"
+    "SPY": "2026-12-30T15:15:00Z",
+    "QQQ": "2026-12-30T15:15:00Z",
+    "IWM": "2026-12-30T15:15:00Z",
+    "NVDA": "2026-12-30T15:15:00Z",
+    "TSLA": "2026-12-30T15:15:00Z",
+    "AMZN": "2026-12-30T15:15:00Z"
   },
   "open": {
-    "SPY": {
-      "symbol": "SPY",
-      "direction": "PUT",
-      "levelKey": "pml",
-      "level": 736.09,
+    "AMZN": {
+      "symbol": "AMZN",
+      "direction": "CALL",
+      "levelKey": "pdh",
+      "level": 274.63,
       "via": "near",
       "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-30T15:00:00Z",
-      "entryBarTime": "2026-12-30T15:05:00.000Z",
-      "nextBarOpenAt": "2026-12-30T15:05:00.000Z",
-      "entrySpot": 735.69,
-      "entrySpotSource": "new_bar_open",
-      "entryQuoteAt": "2026-12-30T15:06:04.298Z",
-      "entryLagSec": 64,
+      "signalBarTime": "2026-12-30T15:15:00Z",
+      "entryBarTime": "2026-12-30T15:20:00.000Z",
+      "nextBarOpenAt": "2026-12-30T15:20:00.000Z",
+      "entrySpot": 274.84,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-30T15:20:32.524Z",
+      "entryLagSec": 33,
       "entryAttempts": 1,
-      "optionSymbol": "SPY261230P00736000",
-      "strike": "736",
+      "optionSymbol": "AMZN261230C00275000",
+      "strike": "275",
       "expiry": "2026-12-30",
-      "entryBid": 0.92,
-      "entryAsk": 0.93,
-      "entryMid": 0.925,
+      "entryBid": 0.53,
+      "entryAsk": 0.55,
+      "entryMid": 0.54,
       "qty": 1,
-      "peakPct": 8.65,
-      "lastPct": -23.78,
-      "samples": 11,
-      "openedAt": "2026-12-30T15:06:04.298Z"
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-30T15:20:32.524Z"
     }
   },
   "pending": {
@@ -329,11 +329,12 @@
       "levelKey": "pmh",
       "level": 388.1,
       "armedAt": "2026-12-30T15:05:00Z",
-      "returned": false
+      "returned": true
     }
   },
   "tradesToday": {
-    "SPY": 1
+    "SPY": 1,
+    "AMZN": 1
   },
   "contextLoggedFor": null,
   "seen": [
@@ -356,7 +357,10 @@
     "quote_probe|2026-12-30|SPY|-|probe_607",
     "signal|2026-12-30|TSLA|2026-12-30T15:05:00Z|far",
     "quote_probe|2026-12-30|SPY|-|probe_613",
-    "quote_probe|2026-12-30|SPY|-|probe_619"
+    "quote_probe|2026-12-30|SPY|-|probe_619",
+    "exit|2026-12-30|SPY|2026-12-30T15:15:00Z|exit_bar_close_against_level",
+    "signal|2026-12-30|AMZN|2026-12-30T15:15:00Z|near",
+    "entry|2026-12-30|AMZN|2026-12-30T15:20:00.000Z|entry"
   ],
   "lastProbeMs": 1798643957352,
   "lastBarCmpMs": null,
