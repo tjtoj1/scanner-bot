@@ -20,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-31",
-    "no_signal": 70
+    "no_signal": 80
   },
   "_sigSeen": {
     "day": "2026-12-31",
@@ -35,7 +35,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14249,
+    "rev": 14251,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -67,12 +67,12 @@
     "signal": "PUT",
     "optionSymbol": "NVDA261231P00136000",
     "strike": "136",
-    "entryPremium": 0.915,
-    "qty": 3,
-    "entryTime": 1798727430583,
-    "msgId": 9050,
-    "stopOrderId": "e6d80edd-f123-497c-9de7-5f68c6ab9e72",
-    "hardStopPrice": 0.64,
+    "entryPremium": 1.03,
+    "qty": 2,
+    "entryTime": 1798727932803,
+    "msgId": 9055,
+    "stopOrderId": "34f3d764-398c-45f1-8ab2-e56aeeae1921",
+    "hardStopPrice": 0.72,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
     "takeProfit1LockPct": 5,
@@ -81,7 +81,7 @@
     "trailingPct": 8,
     "strategyVersion": 1,
     "entryConditions": {
-      "spot": 135.555,
+      "spot": 135.76,
       "regime": "bearish",
       "emaFast": 135.9794,
       "emaSlow": 136.2491,
@@ -91,7 +91,7 @@
       "lastClose": 135.58,
       "lastVolume": 80489,
       "barTime": "2026-12-31T07:45:00Z",
-      "entryTimeUTC": "2026-12-31T14:30:30.583Z",
+      "entryTimeUTC": "2026-12-31T14:38:52.803Z",
       "vwapAtEntry": 136.4553,
       "rsiAtEntry": 32.86,
       "signalType": "breakout",
@@ -99,16 +99,12 @@
       "comboKey": "PUT|position:near_low",
       "sizeMultiplier": 1
     },
-    "entryBid": 0.93,
-    "entryAsk": 0.96,
-    "entrySpreadPct": 3.175,
-    "entryFillPrice": 0.92,
+    "entryBid": 1.02,
+    "entryAsk": 1.04,
+    "entrySpreadPct": 1.942,
+    "entryFillPrice": 1.06,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-31T14:30:29.036Z",
-    "lastReportedThreshold": 20,
-    "ladder1": true,
-    "stopPct": 5,
-    "peakPct": 19.672131147541
+    "entryFilledAt": "2026-12-31T14:38:52.438Z"
   }
 }
