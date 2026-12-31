@@ -9,7 +9,8 @@
     "NVDA_CALL": 1798473310131,
     "AMZN_CALL": 1798558502451,
     "IWM_CALL": 1798558865754,
-    "TSLA_CALL": 1798643445870
+    "TSLA_CALL": 1798643445870,
+    "NVDA_PUT": 1798730949056
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -20,13 +21,14 @@
   },
   "_sigCounts": {
     "day": "2026-12-31",
-    "no_signal": 240
+    "no_signal": 250
   },
   "_sigSeen": {
     "day": "2026-12-31",
     "keys": [
       "NVDA|07:45|G|",
-      "NVDA|07:45|T|"
+      "NVDA|07:45|T|",
+      "NVDA|07:45|S|cooldown"
     ]
   },
   "_sigPending": {
@@ -35,7 +37,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14283,
+    "rev": 14285,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -61,51 +63,5 @@
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-31",
-  "NVDA": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "NVDA261231P00136000",
-    "strike": "136",
-    "entryPremium": 1.03,
-    "qty": 2,
-    "entryTime": 1798727932803,
-    "msgId": 9055,
-    "stopOrderId": "34f3d764-398c-45f1-8ab2-e56aeeae1921",
-    "hardStopPrice": 0.72,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 135.76,
-      "regime": "bearish",
-      "emaFast": 135.9794,
-      "emaSlow": 136.2491,
-      "breakoutHigh": 136.8,
-      "breakoutLow": 135.62,
-      "volRatio": 1.33,
-      "lastClose": 135.58,
-      "lastVolume": 80489,
-      "barTime": "2026-12-31T07:45:00Z",
-      "entryTimeUTC": "2026-12-31T14:38:52.803Z",
-      "vwapAtEntry": 136.4553,
-      "rsiAtEntry": 32.86,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 1.02,
-    "entryAsk": 1.04,
-    "entrySpreadPct": 1.942,
-    "entryFillPrice": 1.06,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-31T14:38:52.438Z",
-    "lastReportedThreshold": 10
-  }
+  "_equityGuardWouldHaltDay": "2026-12-31"
 }
