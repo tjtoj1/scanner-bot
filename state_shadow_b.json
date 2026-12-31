@@ -1,6 +1,6 @@
 {
   "day": "2026-12-31",
-  "rev": 6964,
+  "rev": 6965,
   "levels": {
     "SPY": {
       "pdh": 736.9763,
@@ -277,62 +277,7 @@
     "TSLA": "2026-12-31T15:20:00Z",
     "AMZN": "2026-12-31T15:20:00Z"
   },
-  "open": {
-    "SPY": {
-      "symbol": "SPY",
-      "direction": "PUT",
-      "levelKey": "pdl",
-      "level": 726.931,
-      "via": "near",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-31T15:00:00Z",
-      "entryBarTime": "2026-12-31T15:05:00.000Z",
-      "nextBarOpenAt": "2026-12-31T15:05:00.000Z",
-      "entrySpot": 726.545,
-      "entrySpotSource": "latest_quote",
-      "entryQuoteAt": "2026-12-31T15:05:14.366Z",
-      "entryLagSec": 14,
-      "entryAttempts": 1,
-      "optionSymbol": "SPY261231P00727000",
-      "strike": "727",
-      "expiry": "2026-12-31",
-      "entryBid": 1.95,
-      "entryAsk": 1.96,
-      "entryMid": 1.955,
-      "qty": 1,
-      "peakPct": 64.96,
-      "lastPct": 62.4,
-      "samples": 17,
-      "openedAt": "2026-12-31T15:05:14.366Z"
-    },
-    "QQQ": {
-      "symbol": "QQQ",
-      "direction": "PUT",
-      "levelKey": "pdl",
-      "level": 665.42,
-      "via": "near",
-      "fillBasis": "next_bar_open",
-      "signalBarTime": "2026-12-31T15:15:00Z",
-      "entryBarTime": "2026-12-31T15:20:00.000Z",
-      "nextBarOpenAt": "2026-12-31T15:20:00.000Z",
-      "entrySpot": 665.18,
-      "entrySpotSource": "new_bar_open",
-      "entryQuoteAt": "2026-12-31T15:21:02.660Z",
-      "entryLagSec": 63,
-      "entryAttempts": 1,
-      "optionSymbol": "QQQ261231P00665000",
-      "strike": "665",
-      "expiry": "2026-12-31",
-      "entryBid": 2.21,
-      "entryAsk": 2.22,
-      "entryMid": 2.215,
-      "qty": 1,
-      "peakPct": 35.89,
-      "lastPct": 35.89,
-      "samples": 4,
-      "openedAt": "2026-12-31T15:21:02.660Z"
-    }
-  },
+  "open": {},
   "pending": {
     "IWM": {
       "kind": "retest",
@@ -386,7 +331,9 @@
     "quote_probe|2026-12-31|SPY|-|probe_618",
     "signal|2026-12-31|QQQ|2026-12-31T15:15:00Z|near",
     "entry|2026-12-31|QQQ|2026-12-31T15:20:00.000Z|entry",
-    "quote_probe|2026-12-31|SPY|-|probe_624"
+    "quote_probe|2026-12-31|SPY|-|probe_624",
+    "exit|2026-12-31|SPY|-|exit_ladder_stop",
+    "exit|2026-12-31|QQQ|-|exit_ladder_stop"
   ],
   "lastProbeMs": 1798730681374,
   "lastBarCmpMs": null,
@@ -420,7 +367,8 @@
       "2026-12-31T15:05:00.000Z",
       "2026-12-31T15:10:00.000Z",
       "2026-12-31T15:15:00.000Z",
-      "2026-12-31T15:20:00.000Z"
+      "2026-12-31T15:20:00.000Z",
+      "2026-12-31T15:25:00.000Z"
     ],
     "NVDA": [
       "2026-12-31T14:45:00.000Z",
@@ -430,7 +378,8 @@
       "2026-12-31T15:05:00.000Z",
       "2026-12-31T15:10:00.000Z",
       "2026-12-31T15:15:00.000Z",
-      "2026-12-31T15:20:00.000Z"
+      "2026-12-31T15:20:00.000Z",
+      "2026-12-31T15:25:00.000Z"
     ],
     "TSLA": [
       "2026-12-31T14:45:00.000Z",
@@ -440,7 +389,8 @@
       "2026-12-31T15:05:00.000Z",
       "2026-12-31T15:10:00.000Z",
       "2026-12-31T15:15:00.000Z",
-      "2026-12-31T15:20:00.000Z"
+      "2026-12-31T15:20:00.000Z",
+      "2026-12-31T15:25:00.000Z"
     ],
     "AMZN": [
       "2026-12-31T14:45:00.000Z",
@@ -450,7 +400,8 @@
       "2026-12-31T15:05:00.000Z",
       "2026-12-31T15:10:00.000Z",
       "2026-12-31T15:15:00.000Z",
-      "2026-12-31T15:20:00.000Z"
+      "2026-12-31T15:20:00.000Z",
+      "2026-12-31T15:25:00.000Z"
     ]
   }
 }
