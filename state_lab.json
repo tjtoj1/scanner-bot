@@ -1,7 +1,7 @@
 {
   "_lastDay": "2026-12-31",
   "_lastLearnedDay": "2026-09-02",
-  "_lastComboLearnedDay": "2026-12-30",
+  "_lastComboLearnedDay": "2026-12-31",
   "_cooldowns": {
     "TSLA_PUT": 1798039280711,
     "SPY_CALL": 1798473158653,
@@ -21,7 +21,7 @@
   "_sigCounts": {
     "day": "2026-12-31",
     "no_signal": 3010,
-    "past_last_entry": 156
+    "past_last_entry": 162
   },
   "_sigSeen": {
     "day": "2026-12-31",
@@ -38,7 +38,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14889,
+    "rev": 14891,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
