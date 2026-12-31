@@ -9,8 +9,7 @@
     "NVDA_CALL": 1798473310131,
     "AMZN_CALL": 1798558502451,
     "IWM_CALL": 1798558865754,
-    "TSLA_CALL": 1798643445870,
-    "NVDA_PUT": 1798748084387
+    "TSLA_CALL": 1798643445870
   },
   "_lastComboLearnedFinal": true,
   "_noStopAlerted": {
@@ -21,14 +20,15 @@
   },
   "_sigCounts": {
     "day": "2026-12-31",
-    "no_signal": 2880
+    "no_signal": 2890
   },
   "_sigSeen": {
     "day": "2026-12-31",
     "keys": [
       "NVDA|07:45|G|",
       "NVDA|07:45|T|",
-      "NVDA|07:45|S|cooldown"
+      "NVDA|07:45|S|cooldown",
+      "NVDA|07:45|S|order_failed"
     ]
   },
   "_sigPending": {
@@ -37,7 +37,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14811,
+    "rev": 14813,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
