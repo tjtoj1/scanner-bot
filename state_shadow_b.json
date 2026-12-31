@@ -1,7 +1,152 @@
 {
   "day": "2026-12-31",
-  "rev": 6938,
-  "levels": {},
+  "rev": 6939,
+  "levels": {
+    "SPY": {
+      "pdh": 736.9763,
+      "pdl": 726.931,
+      "pmh": 728.32,
+      "pml": 726.16,
+      "or15h": 729.1799,
+      "or15l": 725.229,
+      "prevDate": "2026-12-30",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 64,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-31T14:55:31.485Z",
+      "incomplete": []
+    },
+    "QQQ": {
+      "pdh": 677.92,
+      "pdl": 665.42,
+      "pmh": 668.59,
+      "pml": 664.73,
+      "or15h": 669.53,
+      "or15l": 664.6687,
+      "prevDate": "2026-12-30",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-31T14:55:31.682Z",
+      "incomplete": []
+    },
+    "IWM": {
+      "pdh": 266.84,
+      "pdl": 261.495,
+      "pmh": 261.89,
+      "pml": 261.13,
+      "or15h": 262.24,
+      "or15l": 260.05,
+      "prevDate": "2026-12-30",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 63,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-31T14:55:31.801Z",
+      "incomplete": []
+    },
+    "NVDA": {
+      "pdh": 140.4799,
+      "pdl": 135.24,
+      "pmh": 136.0957,
+      "pml": 134.56,
+      "or15h": 136.62,
+      "or15l": 135.18,
+      "prevDate": "2026-12-30",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 66,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-31T14:55:31.936Z",
+      "incomplete": []
+    },
+    "TSLA": {
+      "pdh": 390.5,
+      "pdl": 382.33,
+      "pmh": 387.47,
+      "pml": 384.33,
+      "or15h": 391.66,
+      "or15l": 384.5605,
+      "prevDate": "2026-12-30",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 65,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-31T14:55:32.054Z",
+      "incomplete": []
+    },
+    "AMZN": {
+      "pdh": 275.43,
+      "pdl": 269.94,
+      "pmh": 271.67,
+      "pml": 268.12,
+      "or15h": 271.97,
+      "or15l": 268.65,
+      "prevDate": "2026-12-30",
+      "barsUsed": {
+        "prevRth": 78,
+        "premarket": 63,
+        "or15": 3
+      },
+      "or15Mins": [
+        "09:30",
+        "09:35",
+        "09:40"
+      ],
+      "or15Missing": [],
+      "prevRejected": [],
+      "feedRequested": "default",
+      "computedAt": "2026-12-31T14:55:32.196Z",
+      "incomplete": []
+    }
+  },
   "lastLevelAttempt": {
     "SPY": {
       "reason": [
@@ -124,20 +269,104 @@
       "attemptedAt": "2026-12-31T14:54:19.426Z"
     }
   },
-  "lastBarSeen": {},
-  "open": {},
-  "pending": {},
-  "tradesToday": {},
+  "lastBarSeen": {
+    "SPY": "2026-12-31T14:50:00Z",
+    "QQQ": "2026-12-31T14:50:00Z",
+    "IWM": "2026-12-31T14:50:00Z",
+    "NVDA": "2026-12-31T14:50:00Z",
+    "TSLA": "2026-12-31T14:50:00Z",
+    "AMZN": "2026-12-31T14:50:00Z"
+  },
+  "open": {
+    "TSLA": {
+      "symbol": "TSLA",
+      "direction": "CALL",
+      "levelKey": "pmh",
+      "level": 387.47,
+      "via": "near",
+      "fillBasis": "next_bar_open",
+      "signalBarTime": "2026-12-31T14:50:00Z",
+      "entryBarTime": "2026-12-31T14:55:00.000Z",
+      "nextBarOpenAt": "2026-12-31T14:55:00.000Z",
+      "entrySpot": 385.385,
+      "entrySpotSource": "latest_quote",
+      "entryQuoteAt": "2026-12-31T14:55:33.772Z",
+      "entryLagSec": 34,
+      "entryAttempts": 1,
+      "optionSymbol": "TSLA261231C00385000",
+      "strike": "385",
+      "expiry": "2026-12-31",
+      "entryBid": 3.7,
+      "entryAsk": 4,
+      "entryMid": 3.85,
+      "qty": 1,
+      "peakPct": 0,
+      "lastPct": 0,
+      "samples": 0,
+      "openedAt": "2026-12-31T14:55:33.772Z"
+    }
+  },
+  "pending": {
+    "IWM": {
+      "kind": "retest",
+      "direction": "PUT",
+      "levelKey": "pml",
+      "level": 261.13,
+      "armedAt": "2026-12-31T14:45:00Z",
+      "returned": false
+    }
+  },
+  "tradesToday": {
+    "TSLA": 1
+  },
   "contextLoggedFor": null,
   "seen": [
     "quote_probe|2026-12-31|SPY|-|probe_570",
     "quote_probe|2026-12-31|SPY|-|probe_576",
     "quote_probe|2026-12-31|SPY|-|probe_582",
     "quote_probe|2026-12-31|SPY|-|probe_588",
-    "quote_probe|2026-12-31|SPY|-|probe_594"
+    "quote_probe|2026-12-31|SPY|-|probe_594",
+    "levels|2026-12-31|SPY|-|-",
+    "levels|2026-12-31|QQQ|-|-",
+    "levels|2026-12-31|IWM|-|-",
+    "levels|2026-12-31|NVDA|-|-",
+    "levels|2026-12-31|TSLA|-|-",
+    "levels|2026-12-31|AMZN|-|-",
+    "signal|2026-12-31|SPY|2026-12-31T14:45:00Z|near",
+    "signal|2026-12-31|SPY|2026-12-31T14:50:00.000Z|entry_window_expired",
+    "signal|2026-12-31|IWM|2026-12-31T14:45:00Z|far",
+    "signal|2026-12-31|TSLA|2026-12-31T14:50:00Z|near",
+    "entry|2026-12-31|TSLA|2026-12-31T14:55:00.000Z|entry",
+    "signal|2026-12-31|AMZN|2026-12-31T14:45:00Z|near",
+    "signal|2026-12-31|AMZN|2026-12-31T14:50:00.000Z|entry_window_expired"
   ],
   "lastProbeMs": 1798728859428,
   "lastBarCmpMs": null,
   "missingLogged": {},
-  "sigSeen": {}
+  "sigSeen": {
+    "SPY": [
+      "2026-12-31T14:45:00.000Z",
+      "2026-12-31T14:50:00.000Z"
+    ],
+    "QQQ": [
+      "2026-12-31T14:45:00.000Z",
+      "2026-12-31T14:50:00.000Z"
+    ],
+    "IWM": [
+      "2026-12-31T14:45:00.000Z",
+      "2026-12-31T14:50:00.000Z"
+    ],
+    "NVDA": [
+      "2026-12-31T14:45:00.000Z",
+      "2026-12-31T14:50:00.000Z"
+    ],
+    "TSLA": [
+      "2026-12-31T14:45:00.000Z",
+      "2026-12-31T14:50:00.000Z"
+    ],
+    "AMZN": [
+      "2026-12-31T14:45:00.000Z",
+      "2026-12-31T14:50:00.000Z"
+    ]
+  }
 }

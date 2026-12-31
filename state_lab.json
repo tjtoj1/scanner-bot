@@ -20,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-31",
-    "no_signal": 210
+    "no_signal": 220
   },
   "_sigSeen": {
     "day": "2026-12-31",
@@ -35,7 +35,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14277,
+    "rev": 14279,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -106,6 +106,6 @@
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
     "entryFilledAt": "2026-12-31T14:38:52.438Z",
-    "lastReportedThreshold": -10
+    "lastReportedThreshold": 10
   }
 }
