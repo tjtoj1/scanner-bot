@@ -20,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-31",
-    "no_signal": 1610
+    "no_signal": 1620
   },
   "_sigSeen": {
     "day": "2026-12-31",
@@ -36,7 +36,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14557,
+    "rev": 14559,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -62,56 +62,5 @@
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-31",
-  "NVDA": {
-    "active": true,
-    "signal": "PUT",
-    "optionSymbol": "NVDA261231P00134000",
-    "strike": "134",
-    "entryPremium": 0.315,
-    "qty": 9,
-    "entryTime": 1798738629724,
-    "msgId": 9083,
-    "stopOrderId": "6db6630a-ca38-4725-8299-0c6a74f14fa8",
-    "hardStopPrice": 0.22,
-    "stopLossPct": -30,
-    "takeProfit1Pct": 15,
-    "takeProfit1LockPct": 5,
-    "takeProfit2Pct": 25,
-    "takeProfit2LockPct": 12,
-    "trailingPct": 8,
-    "strategyVersion": 1,
-    "entryConditions": {
-      "spot": 134.305,
-      "regime": "bearish",
-      "emaFast": 135.9794,
-      "emaSlow": 136.2491,
-      "breakoutHigh": 136.8,
-      "breakoutLow": 135.62,
-      "volRatio": 1.33,
-      "lastClose": 135.58,
-      "lastVolume": 80489,
-      "barTime": "2026-12-31T07:45:00Z",
-      "entryTimeUTC": "2026-12-31T17:37:09.724Z",
-      "vwapAtEntry": 136.4553,
-      "rsiAtEntry": 32.86,
-      "signalType": "breakout",
-      "positionBucket": "near_low",
-      "comboKey": "PUT|position:near_low",
-      "sizeMultiplier": 1
-    },
-    "entryBid": 0.31,
-    "entryAsk": 0.32,
-    "entrySpreadPct": 3.175,
-    "entryFillPrice": 0.36,
-    "entryFillConfirmed": true,
-    "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-31T17:37:09.577Z",
-    "ladder1": true,
-    "stopPct": 12,
-    "peakPct": 44.44444444444445,
-    "lastReportedThreshold": 40,
-    "ladder2": true,
-    "trailPct": 8
-  }
+  "_equityGuardWouldHaltDay": "2026-12-31"
 }
