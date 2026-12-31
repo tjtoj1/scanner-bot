@@ -20,7 +20,7 @@
   },
   "_sigCounts": {
     "day": "2026-12-31",
-    "no_signal": 2590
+    "no_signal": 2600
   },
   "_sigSeen": {
     "day": "2026-12-31",
@@ -36,7 +36,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14753,
+    "rev": 14755,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -68,12 +68,12 @@
     "signal": "PUT",
     "optionSymbol": "NVDA261231P00134000",
     "strike": "134",
-    "entryPremium": 0.305,
-    "qty": 9,
-    "entryTime": 1798745434125,
-    "msgId": 9118,
-    "stopOrderId": "ab17faa3-9c9c-466d-b9d7-a62dddcbacce",
-    "hardStopPrice": 0.21,
+    "entryPremium": 0.385,
+    "qty": 7,
+    "entryTime": 1798746072965,
+    "msgId": 9122,
+    "stopOrderId": "13e3086e-e9d4-40d0-bce6-044feb2073a8",
+    "hardStopPrice": 0.27,
     "stopLossPct": -30,
     "takeProfit1Pct": 15,
     "takeProfit1LockPct": 5,
@@ -82,7 +82,7 @@
     "trailingPct": 8,
     "strategyVersion": 1,
     "entryConditions": {
-      "spot": 134.075,
+      "spot": 134.09,
       "regime": "bearish",
       "emaFast": 135.9794,
       "emaSlow": 136.2491,
@@ -92,7 +92,7 @@
       "lastClose": 135.58,
       "lastVolume": 80489,
       "barTime": "2026-12-31T07:45:00Z",
-      "entryTimeUTC": "2026-12-31T19:30:34.125Z",
+      "entryTimeUTC": "2026-12-31T19:41:12.965Z",
       "vwapAtEntry": 136.4553,
       "rsiAtEntry": 32.86,
       "signalType": "breakout",
@@ -100,18 +100,12 @@
       "comboKey": "PUT|position:near_low",
       "sizeMultiplier": 1
     },
-    "entryBid": 0.3,
-    "entryAsk": 0.31,
-    "entrySpreadPct": 3.279,
-    "entryFillPrice": 0.35,
+    "entryBid": 0.38,
+    "entryAsk": 0.39,
+    "entrySpreadPct": 2.597,
+    "entryFillPrice": 0.34,
     "entryFillConfirmed": true,
     "fillSourceEntry": "entry_order",
-    "entryFilledAt": "2026-12-31T19:30:31.942Z",
-    "ladder1": true,
-    "stopPct": 12,
-    "peakPct": 26.22950819672132,
-    "lastReportedThreshold": 20,
-    "ladder2": true,
-    "trailPct": 8
+    "entryFilledAt": "2026-12-31T19:41:10.813Z"
   }
 }
