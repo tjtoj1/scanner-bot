@@ -1,6 +1,6 @@
 {
   "day": "2027-01-01",
-  "rev": 7545,
+  "rev": 7546,
   "levels": {},
   "lastLevelAttempt": {
     "SPY": {
@@ -196,9 +196,10 @@
     "quote_probe|2027-01-01|SPY|-|probe_841",
     "quote_probe|2027-01-01|SPY|-|probe_847",
     "quote_probe|2027-01-01|SPY|-|probe_853",
-    "quote_probe|2027-01-01|SPY|-|probe_859"
+    "quote_probe|2027-01-01|SPY|-|probe_859",
+    "quote_probe|2027-01-01|SPY|-|probe_865"
   ],
-  "lastProbeMs": 1798831195758,
+  "lastProbeMs": 1798831556622,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {}
