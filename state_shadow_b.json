@@ -1,6 +1,6 @@
 {
   "day": "2027-01-01",
-  "rev": 7630,
+  "rev": 7631,
   "levels": {},
   "lastLevelAttempt": {
     "SPY": {
@@ -140,7 +140,7 @@
   "open": {},
   "pending": {},
   "tradesToday": {},
-  "contextLoggedFor": null,
+  "contextLoggedFor": "2027-01-01",
   "seen": [
     "quote_probe|2027-01-01|SPY|-|probe_571",
     "quote_probe|2027-01-01|SPY|-|probe_577",
