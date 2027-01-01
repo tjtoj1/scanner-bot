@@ -21,7 +21,7 @@
   "_sigCounts": {
     "day": "2027-01-01",
     "no_signal": 2990,
-    "past_last_entry": 120
+    "past_last_entry": 126
   },
   "_sigSeen": {
     "day": "2027-01-01",
@@ -35,7 +35,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 15581,
+    "rev": 15583,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
