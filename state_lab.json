@@ -1,5 +1,5 @@
 {
-  "_lastDay": "2026-12-31",
+  "_lastDay": "2027-01-01",
   "_lastLearnedDay": "2026-09-02",
   "_lastComboLearnedDay": "2026-12-31",
   "_cooldowns": {
@@ -19,17 +19,13 @@
     ]
   },
   "_sigCounts": {
-    "day": "2026-12-31",
-    "no_signal": 3010,
-    "past_last_entry": 318
+    "day": "2027-01-01",
+    "no_signal": 10
   },
   "_sigSeen": {
-    "day": "2026-12-31",
+    "day": "2027-01-01",
     "keys": [
-      "NVDA|07:45|G|",
-      "NVDA|07:45|T|",
-      "NVDA|07:45|S|cooldown",
-      "NVDA|07:45|S|order_failed"
+      "NVDA|07:45|S|no_option"
     ]
   },
   "_sigPending": {
@@ -38,7 +34,7 @@
   },
   "_dayStoppedAlerted": "2026-12-28",
   "_equityGuard": {
-    "rev": 14943,
+    "rev": 14945,
     "peak": 7825.76,
     "peakAt": "2026-12-03T16:31:04.681Z",
     "halt": {
@@ -51,7 +47,7 @@
     "resumedAt": "2026-12-03T14:31:38.154Z"
   },
   "_barSeen": {
-    "day": "2026-12-31",
+    "day": "2027-01-01",
     "bars": {
       "NVDA": {
         "t": "2026-12-31T07:45:00Z",
@@ -59,10 +55,10 @@
         "l": 135.51,
         "c": 135.58,
         "v": 80489,
-        "firstSeenMs": 1798727427402,
+        "firstSeenMs": 1798813886386,
         "revised": false
       }
     }
   },
-  "_equityGuardWouldHaltDay": "2026-12-31"
+  "_equityGuardWouldHaltDay": "2027-01-01"
 }
