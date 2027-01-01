@@ -1,6 +1,6 @@
 {
   "day": "2027-01-01",
-  "rev": 7360,
+  "rev": 7361,
   "levels": {},
   "lastLevelAttempt": {
     "SPY": {
@@ -159,9 +159,10 @@
     "levels_incomplete|2027-01-01|TSLA|-|cutoff",
     "levels_incomplete|2027-01-01|AMZN|-|cutoff",
     "quote_probe|2027-01-01|SPY|-|probe_631",
-    "quote_probe|2027-01-01|SPY|-|probe_637"
+    "quote_probe|2027-01-01|SPY|-|probe_637",
+    "quote_probe|2027-01-01|SPY|-|probe_643"
   ],
-  "lastProbeMs": 1798817868171,
+  "lastProbeMs": 1798818227588,
   "lastBarCmpMs": null,
   "missingLogged": {},
   "sigSeen": {}
